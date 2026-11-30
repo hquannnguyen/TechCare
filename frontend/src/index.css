@@ -155,8 +155,10 @@
 @media(max-width:639px){.auth-main{padding:28px 22px}.auth-form-heading h1{font-size:29px}.auth-form-heading{margin-bottom:26px}.auth-main-footer{font-size:10px}.input-field{font-size:16px}.form-grid{gap:18px}.app-topbar{padding:12px 16px;min-height:64px}.topbar-path{gap:8px}.breadcrumb-root{display:none}.page-shell{padding:24px 18px}.page-heading{margin-bottom:24px;gap:18px}.page-heading h1{font-size:28px}.page-heading p{font-size:13px}.page-actions{width:100%}.app-footer{padding:16px 18px;flex-wrap:wrap;font-size:10px}.app-dialog{max-height:92dvh}.drawer-dialog{max-height:100dvh}.toast-stack{bottom:16px;right:16px}.data-table th,.data-table td{padding:14px 16px}.section-header{padding:18px}.brand-logo{width:180px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* Login has one entrance sequence; the operational pages remain still. */
+/* Shared auth shell stays mounted while only the form route changes. */
 .login-form-group { width:100%;max-width:420px;margin:auto 0; }
+.auth-layout-register .login-form-group { max-width:520px; }
+@media(min-width:1024px){.auth-aside{position:sticky;top:0;height:100dvh;overflow-y:auto}.auth-aside>.brand-logo,.auth-aside>.auth-footnote{flex-shrink:0}}
 .auth-layout-login .auth-form-heading { margin-bottom:36px; }
 .auth-layout-login .login-form { display:flex;flex-direction:column;gap:24px; }
 .auth-layout-login .auth-switch { margin-top:28px; }
@@ -164,16 +166,73 @@
 @media(hover:hover) and (pointer:fine){.login-submit:hover:not(:disabled) .login-submit-arrow{transform:translateX(3px)}}
 @media(max-width:1023px){.auth-layout-login .auth-mobile-logo{margin:0 auto 36px}.auth-layout-login .auth-main-footer{margin-top:32px}.auth-layout-login .auth-form-heading{margin-bottom:28px}}
 @media(prefers-reduced-motion:no-preference){
-  .auth-layout-login .login-form-group{animation:login-enter 480ms var(--ease-out) 70ms both}
-  .auth-layout-login .auth-aside>.brand-logo{animation:login-enter 420ms var(--ease-out) both}
-  .auth-layout-login .auth-intro>h2,.auth-layout-login .auth-intro>p{animation:login-enter 480ms var(--ease-out) 40ms both}
-  .auth-layout-login .auth-process li{animation:login-enter 420ms var(--ease-out) both}
-  .auth-layout-login .auth-process li:nth-child(1){animation-delay:100ms}
-  .auth-layout-login .auth-process li:nth-child(2){animation-delay:150ms}
-  .auth-layout-login .auth-process li:nth-child(3){animation-delay:200ms}
-  .auth-layout-login .auth-process li:nth-child(4){animation-delay:250ms}
-  .auth-layout-login .auth-main-footer,.auth-layout-login .auth-footnote{animation:login-fade 400ms var(--ease-out) 140ms both}
-  .auth-layout-login .login-form-group:focus-within{animation:none}
+  .auth-layout .auth-intro>h2,.auth-layout .auth-intro>p{animation:login-enter 480ms var(--ease-out) 40ms both}
+  .auth-layout .auth-process li{animation:login-enter 420ms var(--ease-out) both}
+  .auth-layout .auth-process li:nth-child(1){animation-delay:100ms}
+  .auth-layout .auth-process li:nth-child(2){animation-delay:150ms}
+  .auth-layout .auth-process li:nth-child(3){animation-delay:200ms}
+  .auth-layout .auth-process li:nth-child(4){animation-delay:250ms}
+  .auth-layout-login .auth-main-footer,.auth-layout .auth-footnote{animation:login-fade 400ms var(--ease-out) 140ms both}
 }
 @keyframes login-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes login-fade{from{opacity:0}to{opacity:1}}
+
+/* A 12-second journey gives each repair stage three seconds of emphasis. */
+.auth-layout .auth-intro { padding:28px 0; }
+.login-process-headline { position:relative;display:inline-block; }
+.login-process-headline::after { content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:theme('colors.terracotta.600');transform-origin:left; }
+.login-process-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:11px;color:theme('colors.stone.600'); }
+.login-motion-toggle { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:88px;padding:6px 8px;border:1px solid theme('colors.stone.300');border-radius:8px;background:transparent;transition:background-color 180ms var(--ease-out),transform 140ms var(--ease-out); }
+.login-motion-toggle:hover { background:theme('colors.white / 65%'); }
+.login-motion-toggle:active { transform:scale(.97); }
+.login-process-motion li { position:relative;isolation:isolate;gap:14px;min-height:86px;padding:14px 12px;border-top:0; }
+.login-process-motion li::before { content:"";position:absolute;inset:1px 0;border-radius:12px;background:theme('colors.white / 75%');border:1px solid theme('colors.terracotta.600 / 18%');opacity:0;z-index:-1; }
+.login-process-motion .process-icon { position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid theme('colors.stone.300');border-radius:12px;background:theme('colors.parchment');color:theme('colors.stone.600'); }
+.login-process-motion .process-number { padding-top:3px; }
+.login-process-motion h3 { padding-top:1px; }
+.process-connector { position:absolute;top:55px;bottom:-14px;left:31px;width:2px;background:theme('colors.stone.300 / 65%');z-index:-1;overflow:hidden; }
+.process-connector::after { content:"";position:absolute;inset:0;background:theme('colors.terracotta.600');transform:scaleY(0);transform-origin:top; }
+@media(prefers-reduced-motion:no-preference){
+  .login-process-headline::after { animation:process-underline 800ms var(--ease-out) 250ms both; }
+  .login-process-motion li::before { animation:process-emphasis 12s linear var(--step-delay) infinite; }
+  .login-process-motion .process-icon { animation:process-icon-focus 12s var(--ease-out) var(--step-delay) infinite; }
+  .login-process-motion .process-icon svg { animation:process-icon-lift 12s var(--ease-out) var(--step-delay) infinite; }
+  .login-process-motion .process-number { animation:process-step-number 12s linear var(--step-delay) infinite; }
+  .login-process-motion .process-connector::after { animation:process-connect 12s linear var(--step-delay) infinite; }
+  .login-process-motion[data-paused="true"] *, .login-process-motion[data-paused="true"] *::before, .login-process-motion[data-paused="true"] *::after { animation-play-state:paused; }
+}
+@keyframes process-underline { from{transform:scaleX(0)}to{transform:scaleX(1)} }
+@keyframes process-emphasis { 0%,25%,100%{opacity:0}3%,22%{opacity:1} }
+@keyframes process-icon-focus { 0%,25%,100%{color:theme('colors.stone.600');background:theme('colors.parchment');border-color:theme('colors.stone.300')}3%,22%{color:theme('colors.white');background:theme('colors.terracotta.600');border-color:theme('colors.terracotta.600')} }
+@keyframes process-icon-lift { 0%,25%,100%{transform:translateY(0) scale(1)}5%{transform:translateY(-2px) scale(1.1)}10%,22%{transform:translateY(0) scale(1.05)} }
+@keyframes process-step-number { 0%,25%,100%{color:theme('colors.stone.500')}3%,22%{color:theme('colors.terracotta.600')} }
+@keyframes process-connect { 0%,4%{transform:scaleY(0);opacity:1}23%{transform:scaleY(1);opacity:1}25%,100%{transform:scaleY(1);opacity:0} }
+@media(prefers-reduced-motion:reduce){.login-motion-toggle{display:none}.login-process-toolbar{min-height:36px}.login-process-motion .process-icon{color:theme('colors.terracotta.600')}}
+
+/* Form motion is finite and stops permanently as soon as the user starts interacting. */
+.auth-layout-login { --form-enter-x:-16px; }
+.auth-layout-register { --form-enter-x:16px; }
+.auth-switch-link { display:inline-block;transition:color 160ms var(--ease-out),text-underline-offset 160ms var(--ease-out); }
+.auth-switch-link:hover { color:theme('colors.terracotta.600');text-underline-offset:6px; }
+.auth-main .field-label { transition:color 180ms var(--ease-out); }
+.auth-main form>div:focus-within>.field-label,.auth-main .form-grid>div:focus-within>.field-label { color:theme('colors.terracotta.600'); }
+.auth-main .input-field:focus { box-shadow:0 0 0 3px theme('colors.terracotta.600 / 9%'); }
+.auth-main .password-toggle { transition:color 180ms var(--ease-out),transform 140ms var(--ease-out); }
+.auth-main .password-toggle:active { transform:scale(.94); }
+@media(prefers-reduced-motion:no-preference){
+  .auth-main .auth-form-heading h1 { animation:auth-form-enter 520ms var(--ease-out) both; }
+  .auth-main .auth-form-heading p { animation:auth-form-enter 520ms var(--ease-out) 65ms both; }
+  .auth-main form>div { animation:auth-form-enter 440ms var(--ease-out) both; }
+  .auth-main form>div:nth-child(1) { animation-delay:120ms; }
+  .auth-main form>div:nth-child(2) { animation-delay:180ms; }
+  .auth-main form>div:nth-child(3) { animation-delay:220ms; }
+  .auth-main form>div:nth-child(4) { animation-delay:260ms; }
+  .auth-main form>.btn-primary { animation:auth-form-enter 440ms var(--ease-out) 280ms backwards; }
+  .auth-main .auth-switch { animation:auth-form-enter 440ms var(--ease-out) 340ms both; }
+  .auth-main[data-interacted="true"] .auth-form-heading h1,
+  .auth-main[data-interacted="true"] .auth-form-heading p,
+  .auth-main[data-interacted="true"] form>div,
+  .auth-main[data-interacted="true"] form>.btn-primary,
+  .auth-main[data-interacted="true"] .auth-switch { animation:none; }
+}
+@keyframes auth-form-enter { from{opacity:0;transform:translate(var(--form-enter-x),8px)}to{opacity:1;transform:translate(0,0)} }

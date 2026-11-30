@@ -1,0 +1,107 @@
+/* Transitions.dev icon/toast recipes, used in TechCare under its product-use license.
+   https://github.com/Jakubantalik/transitions.dev — Copyright 2026 Jakub Antalik. */
+
+
+:root {
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+}
+
+
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+  /* No will-change: it would freeze each icon's raster at its 0.25 start
+     scale, so a large icon scales up blurry and pixelated. */
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+
+:root {
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.t-toast {
+  opacity: 0;
+  transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+  filter: blur(var(--toast-blur));
+  will-change: transform, opacity, filter;
+  transition:
+    opacity var(--toast-close) var(--toast-ease),
+    transform var(--toast-close) var(--toast-ease),
+    filter var(--toast-close) var(--toast-ease);
+}
+.t-toast.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity var(--toast-open) var(--toast-ease),
+    transform var(--toast-open) var(--toast-ease),
+    filter var(--toast-open) var(--toast-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-toast { transition: none !important; }
+}
+
+
+/* TechCare tuning: preserve the locked easing and restrained motion personality. */
+:root {
+  --icon-swap-dur: 200ms;
+  --icon-swap-start-scale: .8;
+  --icon-swap-blur: 1px;
+  --icon-swap-ease: var(--ease-out);
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 12px;
+  --toast-scale: .98;
+  --toast-blur: 1px;
+  --toast-ease: var(--ease-out);
+  --auth-exit-duration: 160ms;
+  --auth-title-duration: 400ms;
+  --auth-field-duration: 300ms;
+  --auth-stagger: 40ms;
+}
+.t-icon-swap { vertical-align:middle; }
+@media(prefers-reduced-motion:no-preference){
+  .auth-main .auth-form-heading h1,.auth-main .auth-form-heading p { animation-duration:var(--auth-title-duration); }
+  .auth-main form>div,.auth-main form>.btn-primary,.auth-main .auth-switch { animation-duration:var(--auth-field-duration); }
+  .auth-main .auth-form-heading p { animation-delay:var(--auth-stagger); }
+  .auth-main form>div:nth-child(1) { animation-delay:calc(var(--auth-stagger) * 2); }
+  .auth-main form>div:nth-child(2) { animation-delay:calc(var(--auth-stagger) * 3); }
+  .auth-main form>div:nth-child(3) { animation-delay:calc(var(--auth-stagger) * 4); }
+  .auth-main form>div:nth-child(4) { animation-delay:calc(var(--auth-stagger) * 5); }
+  .auth-main form>.btn-primary { animation-delay:calc(var(--auth-stagger) * 6); }
+  .auth-main .auth-switch { animation-delay:calc(var(--auth-stagger) * 7); }
+}

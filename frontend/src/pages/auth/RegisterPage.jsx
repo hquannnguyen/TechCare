@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { LoaderCircle } from 'lucide-react';
-import AuthLayout from '../../components/AuthLayout';
+import AuthSwitchLink from '../../components/AuthSwitchLink';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { extractErrorMessage } from '../../api/axiosClient';
@@ -19,7 +19,7 @@ export default function RegisterPage() {
   }
   const fieldError=name=>errors[name]&&<p id={`${name}-error`} className="field-error">{errors[name].message}</p>;
   const a11y=name=>({'aria-invalid':!!errors[name],'aria-describedby':errors[name]?`${name}-error`:undefined});
-  return <AuthLayout register>
+  return <>
     <div className="auth-form-heading"><h1>Bắt đầu cùng TechCare.</h1><p>Tạo tài khoản khách hàng để lưu thiết bị, gửi yêu cầu và theo dõi từng lần sửa chữa.</p></div>
     {serverError&&<div className="form-error" role="alert">{serverError}</div>}
     <form onSubmit={handleSubmit(submit)} className="form-stack" noValidate>
@@ -34,6 +34,6 @@ export default function RegisterPage() {
       </div>
       <div><label htmlFor="address" className="field-label">Địa chỉ liên hệ <span className="optional-label">Không bắt buộc</span></label><textarea id="address" rows={2} autoComplete="street-address" className="input-field" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" {...a11y('address')} {...register('address',{maxLength:{value:500,message:'Địa chỉ tối đa 500 ký tự'}})}/>{fieldError('address')}</div>
       <button disabled={isSubmitting} className="btn-primary w-full">{isSubmitting&&<LoaderCircle size={18} className="loading-spin"/>}{isSubmitting?'Đang tạo tài khoản…':'Tạo tài khoản'}</button>
-    </form><p className="auth-switch">Đã có tài khoản? <Link to="/login" className="text-link">Đăng nhập</Link></p>
-  </AuthLayout>;
+    </form><p className="auth-switch">Đã có tài khoản? <AuthSwitchLink to="/login">Đăng nhập</AuthSwitchLink></p>
+  </>;
 }
