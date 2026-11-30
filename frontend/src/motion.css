@@ -94,6 +94,28 @@
   --auth-stagger: 40ms;
 }
 .t-icon-swap { vertical-align:middle; }
+/* The supplied compact mark leads, then the original wordmark unfolds into place. */
+@media(prefers-reduced-motion:no-preference){
+  .brand-logo-frame[data-phase="playing"] .brand-compact { animation:brand-mark-intro var(--brand-duration) var(--ease-out) var(--brand-delay) both; }
+  .brand-logo-frame[data-phase="playing"] .brand-full-mark { animation:brand-mark-resolve var(--brand-duration) var(--ease-out) var(--brand-delay) both; }
+  .brand-logo-frame[data-phase="playing"] .brand-wordmark { animation:brand-word-intro var(--brand-duration) var(--ease-out) var(--brand-delay) both; }
+}
+@keyframes brand-mark-intro {
+  0% { opacity:0;transform:translateX(91.18%) scale(.76); }
+  18%,32% { opacity:1;transform:translateX(91.18%) scale(1); }
+  58% { opacity:1;transform:translateX(0) scale(1); }
+  72%,100% { opacity:0;transform:translateX(0) scale(1); }
+}
+@keyframes brand-mark-resolve { 0%,58%{opacity:0}72%,100%{opacity:1} }
+@keyframes brand-word-intro {
+  0%,43% { opacity:0;transform:translate(-12px,6px) scale(.94); }
+  74% { opacity:1;transform:translate(2px,-1px) scale(1.015); }
+  100% { opacity:1;transform:translate(0,0) scale(1); }
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-logo-frame .brand-compact { opacity:0!important; }
+  .brand-logo-frame .brand-full-mark,.brand-logo-frame .brand-wordmark { opacity:1!important;transform:none!important; }
+}
 @media(prefers-reduced-motion:no-preference){
   .auth-main .auth-form-heading h1,.auth-main .auth-form-heading p { animation-duration:var(--auth-title-duration); }
   .auth-main form>div,.auth-main form>.btn-primary,.auth-main .auth-switch { animation-duration:var(--auth-field-duration); }

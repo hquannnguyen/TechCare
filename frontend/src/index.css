@@ -61,8 +61,15 @@
   .code-text { @apply font-mono tabular-nums text-xs; }
 }
 .brand-logo { display:inline-block;width:190px;max-width:100%;flex-shrink:0; }
-.brand-logo-frame { display:block;position:relative;width:100%;aspect-ratio:3.4;overflow:hidden;border-radius:5px;background:theme('colors.white'); }
-.brand-logo img { position:absolute;width:127.4%;max-width:none;height:auto;left:-15.28%;top:-73.23%; }
+.brand-logo-frame { display:block;position:relative;width:100%;aspect-ratio:1138/317; }
+.brand-logo-frame img { position:absolute;display:block;height:auto;max-width:none; }
+.brand-full-mark,.brand-wordmark { width:100%;left:0;top:0; }
+.brand-full-mark { clip-path:inset(0 64.5% 0 0); }
+.brand-wordmark { clip-path:inset(0 0 0 35.5%);transform-origin:36% 50%; }
+.brand-logo-frame .brand-compact { width:34.71%;left:.35%;top:-12.3%;opacity:0; }
+.brand-logo-fallback { display:flex;align-items:center;height:100%;font-size:26px;font-weight:700; }
+.brand-logo-frame[data-phase="loading"] .brand-compact { opacity:1;transform:translateX(91.18%); }
+.brand-logo-frame[data-phase="loading"] .brand-full-mark,.brand-logo-frame[data-phase="loading"] .brand-wordmark { opacity:0; }
 .auth-layout { display:grid;grid-template-columns:minmax(400px,46%) 1fr;min-height:100dvh; }
 .auth-aside { @apply bg-parchment; display:flex;flex-direction:column;padding:40px 52px; }
 .auth-aside .brand-logo { width:220px; }
