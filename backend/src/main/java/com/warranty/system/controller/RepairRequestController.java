@@ -28,12 +28,45 @@ import java.util.List;
 public class RepairRequestController {
 
     private final RepairRequestService repairRequestService;
+    private final com.warranty.system.service.RepairAttachmentService attachmentService;
 
-    @PostMapping
+    @PostMapping(consumes = "application/json")
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<RepairRequestResponse> create(@AuthenticationPrincipal CustomUserDetails user,
                                                         @Valid @RequestBody CreateRepairRequestDto request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(repairRequestService.createRequest(user.getId(), request));
+    }
+
+    @PostMapping(consumes = "multipart/form-data")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<RepairRequestResponse> createWithAttachments(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @Valid @RequestPart("request") CreateRepairRequestDto request,
+            @RequestPart(value = "files", required = false) List<org.springframework.web.multipart.MultipartFile> files) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(repairRequestService.createRequest(user.getId(), request, files));
+    }
+
+    @GetMapping("/{id}/attachments")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'TECHNICIAN')")
+    public ResponseEntity<List<com.warranty.system.dto.response.RepairAttachmentResponse>> attachments(
+            @PathVariable Long id, @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(attachmentService.list(id, user));
+    }
+
+    @GetMapping("/{id}/attachments/{attachmentId}/content")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'TECHNICIAN')")
+    public ResponseEntity<org.springframework.core.io.Resource> attachmentContent(
+            @PathVariable Long id, @PathVariable Long attachmentId,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        var file = attachmentService.content(id, attachmentId, user);
+        return ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(file.type()))
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Disposition", org.springframework.http.ContentDisposition.inline()
+                        .filename(file.name(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                .body(file.resource());
     }
 
     @GetMapping("/my")

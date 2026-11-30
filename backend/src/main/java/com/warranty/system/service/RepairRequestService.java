@@ -36,9 +36,16 @@ public class RepairRequestService {
     private final CustomerDeviceRepository deviceRepository;
     private final UserRepository userRepository;
     private final DtoMapper dtoMapper;
+    private final RepairAttachmentService attachmentService;
 
     @Transactional
     public RepairRequestResponse createRequest(Long customerId, CreateRepairRequestDto dto) {
+        return createRequest(customerId, dto, List.of());
+    }
+
+    @Transactional
+    public RepairRequestResponse createRequest(Long customerId, CreateRepairRequestDto dto,
+            List<org.springframework.web.multipart.MultipartFile> files) {
         User customer = userRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản khách hàng"));
         CustomerDevice device = deviceRepository.findLockedById(dto.getDeviceId())
@@ -63,6 +70,7 @@ public class RepairRequestService {
                 .build());
 
         appendLog(saved, customer, RequestStatus.PENDING, "Khách hàng gửi yêu cầu sửa chữa mới.");
+        attachmentService.save(saved, files);
 
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(saved.getId());
         return dtoMapper.toRepairRequestResponse(saved, logs);

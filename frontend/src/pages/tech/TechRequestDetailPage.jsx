@@ -1,3 +1,4 @@
+import RepairAttachments from '../../components/RepairAttachments';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -234,6 +235,7 @@ export default function TechRequestDetailPage() {
           </div>
 
           {/* Workbench Stage 1: PENDING -> Inspection & Quotation */}
+          <RepairAttachments requestId={req.id} />
           {req.status === 'PENDING' && (
             <div className="card p-6 workbench">
               <div className="flex items-center gap-2.5 text-base font-semibold text-stone-900 border-b border-stone-100 pb-3">

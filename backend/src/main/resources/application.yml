@@ -2,6 +2,11 @@ server:
   port: 8080
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 51MB
+      file-size-threshold: 0
   jackson:
     deserialization:
       fail-on-unknown-properties: true
@@ -27,6 +32,8 @@ spring:
     show-sql: false
 
 app:
+  upload:
+    directory: ${UPLOAD_DIRECTORY:./uploads/repair-attachments}
   jwt:
     # Khóa bí mật tối thiểu 256-bit (32 ký tự) cho HMAC-SHA256
     secret: ${JWT_SECRET:TechCareWarrantyRepairSystemDe16SecretKey2026SuperSecure!}

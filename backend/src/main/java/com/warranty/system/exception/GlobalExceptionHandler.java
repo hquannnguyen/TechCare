@@ -19,6 +19,17 @@ import java.util.Map;
 @lombok.extern.slf4j.Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleUploadTooLarge(Exception ex) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, "Ảnh tối đa 5 MB, video tối đa 20 MB; tổng tệp tối đa 50 MB mỗi phiếu.", null);
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidMultipart(Exception ex) {
+        return build(HttpStatus.BAD_REQUEST, "Dữ liệu tải lên không hợp lệ. Cần phần request và các tệp đính kèm hợp lệ.", null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();

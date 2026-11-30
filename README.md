@@ -2,7 +2,19 @@
 
 Ứng dụng web Full-stack xây dựng bằng **React (Vite + Tailwind CSS)**, **Java Spring Boot 3 (Spring Security + JWT + JPA)** và **PostgreSQL 16**.
 
+## Ảnh và video trong phiếu sửa chữa
+
+- Khách có thể chọn tối đa 5 tệp khi tạo phiếu; xem trước và bỏ tệp trước khi gửi.
+- Ảnh JPG/PNG/WebP tối đa 5 MB mỗi tệp; video MP4/WebM tối đa 20 MB; tổng tối đa 50 MB (1 MB = 1.048.576 byte).
+- Backend kiểm tra số lượng, dung lượng, phần mở rộng và chữ ký định dạng. Không chuyển mã video; codec phải được trình duyệt hỗ trợ (khuyên dùng MP4 H.264 hoặc WebM VP8/VP9). Tệp bị lỗi có thể không phát được dù container hợp lệ.
+- Khách sở hữu phiếu và kỹ thuật viên xem/tải tệp tại chi tiết phiếu. Các API tệp yêu cầu JWT và kiểm tra quyền sở hữu; tệp không được công khai qua static URL.
+- `POST /api/repair-requests` vẫn hỗ trợ JSON cũ. Khi có tệp, dùng multipart: phần `request` là JSON (`Content-Type: application/json`) và các phần `files` là tệp. Lỗi tải lên rollback cả phiếu, metadata và dọn tệp đã ghi.
+- `GET /api/repair-requests/{id}/attachments` lấy metadata; `GET /api/repair-requests/{id}/attachments/{attachmentId}/content` đọc nội dung, hỗ trợ Range và `Cache-Control: no-store`.
+- PostgreSQL lưu metadata ở `repair_attachments`. Tệp lưu tại `UPLOAD_DIRECTORY` (mặc định `./uploads/repair-attachments`, tính từ thư mục chạy backend). Khi triển khai, đặt đường dẫn tuyệt đối/volume bền vững và sao lưu thư mục này cùng database. Thư mục upload đã được loại khỏi Git. Nếu tiến trình bị dừng đột ngột giữa lúc ghi tệp và commit, cần đối chiếu metadata để dọn tệp mồ côi.
+- Chức năng hiện hỗ trợ đính kèm lúc tạo phiếu; chưa sửa/xóa tệp sau khi gửi.
+
 ## 1. Yêu cầu môi trường
+
 - **Java JDK:** 17 hoặc 21
 - **Maven:** 3.9+
 - **Node.js:** 18+ (npm 9+)

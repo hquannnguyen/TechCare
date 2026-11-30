@@ -79,6 +79,17 @@ CREATE TABLE IF NOT EXISTS repair_status_logs (
 );
 
 -- Indexes phục vụ Tra cứu đa điều kiện & Thống kê
+CREATE TABLE IF NOT EXISTS repair_attachments (
+    id BIGSERIAL PRIMARY KEY,
+    request_id BIGINT NOT NULL REFERENCES repair_requests(id) ON DELETE CASCADE,
+    original_name VARCHAR(200) NOT NULL,
+    storage_key VARCHAR(36) NOT NULL UNIQUE,
+    content_type VARCHAR(30) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_attachments_request_id ON repair_attachments(request_id);
+
 CREATE INDEX IF NOT EXISTS idx_devices_customer_id ON customer_devices(customer_id);
 CREATE INDEX IF NOT EXISTS idx_devices_category_id ON customer_devices(category_id);
 CREATE INDEX IF NOT EXISTS idx_requests_status     ON repair_requests(status);

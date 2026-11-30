@@ -3,6 +3,8 @@ import RequestList from '../../components/RequestList';
 import {FileCheck2} from 'lucide-react';
 import { ErrorState } from '../../components/Feedback';
 import Modal from '../../components/Modal';
+import AttachmentPicker from '../../components/AttachmentPicker';
+import { attachmentApi } from '../../api/attachments';
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -45,11 +47,14 @@ export default function CustomerRequestsPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalError, setModalError] = useState('');
+  const [uploadProgress, setUploadProgress] = useState(null);
 
   const {
     register,
     handleSubmit,
     reset,
+    control,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm();
 
@@ -77,7 +82,8 @@ export default function CustomerRequestsPage() {
   useEffect(() => {
     const preDeviceId = searchParams.get('newDeviceId');
     if (preDeviceId && devices.length > 0) {
-      reset({ deviceId: preDeviceId, severity: 'MEDIUM', issueDescription: '' });
+      reset({ deviceId: preDeviceId, severity: 'MEDIUM', issueDescription: '', attachments: [] });
+      setModalError('');
       setModalOpen(true);
       setSearchParams({});
     }
@@ -89,23 +95,35 @@ export default function CustomerRequestsPage() {
       deviceId: devices[0]?.id || '',
       severity: 'MEDIUM',
       issueDescription: '',
+      attachments: [],
     });
     setModalOpen(true);
   };
 
   const onSubmit = async (form) => {
     setModalError('');
+    setUploadProgress(null);
     try {
-      await repairApi.create({
+      const payload = {
         deviceId: Number(form.deviceId),
         severity: form.severity,
         issueDescription: form.issueDescription,
-      });
+      };
+      if (form.attachments?.length) {
+        setUploadProgress(0);
+        await attachmentApi.createRequest(payload, form.attachments, event => {
+          if (event.total) setUploadProgress(Math.min(100, Math.round(event.loaded * 100 / event.total)));
+        });
+      } else {
+        await repairApi.create(payload);
+      }
       toast.success('Đã gửi yêu cầu sửa chữa thành công!');
       setModalOpen(false);
       fetchRequests(statusFilter);
     } catch (err) {
       setModalError(extractErrorMessage(err));
+    } finally {
+      setUploadProgress(null);
     }
   };
 
@@ -136,7 +154,7 @@ export default function CustomerRequestsPage() {
               </div>
             )}
 
-            <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+            <form noValidate onSubmit={handleSubmit(onSubmit, invalid => setModalError(Object.values(invalid).map(error => error.message).filter(Boolean).join(' ') || 'Vui lòng kiểm tra các trường bắt buộc.'))} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="deviceId" className="field-label">Chọn thiết bị cần sửa chữa *</label>
                 {devices.length === 0 ? (
@@ -180,7 +198,10 @@ export default function CustomerRequestsPage() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-stone-100 pt-5">
+              <AttachmentPicker control={control} trigger={trigger} disabled={isSubmitting} />
+              {uploadProgress !== null && <div role="status" className="space-y-2 text-xs text-stone-600"><p>{uploadProgress < 100 ? `Đang tải tệp lên: ${uploadProgress}%` : 'Đã tải lên, đang lưu phiếu…'}</p><progress className="h-2 w-full accent-terracotta-600" max="100" value={uploadProgress} aria-label="Tiến độ tải tệp" /></div>}
+
+              <div className="flex flex-wrap justify-end gap-3 border-t border-stone-100 pt-5">
                 <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">
                   Hủy bỏ
                 </button>
