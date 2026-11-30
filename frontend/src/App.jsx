@@ -7,13 +7,14 @@ import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
 import AuthLayout from './components/AuthLayout';
+import PageLoading from './components/PageLoading';
 
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import ProfilePage from './pages/shared/ProfilePage';
 import ForbiddenPage from './pages/shared/ForbiddenPage';
 
-import CustomerDevicesPage from './pages/customer/CustomerDevicesPage';
+const CustomerDevicesPage = lazy(() => import('./pages/customer/CustomerDevicesPage'));
 import CustomerRequestsPage from './pages/customer/CustomerRequestsPage';
 import CustomerRequestDetailPage from './pages/customer/CustomerRequestDetailPage';
 
@@ -52,7 +53,7 @@ export default function App() {
             {/* Customer Routes */}
             <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
               <Route element={<AppLayout />}>
-                <Route path="/customer/devices" element={<CustomerDevicesPage />} />
+                <Route path="/customer/devices" element={<Suspense fallback={<PageLoading label="Đang tải thiết bị…" />}><CustomerDevicesPage /></Suspense>} />
                 <Route path="/customer/requests" element={<CustomerRequestsPage />} />
                 <Route path="/customer/requests/:id" element={<CustomerRequestDetailPage />} />
               </Route>
@@ -61,7 +62,7 @@ export default function App() {
             {/* Technician Routes */}
             <Route element={<ProtectedRoute allowedRoles={['TECHNICIAN']} />}>
               <Route element={<AppLayout />}>
-                <Route path="/tech/dashboard" element={<Suspense fallback={<p role="status">Đang tải thống kê…</p>}><TechDashboardPage /></Suspense>} />
+                <Route path="/tech/dashboard" element={<Suspense fallback={<PageLoading label="Đang tải thống kê…" />}><TechDashboardPage /></Suspense>} />
                 <Route path="/tech/requests" element={<TechRequestsPage />} />
                 <Route path="/tech/requests/:id" element={<TechRequestDetailPage />} />
                 <Route path="/tech/devices" element={<TechDevicesPage />} />

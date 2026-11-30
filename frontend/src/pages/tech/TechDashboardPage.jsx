@@ -9,6 +9,7 @@ import {formatVND} from '../../utils/format';
 import {ErrorState} from '../../components/Feedback';
 import useReducedMotion from '../../hooks/useReducedMotion';
 import PageHeading from '../../components/PageHeading';
+import PageLoading from '../../components/PageLoading';
 import RequestList from '../../components/RequestList';
 export default function TechDashboardPage() {
   const reducedMotion = useReducedMotion();
@@ -49,6 +50,8 @@ export default function TechDashboardPage() {
     loadStats(year);
   }, [year]);
 
+  if (loading && !overview) return <PageLoading label="Đang tải thống kê…" />;
+
   if (error) return <ErrorState message={error} onRetry={() => loadStats(year)} />;
 
 
@@ -60,7 +63,7 @@ export default function TechDashboardPage() {
   ];
   const tick={fontSize:11,fill:'var(--chart-muted)'};
   const tooltip={borderRadius:8,border:'1px solid var(--chart-grid)',fontSize:12};
-  return <div className="space-y-7">
+  return <div className="space-y-7 content-reveal">
    <PageHeading title="Tổng quan dịch vụ" description="Theo dõi hoạt động tiếp nhận, sửa chữa và báo giá đã được chấp thuận."/>
    <section className="metric-strip" aria-label="Chỉ số toàn hệ thống">{kpis.map(k=><div key={k.label} className="metric-item"><p>{k.label}</p><strong className={k.money?'metric-money':''}>{loading?'…':k.value}</strong><span>{k.sub}</span></div>)}</section>
    <section className="card chart-section"><header className="section-header"><div><h2 className="section-title">Hoạt động theo tháng</h2><p className="section-caption">Thống kê theo năm gửi yêu cầu. Các chỉ số phía trên tính trên toàn bộ dữ liệu.</p></div><div className="year-filter"><CalendarDays size={17}/><label htmlFor="stats-year" className="sr-only">Năm thống kê</label><select id="stats-year" value={year} onChange={e=>setYear(Number(e.target.value))} className="input-field font-mono">{[currentYear-1,currentYear,currentYear+1].map(y=><option key={y}>{y}</option>)}</select></div></header>

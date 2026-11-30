@@ -94,6 +94,33 @@
   --auth-stagger: 40ms;
 }
 .t-icon-swap { vertical-align:middle; }
+/* Real request progress: no artificial wait before opening the workspace. */
+.login-loading-region { position:relative; }
+.auth-main .login-form>.login-loading-panel {
+  position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:theme('colors.canvas');animation:none;opacity:1;transform:none;
+}
+.login-loading-panel strong { margin-top:8px;font-size:16px; }
+.login-loading-panel p { margin-top:4px;color:theme('colors.stone.600');font-size:13px; }
+.login-loading-mark { width:64px;height:64px;object-fit:contain; }
+.login-loading-track { display:block;width:132px;height:3px;margin-top:22px;overflow:hidden;border-radius:99px;background:theme('colors.stone.200'); }
+.login-loading-track>span { display:block;width:45%;height:100%;border-radius:inherit;background:theme('colors.terracotta.600'); }
+.auth-switch-link[aria-disabled="true"] { opacity:.5;cursor:wait; }
+.loading-card-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px; }
+.loading-card { display:flex;flex-direction:column;gap:18px;padding:24px;min-height:220px; }
+.loading-placeholder { display:block;height:13px;border-radius:5px;background:theme('colors.stone.200'); }
+.loading-placeholder-icon { width:44px;height:44px;margin-bottom:10px;border-radius:10px;background:theme('colors.parchment'); }
+@media(max-width:767px){.loading-card-grid { grid-template-columns:1fr;gap:14px; }.loading-card { min-height:170px; }}
+@media(prefers-reduced-motion:no-preference){
+  .login-loading-track>span { animation:login-progress 1100ms ease-in-out infinite; }
+  .login-loading-mark { animation:loading-breathe 1400ms ease-in-out infinite; }
+  .loading-placeholder { animation:loading-breathe 1400ms ease-in-out infinite; }
+  .content-reveal { animation:workspace-reveal 400ms var(--ease-out) both; }
+}
+@keyframes login-progress { from { transform:translateX(-110%); } to { transform:translateX(330%); } }
+@keyframes loading-breathe { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+@keyframes workspace-reveal { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
 /* The supplied compact mark leads, then the original wordmark unfolds into place. */
 @media(prefers-reduced-motion:no-preference){
   .brand-logo-frame[data-phase="playing"] .brand-compact { animation:brand-mark-intro var(--brand-duration) var(--ease-out) var(--brand-delay) both; }
