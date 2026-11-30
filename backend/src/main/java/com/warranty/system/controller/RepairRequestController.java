@@ -1,0 +1,90 @@
+package com.warranty.system.controller;
+
+import com.warranty.system.dto.request.CreateRepairRequestDto;
+import com.warranty.system.dto.request.QuoteRequestDto;
+import com.warranty.system.dto.request.QuoteResponseDto;
+import com.warranty.system.dto.request.UpdateStatusRequestDto;
+import com.warranty.system.dto.response.RepairRequestResponse;
+import com.warranty.system.entity.enums.RequestStatus;
+import com.warranty.system.security.CustomUserDetails;
+import com.warranty.system.service.RepairRequestService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/repair-requests")
+@RequiredArgsConstructor
+public class RepairRequestController {
+
+    private final RepairRequestService repairRequestService;
+
+    @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<RepairRequestResponse> create(@AuthenticationPrincipal CustomUserDetails user,
+                                                        @Valid @RequestBody CreateRepairRequestDto request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(repairRequestService.createRequest(user.getId(), request));
+    }
+
+    @GetMapping("/my")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<List<RepairRequestResponse>> getMyRequests(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @RequestParam(required = false) RequestStatus status) {
+        return ResponseEntity.ok(repairRequestService.getMyRequests(user.getId(), status));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public ResponseEntity<Page<RepairRequestResponse>> searchAll(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String customerName,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) RequestStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        if (page < 0 || size < 1 || size > 100) throw new com.warranty.system.exception.BusinessException("Trang phải từ 0; kích thước trang từ 1 đến 100.");
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+        return ResponseEntity.ok(repairRequestService.searchRequests(code, customerName, categoryId, status, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RepairRequestResponse> getDetail(@PathVariable Long id,
+                                                           @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(repairRequestService.getDetail(id, user));
+    }
+
+    @PutMapping("/{id}/quote")
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public ResponseEntity<RepairRequestResponse> submitQuote(@PathVariable Long id,
+                                                             @AuthenticationPrincipal CustomUserDetails user,
+                                                             @Valid @RequestBody QuoteRequestDto request) {
+        return ResponseEntity.ok(repairRequestService.submitQuote(id, user.getId(), request));
+    }
+
+    @PatchMapping("/{id}/quote-response")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<RepairRequestResponse> respondToQuote(@PathVariable Long id,
+                                                                @AuthenticationPrincipal CustomUserDetails user,
+                                                                @Valid @RequestBody QuoteResponseDto request) {
+        return ResponseEntity.ok(repairRequestService.respondToQuote(id, user.getId(), request));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public ResponseEntity<RepairRequestResponse> updateStatus(@PathVariable Long id,
+                                                              @AuthenticationPrincipal CustomUserDetails user,
+                                                              @Valid @RequestBody UpdateStatusRequestDto request) {
+        return ResponseEntity.ok(repairRequestService.updateProgressStatus(id, user.getId(), request));
+    }
+}

@@ -1,0 +1,127 @@
+"""Real HTTP + PostgreSQL verification. Run only against a disposable test database.
+Usage: python scripts/verify_api.py --base http://localhost:8081/api
+Creates unique fixture accounts/devices; never removes existing records.
+"""
+import argparse
+import concurrent.futures
+import datetime as dt
+import json
+import pathlib
+import urllib.error
+import urllib.request
+import uuid
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--base', default='http://localhost:8081/api')
+args = parser.parse_args()
+results = []
+
+def call(method, path, body=None, token=None):
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    request = urllib.request.Request(args.base + path, data=None if body is None else json.dumps(body).encode(), headers=headers, method=method)
+    try:
+        response = urllib.request.urlopen(request, timeout=20)
+    except urllib.error.HTTPError as err:
+        response = err
+    raw = response.read()
+    return response.status, json.loads(raw) if raw else None
+
+def check(name, method, path, expected, body=None, token=None):
+    status, payload = call(method, path, body, token)
+    assert status == expected, f'{name}: expected {expected}, received {status}: {payload}'
+    if status >= 400:
+        assert payload.get('message'), f'{name}: missing failure explanation'
+    results.append(name)
+    print('PASS', name)
+    return payload
+
+suffix = uuid.uuid4().hex[:10]
+account = dict(fullName='Khách kiểm thử ' + suffix, email=f'qa.{suffix}@example.test', password='TechCare!2026', phone='0901234567', address='Dữ liệu kiểm thử')
+check('Unauthenticated request rejected', 'GET', '/devices/my', 401)
+check('Invalid login rejected', 'POST', '/auth/login', 401, {'email':'tech@techcare.vn','password':'incorrect'})
+check('Cannot self-assign technician role', 'POST', '/auth/register', 400, {**account, 'role':'TECHNICIAN'})
+a = check('Customer registration', 'POST', '/auth/register', 201, account)
+assert a['user']['role'] == 'CUSTOMER'
+assert 'passwordHash' not in str(a)
+customer = a['accessToken']
+check('Email uniqueness case insensitive', 'POST', '/auth/register', 409, {**account, 'email':account['email'].upper()})
+other = check('Second customer registration', 'POST', '/auth/register', 201, {**account, 'email':f'other.{suffix}@example.test'})['accessToken']
+tech = check('Technician login', 'POST', '/auth/login', 200, {'email':'tech@techcare.vn','password':'123456'})['accessToken']
+check('Customer cannot view statistics', 'GET', '/statistics/overview', 403, token=customer)
+check('Customer cannot search all devices', 'GET', '/devices', 403, token=customer)
+check('Customer cannot manage catalogs', 'POST', '/brands', 403, {'name':'QA '+suffix}, customer)
+brand = check('Create manufacturer', 'POST', '/brands', 201, {'name':'QA '+suffix,'description':'Hãng kiểm thử'}, tech)
+category = check('Create device category', 'POST', '/categories', 201, {'name':'QA '+suffix,'description':'Loại kiểm thử','defaultWarrantyMonths':12,'warrantyPolicyNote':'Bảo hành tham khảo'}, tech)
+check('Update manufacturer', 'PUT', f'/brands/{brand["id"]}', 200, {'name':'QA '+suffix,'description':'Đã cập nhật'}, tech)
+check('Update device category', 'PUT', f'/categories/{category["id"]}', 200, {'name':'QA '+suffix,'defaultWarrantyMonths':24,'description':'Đã cập nhật','warrantyPolicyNote':'24 tháng tham khảo'}, tech)
+today = dt.date.today()
+device = dict(brandId=brand['id'],categoryId=category['id'],deviceName='Laptop kiểm thử',model='QA-2026',serialNumber=' qa-'+suffix+' ',purchaseDate=str(today-dt.timedelta(days=10)),warrantyEndDate=str(today+dt.timedelta(days=365)))
+check('Future purchase date rejected', 'POST', '/devices', 400, {**device,'purchaseDate':str(today+dt.timedelta(days=1))}, customer)
+check('Warranty before purchase rejected', 'POST', '/devices', 400, {**device,'warrantyEndDate':str(today-dt.timedelta(days=20))}, customer)
+d = check('Register customer device', 'POST', '/devices', 201, device, customer)
+assert d['serialNumber'] == 'QA-'+suffix.upper()
+check('Serial uniqueness globally enforced', 'POST', '/devices', 409, {**device,'serialNumber':d['serialNumber']}, other)
+check('Other customer cannot edit device', 'PUT', f'/devices/{d["id"]}', 403, device, other)
+check('Update own device before repair', 'PUT', f'/devices/{d["id"]}', 200, {**device,'model':'QA-UPDATED'}, customer)
+check('Device with references cannot be deleted from catalog', 'DELETE', f'/brands/{brand["id"]}', 400, token=tech)
+issue = dict(deviceId=d['id'],issueDescription='Màn hình không hiển thị khi khởi động máy.',severity='HIGH')
+check('Other customer cannot request repair', 'POST', '/repair-requests', 403, issue, other)
+check('Short description rejected', 'POST', '/repair-requests', 400, {**issue,'issueDescription':'Lỗi'}, customer)
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+    race = list(executor.map(lambda _: call('POST','/repair-requests',issue,customer), range(2)))
+assert sorted(s for s, _ in race) == [201,409], race
+results.append('Concurrent requests: exactly one open repair per device')
+request = next(p for s,p in race if s == 201)
+rid = request['id']
+assert request['status'] == 'PENDING' and request['requestCode'].startswith('REQ-')
+check('Device history protected from edits', 'PUT', f'/devices/{d["id"]}', 409, device, customer)
+check('Other customer cannot read request', 'GET', f'/repair-requests/{rid}', 403, token=other)
+check('Cannot skip repair states', 'PATCH', f'/repair-requests/{rid}/status', 400, {'status':'DELIVERED','note':'Thử bỏ qua quy trình'}, tech)
+quote = dict(inspectionResult='Kiểm tra màn hình và cáp tín hiệu hiển thị.',rootCause='Cáp tín hiệu hỏng',warrantyStatus='OUT_OF_WARRANTY',estimatedCost=123456,note='Báo giá kiểm thử')
+check('Customer cannot submit quote', 'PUT', f'/repair-requests/{rid}/quote', 403, quote, customer)
+check('Negative quote rejected', 'PUT', f'/repair-requests/{rid}/quote', 400, {**quote,'estimatedCost':-1}, tech)
+before = check('Baseline statistics', 'GET', '/statistics/overview', 200, token=tech)
+q = check('Technician inspection and quote', 'PUT', f'/repair-requests/{rid}/quote', 200, quote, tech)
+assert q['status'] == 'QUOTED'
+check('Published quote immutable', 'PUT', f'/repair-requests/{rid}/quote', 400, quote, tech)
+check('Other customer cannot accept quote', 'PATCH', f'/repair-requests/{rid}/quote-response', 403, {'action':'ACCEPT'}, other)
+check('Invalid decision rejected', 'PATCH', f'/repair-requests/{rid}/quote-response', 400, {'action':'YES'}, customer)
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+    race = list(executor.map(lambda _: call('PATCH',f'/repair-requests/{rid}/quote-response',{'action':'ACCEPT'},customer),range(2)))
+assert sorted(s for s,_ in race) == [200,400], race
+results.append('Concurrent quote response applied once')
+check('Repair completion requires note', 'PATCH', f'/repair-requests/{rid}/status', 400, {'status':'COMPLETED','note':''}, tech)
+check('Complete repair', 'PATCH', f'/repair-requests/{rid}/status', 200, {'status':'COMPLETED','note':'Đã thay cáp và kiểm thử ổn định'}, tech)
+finished = check('Hand over device', 'PATCH', f'/repair-requests/{rid}/status', 200, {'status':'DELIVERED','note':'Khách đã nhận đủ thiết bị'}, tech)
+assert finished['completedAt']
+logs = finished.get('statusLogs', finished.get('logs', []))
+assert [x['status'] for x in logs] == ['PENDING','QUOTED','IN_PROGRESS','COMPLETED','DELIVERED'], finished
+after = check('Statistics count accepted cost and completed requests', 'GET', '/statistics/overview', 200, token=tech)
+assert after['completedRequests'] == before['completedRequests']+1
+assert after['totalAcceptedCost'] == before['totalAcceptedCost']+123456
+assert after['avgProcessingHours'] is not None
+again = check('New request after handover allowed', 'POST', '/repair-requests', 201, issue, customer)
+check('Quote second request', 'PUT', f'/repair-requests/{again["id"]}/quote', 200, quote, tech)
+rejected = check('Customer rejects quote', 'PATCH', f'/repair-requests/{again["id"]}/quote-response', 200, {'action':'REJECT','note':'Không sửa chữa'}, customer)
+assert rejected['status'] == 'CANCELLED'
+after_reject = check('Rejected cost excluded from statistics', 'GET', '/statistics/overview', 200, token=tech)
+assert after_reject['totalAcceptedCost'] == after['totalAcceptedCost']
+mine = check('Customer history is scoped', 'GET', '/repair-requests/my', 200, token=customer)
+assert {r['id'] for r in mine} == {rid,again['id']}
+found = check('Combined request search', 'GET', f'/repair-requests?code={request["requestCode"]}&categoryId={category["id"]}&status=DELIVERED', 200, token=tech)
+assert found['totalElements'] == 1
+check('Invalid pagination rejected', 'GET', '/repair-requests?page=-1', 400, token=tech)
+check('Invalid year rejected', 'GET', '/statistics/monthly?year=0', 400, token=tech)
+monthly = check('Monthly statistics has all 12 months', 'GET', f'/statistics/monthly?year={today.year}', 200, token=tech)
+assert len(monthly) == 12
+check('Update contact profile', 'PUT', '/users/me', 200, {'fullName':'Khách kiểm thử cập nhật','phone':'0911111111','address':'Địa chỉ cập nhật'}, customer)
+check('Logout', 'POST', '/auth/logout', 200, token=customer)
+check('Revoked token rejected', 'GET', '/users/me', 401, token=customer)
+fresh = check('Login again creates usable token', 'POST', '/auth/login', 200, {'email':account['email'],'password':account['password']})
+assert fresh['accessToken'] != customer
+check('New session works', 'GET', '/users/me', 200, token=fresh['accessToken'])
+report = pathlib.Path(__file__).resolve().parents[1] / 'docs' / 'api-verification.json'
+report.write_text(json.dumps({'executedAt':dt.datetime.now().isoformat(),'baseUrl':args.base,'passed':len(results),'checks':results},ensure_ascii=False,indent=2),encoding='utf-8')
+print(f'ALL {len(results)} CHECKS PASSED. Report: {report}')

@@ -1,0 +1,250 @@
+package com.warranty.system.service;
+
+import com.warranty.system.dto.request.CreateRepairRequestDto;
+import com.warranty.system.dto.request.QuoteRequestDto;
+import com.warranty.system.dto.request.QuoteResponseDto;
+import com.warranty.system.dto.request.UpdateStatusRequestDto;
+import com.warranty.system.dto.response.RepairRequestResponse;
+import com.warranty.system.entity.*;
+import com.warranty.system.entity.enums.*;
+import com.warranty.system.exception.BusinessException;
+import com.warranty.system.exception.ResourceNotFoundException;
+import com.warranty.system.mapper.DtoMapper;
+import com.warranty.system.repository.*;
+import com.warranty.system.security.CustomUserDetails;
+import jakarta.persistence.criteria.Predicate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class RepairRequestService {
+
+    private final RepairRequestRepository requestRepository;
+    private final RepairStatusLogRepository logRepository;
+    private final CustomerDeviceRepository deviceRepository;
+    private final UserRepository userRepository;
+    private final DtoMapper dtoMapper;
+
+    @Transactional
+    public RepairRequestResponse createRequest(Long customerId, CreateRepairRequestDto dto) {
+        User customer = userRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản khách hàng"));
+        CustomerDevice device = deviceRepository.findLockedById(dto.getDeviceId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thiết bị đã chọn"));
+
+        if (!device.getCustomer().getId().equals(customerId)) {
+            throw new AccessDeniedException("Bạn chỉ có thể gửi yêu cầu sửa chữa cho thiết bị thuộc sở hữu của mình.");
+        }
+
+        if (requestRepository.existsByDeviceIdAndStatusIn(device.getId(), List.of(RequestStatus.PENDING, RequestStatus.QUOTED, RequestStatus.IN_PROGRESS, RequestStatus.COMPLETED))) {
+            throw new com.warranty.system.exception.DuplicateResourceException("Thiết bị đang có yêu cầu chưa kết thúc.");
+        }
+        String requestCode = generateRequestCode();
+        RepairRequest saved = requestRepository.save(RepairRequest.builder()
+                .requestCode(requestCode)
+                .customer(customer)
+                .device(device)
+                .issueDescription(dto.getIssueDescription().trim())
+                .severity(dto.getSeverity())
+                .quoteStatus(QuoteStatus.NOT_QUOTED)
+                .status(RequestStatus.PENDING)
+                .build());
+
+        appendLog(saved, customer, RequestStatus.PENDING, "Khách hàng gửi yêu cầu sửa chữa mới.");
+
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(saved.getId());
+        return dtoMapper.toRepairRequestResponse(saved, logs);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RepairRequestResponse> getMyRequests(Long customerId, RequestStatus status) {
+        List<RepairRequest> list = (status != null)
+                ? requestRepository.findByCustomerIdAndStatusOrderByCreatedAtDesc(customerId, status)
+                : requestRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+        return list.stream()
+                .map(r -> dtoMapper.toRepairRequestResponse(r, null))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RepairRequestResponse> searchRequests(String code,
+                                                      String customerName,
+                                                      Long categoryId,
+                                                      RequestStatus status,
+                                                      Pageable pageable) {
+        Specification<RepairRequest> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (StringUtils.hasText(code)) {
+                predicates.add(cb.like(cb.lower(root.get("requestCode")), "%" + code.trim().toLowerCase() + "%"));
+            }
+            if (StringUtils.hasText(customerName)) {
+                String kw = "%" + customerName.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("customer").get("fullName")), kw),
+                        cb.like(cb.lower(root.get("customer").get("phone")), kw),
+                        cb.like(cb.lower(root.get("device").get("serialNumber")), kw)
+                ));
+            }
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("device").get("category").get("id"), categoryId));
+            }
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return requestRepository.findAll(spec, pageable)
+                .map(r -> dtoMapper.toRepairRequestResponse(r, null));
+    }
+
+    @Transactional(readOnly = true)
+    public RepairRequestResponse getDetail(Long requestId, CustomUserDetails currentUser) {
+        RepairRequest request = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
+
+        // Chống IDOR: Khách hàng chỉ được xem phiếu của chính mình
+        if (currentUser.getRole() == Role.CUSTOMER && !request.getCustomer().getId().equals(currentUser.getId())) {
+            throw new AccessDeniedException("Bạn không có quyền xem phiếu sửa chữa của khách hàng khác.");
+        }
+
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        return dtoMapper.toRepairRequestResponse(request, logs);
+    }
+
+    @Transactional
+    public RepairRequestResponse submitQuote(Long requestId, Long technicianId, QuoteRequestDto dto) {
+        RepairRequest request = requestRepository.findLockedById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
+
+        if (request.getStatus() != RequestStatus.PENDING) {
+            throw new BusinessException("Chỉ có thể tiếp nhận và lập báo giá cho phiếu đang ở trạng thái 'Chờ tiếp nhận' (PENDING).");
+        }
+
+        User technician = userRepository.findById(technicianId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản kỹ thuật viên"));
+
+        if (dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY && request.getDevice().getWarrantyEndDate().isBefore(java.time.LocalDate.now())) {
+            throw new BusinessException("Thiết bị đã hết thời hạn bảo hành. Vui lòng kiểm tra lại báo giá.");
+        }
+        request.setTechnician(technician);
+        request.setInspectionResult(dto.getInspectionResult().trim());
+        request.setRootCause(dto.getRootCause().trim());
+        request.setWarrantyStatus(dto.getWarrantyStatus());
+        request.setEstimatedCost(dto.getEstimatedCost());
+        request.setQuoteStatus(QuoteStatus.PENDING_APPROVAL);
+        request.setStatus(RequestStatus.QUOTED);
+
+        RepairRequest saved = requestRepository.save(request);
+        String logNote = StringUtils.hasText(dto.getNote())
+                ? dto.getNote().trim()
+                : String.format("Kỹ thuật viên đã kiểm tra và gửi báo giá dự kiến %s VNĐ (%s).",
+                    dto.getEstimatedCost().toPlainString(),
+                    dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY ? "Trong bảo hành" : "Hết bảo hành");
+
+        appendLog(saved, technician, RequestStatus.QUOTED, logNote);
+
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        return dtoMapper.toRepairRequestResponse(saved, logs);
+    }
+
+    @Transactional
+    public RepairRequestResponse respondToQuote(Long requestId, Long customerId, QuoteResponseDto dto) {
+        RepairRequest request = requestRepository.findLockedById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
+
+        if (!request.getCustomer().getId().equals(customerId)) {
+            throw new AccessDeniedException("Bạn không có quyền phản hồi báo giá cho phiếu của khách hàng khác.");
+        }
+
+        if (request.getStatus() != RequestStatus.QUOTED || request.getQuoteStatus() != QuoteStatus.PENDING_APPROVAL) {
+            throw new BusinessException("Phiếu sửa chữa hiện không ở trạng thái chờ duyệt báo giá.");
+        }
+
+        User customer = request.getCustomer();
+        boolean accepted = "ACCEPT".equalsIgnoreCase(dto.getAction());
+
+        if (accepted) {
+            request.setQuoteStatus(QuoteStatus.ACCEPTED);
+            request.setStatus(RequestStatus.IN_PROGRESS);
+            String note = StringUtils.hasText(dto.getNote())
+                    ? dto.getNote().trim()
+                    : "Khách hàng đồng ý báo giá và xác nhận tiến hành sửa chữa.";
+            appendLog(request, customer, RequestStatus.IN_PROGRESS, note);
+        } else {
+            request.setQuoteStatus(QuoteStatus.REJECTED);
+            request.setStatus(RequestStatus.CANCELLED);
+            String note = StringUtils.hasText(dto.getNote())
+                    ? dto.getNote().trim()
+                    : "Khách hàng từ chối báo giá. Phiếu sửa chữa được hủy.";
+            appendLog(request, customer, RequestStatus.CANCELLED, note);
+        }
+
+        RepairRequest saved = requestRepository.save(request);
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        return dtoMapper.toRepairRequestResponse(saved, logs);
+    }
+
+    @Transactional
+    public RepairRequestResponse updateProgressStatus(Long requestId, Long technicianId, UpdateStatusRequestDto dto) {
+        RepairRequest request = requestRepository.findLockedById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
+
+        User technician = userRepository.findById(technicianId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản kỹ thuật viên"));
+
+        RequestStatus current = request.getStatus();
+        RequestStatus next = dto.getStatus();
+
+        // State Machine validation nghiêm ngặt: IN_PROGRESS -> COMPLETED -> DELIVERED
+        if (current == RequestStatus.IN_PROGRESS && next == RequestStatus.COMPLETED) {
+            request.setStatus(RequestStatus.COMPLETED);
+            request.setCompletedAt(LocalDateTime.now());
+        } else if (current == RequestStatus.COMPLETED && next == RequestStatus.DELIVERED) {
+            request.setStatus(RequestStatus.DELIVERED);
+        } else {
+            throw new BusinessException(String.format(
+                    "Không thể chuyển trạng thái từ '%s' sang '%s'. Quy trình hợp lệ: Đang sửa (IN_PROGRESS) -> Đã sửa xong (COMPLETED) -> Đã bàn giao (DELIVERED).",
+                    current.name(), next.name()));
+        }
+
+        if (request.getTechnician() == null) {
+            request.setTechnician(technician);
+        }
+
+        RepairRequest saved = requestRepository.save(request);
+        String defaultNote = next == RequestStatus.COMPLETED
+                ? "Kỹ thuật viên đã hoàn tất sửa chữa và kiểm tra chất lượng thiết bị."
+                : "Đã bàn giao thiết bị hoàn chỉnh cho khách hàng.";
+        appendLog(saved, technician, next, StringUtils.hasText(dto.getNote()) ? dto.getNote().trim() : defaultNote);
+
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        return dtoMapper.toRepairRequestResponse(saved, logs);
+    }
+
+    private void appendLog(RepairRequest request, User actor, RequestStatus status, String note) {
+        logRepository.save(RepairStatusLog.builder()
+                .request(request)
+                .updatedBy(actor)
+                .status(status)
+                .note(note)
+                .build());
+    }
+
+    private String generateRequestCode() {
+        String ym = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+        return String.format("REQ-%s-%04d", ym, requestRepository.nextRequestSequence());
+    }
+}

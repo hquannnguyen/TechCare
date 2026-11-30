@@ -1,0 +1,201 @@
+import PageHeading from '../../components/PageHeading';
+import RequestList from '../../components/RequestList';
+import {FileCheck2} from 'lucide-react';
+import { ErrorState } from '../../components/Feedback';
+import Modal from '../../components/Modal';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import {
+  Plus,
+  ClipboardList,
+  ArrowUpRight,
+  X,
+  AlertCircle,
+  Wrench,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronRight,
+} from 'lucide-react';
+import { deviceApi, repairApi } from '../../api/endpoints';
+import { useToast } from '../../context/ToastContext';
+import { extractErrorMessage } from '../../api/axiosClient';
+import { formatDateTime, formatVND } from '../../utils/format';
+import { StatusBadge, SeverityBadge } from '../../components/StatusBadge';
+
+const STATUS_TABS = [
+  { value: '', label: 'Tất cả phiếu' },
+  { value: 'PENDING', label: 'Chờ tiếp nhận' },
+  { value: 'QUOTED', label: 'Chờ duyệt giá' },
+  { value: 'IN_PROGRESS', label: 'Đang sửa chữa' },
+  { value: 'COMPLETED', label: 'Đã sửa xong' },
+  { value: 'DELIVERED', label: 'Đã bàn giao' },
+  { value: 'CANCELLED', label: 'Đã từ chối' },
+];
+
+export default function CustomerRequestsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const toast = useToast();
+  const [requests, setRequests] = useState([]);
+  const [devices, setDevices] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalError, setModalError] = useState('');
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm();
+
+  const fetchRequests = async (status = statusFilter) => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const res = await repairApi.getMy(status || undefined);
+      setRequests(res.data);
+    } catch (err) {
+      setLoadError(extractErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    deviceApi.getMy().then((res) => setDevices(res.data)).catch(err => toast.error(extractErrorMessage(err)));
+  }, []);
+
+  useEffect(() => {
+    fetchRequests(statusFilter);
+  }, [statusFilter]);
+
+  useEffect(() => {
+    const preDeviceId = searchParams.get('newDeviceId');
+    if (preDeviceId && devices.length > 0) {
+      reset({ deviceId: preDeviceId, severity: 'MEDIUM', issueDescription: '' });
+      setModalOpen(true);
+      setSearchParams({});
+    }
+  }, [searchParams, devices, reset, setSearchParams]);
+
+  const openCreateModal = () => {
+    setModalError('');
+    reset({
+      deviceId: devices[0]?.id || '',
+      severity: 'MEDIUM',
+      issueDescription: '',
+    });
+    setModalOpen(true);
+  };
+
+  const onSubmit = async (form) => {
+    setModalError('');
+    try {
+      await repairApi.create({
+        deviceId: Number(form.deviceId),
+        severity: form.severity,
+        issueDescription: form.issueDescription,
+      });
+      toast.success('Đã gửi yêu cầu sửa chữa thành công!');
+      setModalOpen(false);
+      fetchRequests(statusFilter);
+    } catch (err) {
+      setModalError(extractErrorMessage(err));
+    }
+  };
+
+
+ return (<div className="space-y-6"><PageHeading title="Yêu cầu sửa chữa" description="Theo dõi từng lần sửa chữa và phản hồi báo giá từ kỹ thuật viên."><button onClick={openCreateModal} className="btn-primary"><Plus size={17}/>Gửi yêu cầu mới</button></PageHeading>
+  {requests.some(r=>r.status==='QUOTED')&&<div className="attention-note"><FileCheck2 size={21}/><p>Bạn có <strong>{requests.filter(r=>r.status==='QUOTED').length} báo giá</strong> đang chờ phản hồi. Mở phiếu để xem chẩn đoán và quyết định sửa chữa.</p></div>}
+  <section className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Lịch sử yêu cầu <span className="count-label">{requests.length}</span></h2><div className="request-filter"><label htmlFor="my-status" className="sr-only">Lọc theo trạng thái</label><select id="my-status" className="input-field" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>{STATUS_TABS.map(t=><option value={t.value} key={t.value}>{t.label}</option>)}</select></div></header>
+   {loadError?<ErrorState message={loadError} onRetry={()=>fetchRequests()}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải yêu cầu…</p>:requests.length?<RequestList requests={requests}/>:<div className="empty-panel"><ClipboardList size={32} strokeWidth={1.3}/><h3>{statusFilter?'Chưa có yêu cầu ở trạng thái này':'Bạn chưa gửi yêu cầu sửa chữa'}</h3><p>{statusFilter?'Chọn trạng thái khác để xem lịch sử sửa chữa.':'Chọn thiết bị và mô tả tình trạng để kỹ thuật viên tiếp nhận.'}</p>{statusFilter?<button className="btn-secondary" onClick={()=>setStatusFilter('')}>Xem tất cả phiếu</button>:<button className="btn-primary" onClick={openCreateModal}>Gửi yêu cầu đầu tiên</button>}</div>}
+  </section>
+      {/* Modal Create Repair Request */}
+      {modalOpen && (
+        <Modal label="Gửi yêu cầu sửa chữa" onClose={() => setModalOpen(false)} busy={isSubmitting}>
+          <div className="card w-full max-w-lg p-6 sm:p-8 shadow-floating ">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              <h2 className="text-lg font-semibold text-stone-900">Gửi yêu cầu sửa chữa mới</h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                aria-label="Đóng biểu mẫu" disabled={isSubmitting} className="icon-button"
+              >
+                <X className="h-5 w-5" aria-label="Đóng" />
+              </button>
+            </div>
+
+            {modalError && (
+              <div role="alert" className="mt-4 flex items-start gap-3 rounded-2xl border border-stone-200 bg-terracotta-600/5 p-3.5 text-xs font-semibold text-ink-950 ">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-950" />
+                <span>{modalError}</span>
+              </div>
+            )}
+
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+              <div>
+                <label htmlFor="deviceId" className="field-label">Chọn thiết bị cần sửa chữa *</label>
+                {devices.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-stone-200 bg-terracotta-600/5 p-4 text-xs text-ink-950">
+                    Bạn cần đăng ký thiết bị trước khi gửi yêu cầu. <Link to="/customer/devices" className="text-link">Đến thiết bị của tôi</Link>
+                  </div>
+                ) : (
+                  <select id="deviceId"
+                    className="input-field"
+                    {...register('deviceId', { required: 'Vui lòng chọn thiết bị' })}
+                  >
+                    {devices.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.deviceName} (SN: {d.serialNumber}) — {d.underWarranty ? 'Còn BH' : 'Hết BH'}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="severity" className="field-label">Mức độ khẩn cấp *</label>
+                <select id="severity" className="input-field" {...register('severity', { required: true })}>
+                  <option value="LOW">Thấp (Chưa ảnh hưởng lớn tới công việc)</option>
+                  <option value="MEDIUM">Trung bình (Lỗi chập chờn / suy giảm hiệu năng)</option>
+                  <option value="HIGH">Cao (Không thể sử dụng bình thường)</option>
+                  <option value="CRITICAL">Khẩn cấp (Hỏng nguồn, sập máy, mất dữ liệu)</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="issueDescription" className="field-label">Mô tả chi tiết tình trạng lỗi gặp phải *</label>
+                <textarea id="issueDescription"
+                  rows={4}
+                  placeholder="Mô tả cụ thể hiện tượng: màn hình bị sọc, máy không lên nguồn sau khi sạc, bàn phím liệt phím..."
+                  className="input-field resize-none"
+                  {...register('issueDescription', { required: 'Vui lòng mô tả lỗi thiết bị', minLength: {value: 10, message: 'Mô tả lỗi tối thiểu 10 ký tự'}, maxLength: {value: 5000, message: 'Mô tả lỗi tối đa 5000 ký tự'} })}
+                />
+                {errors.issueDescription && (
+                  <p className="mt-1 text-xs text-ink-950 font-semibold">{errors.issueDescription.message}</p>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-3 border-t border-stone-100 pt-5">
+                <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || devices.length === 0}
+                  className="btn-primary "
+                >
+                  {isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu sửa chữa'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

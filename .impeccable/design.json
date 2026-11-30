@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T17:19:11.904Z",
+  "title": "Design System: TechCare",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Warm Canvas",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "ink-950": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "terracotta-600": {
+        "role": "primary",
+        "displayName": "Terracotta",
+        "tonalRamp": [
+          "oklch(15% 0.06809857496093201 42)",
+          "oklch(26% 0.10934529411321173 42)",
+          "oklch(38% 0.13946647288323769 42)",
+          "oklch(49% 0.14992598405485974 42)",
+          "oklch(61% 0.1411321153431338 42)",
+          "oklch(72% 0.11557698641636838 42)",
+          "oklch(84% 0.07226305111525734 42)",
+          "oklch(95% 0.023465169756034646 42)"
+        ]
+      },
+      "stone-200": {
+        "role": "neutral",
+        "displayName": "Stone Border",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "stone-300": {
+        "role": "neutral",
+        "displayName": "Stone Stroke",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "stone-500": {
+        "role": "neutral",
+        "displayName": "Muted Stone",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "stone-600": {
+        "role": "neutral",
+        "displayName": "Secondary Stone",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      },
+      "stone-700": {
+        "role": "neutral",
+        "displayName": "Deep Stone",
+        "tonalRamp": [
+          "oklch(15% 0.005447885996874561 65)",
+          "oklch(26% 0.008747623529056938 65)",
+          "oklch(38% 0.011157317830659017 65)",
+          "oklch(49% 0.01199407872438878 65)",
+          "oklch(61% 0.011290569227450706 65)",
+          "oklch(72% 0.00924615891330947 65)",
+          "oklch(84% 0.0057810440892205875 65)",
+          "oklch(95% 0.0018772135804827718 65)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Page Headline",
+        "purpose": "Lora page headings."
+      },
+      "metric": {
+        "displayName": "KPI Count",
+        "purpose": "Large non-monetary counts."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Compact Jakarta section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI prose and fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and buttons."
+      },
+      "data": {
+        "displayName": "Operational Data",
+        "purpose": "Monospaced tabular identifiers, timestamps, and money."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 2px 8px rgb(20 20 19 / 0.025)",
+        "purpose": "Low ambient depth on white cards."
+      },
+      {
+        "name": "floating",
+        "value": "0 20px 60px rgb(20 20 19 / 0.14)",
+        "purpose": "Native modal overlays."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 28px rgb(20 20 19 / 0.10)",
+        "purpose": "Toast feedback above the application."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 3px rgb(196 93 58 / 0.12)",
+        "purpose": "Focused field ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23,1,0.32,1)",
+        "purpose": "Tactile press and overlay motion."
+      },
+      {
+        "name": "motion-press",
+        "value": "140ms",
+        "purpose": "Scale actionable buttons to .97 while pressed."
+      },
+      {
+        "name": "motion-dialog",
+        "value": "220ms",
+        "purpose": "Dialog and drawer entrance."
+      },
+      {
+        "name": "toast",
+        "value": "180ms",
+        "purpose": "Toast opacity and translation."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Reduced-motion media query disables animations and transitions, including the login entrance."
+      },
+      {
+        "name": "login-entrance",
+        "value": "420–480ms; 12px translateY; 50ms step stagger",
+        "purpose": "Login-only entrance, disabled for reduced motion; form settles on focus."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "small-max",
+        "value": "639px"
+      },
+      {
+        "name": "form-columns-min",
+        "value": "640px"
+      },
+      {
+        "name": "device-profile-max",
+        "value": "767px"
+      },
+      {
+        "name": "drawer-auth-max",
+        "value": "1023px"
+      },
+      {
+        "name": "workspace-compact-max",
+        "value": "1100px"
+      },
+      {
+        "name": "record-grid-max",
+        "value": "1279px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid ink action; success actions share this treatment.",
+      "html": "<button type=\"button\" class=\"ds-control\">Lưu thay đổi</button>",
+      "css": ".ds-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 16px;min-height:44px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--motion-press,140ms) var(--ease-out,cubic-bezier(0.23,1,0.32,1)),background-color 150ms,border-color 150ms,opacity 150ms}.ds-control{background:#141413;color:#FFFFFF;border:1px solid #141413}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(:disabled){opacity:.9}}.ds-control:active:not(:disabled){transform:scale(.97)}.ds-control:disabled{opacity:.5;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Shared action variant from the implemented control family.",
+      "html": "<button type=\"button\" class=\"ds-control\">Hủy</button>",
+      "css": ".ds-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 16px;min-height:44px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--motion-press,140ms) var(--ease-out,cubic-bezier(0.23,1,0.32,1)),background-color 150ms,border-color 150ms,opacity 150ms}.ds-control{background:#FFFFFF;color:#141413;border:1px solid #D6D3D1}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(:disabled){background:#F2F0EA}}.ds-control:active:not(:disabled){transform:scale(.97)}.ds-control:disabled{opacity:.5;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Shared action variant from the implemented control family.",
+      "html": "<button type=\"button\" class=\"ds-control\">Xóa thiết bị</button>",
+      "css": ".ds-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 16px;min-height:44px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--motion-press,140ms) var(--ease-out,cubic-bezier(0.23,1,0.32,1)),background-color 150ms,border-color 150ms,opacity 150ms}.ds-control{background:#FFFFFF;color:#141413;border:1px solid rgb(196 93 58 / .35)}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(:disabled){background:rgb(196 93 58 / .05)}}.ds-control:active:not(:disabled){transform:scale(.97)}.ds-control:disabled{opacity:.5;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Shared action variant from the implemented control family.",
+      "html": "<button type=\"button\" class=\"ds-control\">Xem thêm</button>",
+      "css": ".ds-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 16px;min-height:44px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--motion-press,140ms) var(--ease-out,cubic-bezier(0.23,1,0.32,1)),background-color 150ms,border-color 150ms,opacity 150ms}.ds-control{background:transparent;color:#57534E;border:1px solid transparent}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(:disabled){background:#F2F0EA}}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "White field with a terracotta focus ring and explicit invalid state.",
+      "html": "<label class=\"ds-label\" for=\"ds-device\">Tên thiết bị</label><input id=\"ds-device\" class=\"ds-control\" placeholder=\"Nhập tên thiết bị\" />",
+      "css": ".ds-label{display:block;margin-bottom:8px;color:#141413;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif}.ds-control{display:block;width:100%;background:#FFFFFF;border:1px solid #D6D3D1;border-radius:8px;padding:12px 14px;min-height:46px;color:#141413;font:14px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;caret-color:#C45D3A;transition:border-color 150ms,box-shadow 150ms}.ds-control::placeholder{color:#78716C}.ds-control:focus{border-color:#C45D3A;outline:none;box-shadow:0 0 0 3px rgb(196 93 58 / .12)}.ds-control[aria-invalid=\"true\"]{border-color:#C45D3A}.ds-control:disabled{background:#F2F0EA;color:#78716C}@media(max-width:639px){.ds-control{font-size:16px}}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Selected navigation pairs an ink label and terracotta icon with a tinted surface.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Điều hướng mẫu\"><a class=\"ds-control ds-active\" href=\"#requests\" aria-current=\"page\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"></rect><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6\"></path></svg>Phiếu sửa chữa</a><a class=\"ds-control\" href=\"#devices\">Hồ sơ thiết bị</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:6px;background:#F2F0EA;padding:16px}.ds-control{display:flex;align-items:center;gap:12px;min-height:46px;padding:12px;border-radius:8px;text-decoration:none;color:#57534E;font:500 13px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;transition:background-color 140ms,color 140ms}.ds-active{background:rgb(196 93 58 / .10);color:#141413;font-weight:600}.ds-active svg{color:#C45D3A}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(.ds-active){background:rgb(255 255 255 / .65);color:#141413}}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Read-only status combines text and an icon; active work uses a terracotta tint.",
+      "html": "<span class=\"ds-badge\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 6v6l4 2\"></path></svg>Chờ tiếp nhận</span><span class=\"ds-badge ds-active\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 6v6l4 2\"></path></svg>Đang sửa chữa</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;background:#F2F0EA;color:#44403C;font:600 11px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;white-space:nowrap}.ds-active{background:rgb(196 93 58 / .08);color:#141413}.ds-active svg{color:#C45D3A}"
+    },
+    {
+      "name": "Service Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White surface with a soft stone border; content supplies padding.",
+      "html": "<article class=\"ds-card\"><h2 class=\"ds-title\">Thông tin thiết bị</h2><p class=\"ds-caption\">Theo dõi bảo hành và lịch sử sửa chữa.</p></article>",
+      "css": ".ds-card{background:#FFFFFF;border:1px solid rgb(231 229 228 / .85);border-radius:12px;box-shadow:0 2px 8px rgb(20 20 19 / .025);padding:24px;color:#141413;font:14px/1.65 'Plus Jakarta Sans',system-ui,sans-serif}.ds-title{margin:0;font:600 16px/24px 'Plus Jakarta Sans',system-ui,sans-serif}.ds-caption{margin:4px 0 0;color:#78716C;font:14px/20px 'Plus Jakarta Sans',system-ui,sans-serif}"
+    },
+    {
+      "name": "Metric Count",
+      "kind": "custom",
+      "description": "Large Lora count with compact service metadata; money uses mono in the application.",
+      "html": "<div class=\"ds-metric\"><p>Phiếu sửa chữa</p><strong>24</strong><span>Trong tháng này</span></div>",
+      "css": ".ds-metric{font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:0 26px;border-right:1px solid #E7E5E4}.ds-metric p{margin:0;font-size:12px;color:#57534E}.ds-metric strong{display:block;color:#141413;font:500 36px/1.35 Lora,Georgia,serif;font-variant-numeric:tabular-nums;margin:14px 0 10px}.ds-metric span{display:block;font-size:11px;color:#78716C}@media(max-width:639px){.ds-metric{padding:0 12px}.ds-metric strong{font-size:30px;margin:8px 0}}"
+    },
+    {
+      "name": "Success Button",
+      "kind": "button",
+      "refersTo": "button-success",
+      "description": "Confirmation action shares the primary ink treatment.",
+      "html": "<button type=\"button\" class=\"ds-control\">Xác nhận</button>",
+      "css": ".ds-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 16px;min-height:44px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--motion-press,140ms) var(--ease-out,cubic-bezier(0.23,1,0.32,1)),background-color 150ms,border-color 150ms,opacity 150ms}.ds-control{background:#141413;color:#FFFFFF;border:1px solid #141413}.ds-control:focus-visible{outline:2px solid #C45D3A;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-control:hover:not(:disabled){opacity:.9}}.ds-control:active:not(:disabled){transform:scale(.97)}.ds-control:disabled{opacity:.5;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-control{transition:none!important;animation:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Bàn tiếp nhận sửa chữa",
+    "overview": "TechCare presents repair work as a calm, structured service desk. Warm paper surfaces and restrained serif headings frame practical forms, records, and decisions. White containers and small tonal changes separate information without making every block compete for attention.\n\nThe existing implementation uses a single terracotta accent with ink actions, readable UI text, and monospaced operational data. The supplied TechCare logo remains an unchanged image; its white CSS frame controls presentation. Its provenance is recorded in `frontend/public/brand/PROVENANCE.md`.",
+    "keyCharacteristics": [
+      "Warm canvas and parchment support white, stone-bordered containers.",
+      "Lora introduces pages and large KPI counts; Jakarta carries the interface; mono identifies operational data.",
+      "Terracotta marks focus, selected icons, charts, and quiet attention surfaces.",
+      "Responsive records and short interaction feedback support repeated service work."
+    ],
+    "rules": [
+      {
+        "name": "The Single Accent Rule",
+        "body": "Use terracotta as the only chromatic UI accent; communicate statuses with their labels and icons as well as tone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Action Rule",
+        "body": "Use white text on ink for solid primary actions. White text on the pinned terracotta is approximately 4.22:1, so it is not the solid small-text primary button treatment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Type Rule",
+        "body": "Use monospaced, tabular figures for operational identifiers and money; preserve Lora for page titles and large KPI counts.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use the pinned warm palette and existing stone neutrals.",
+      "Do preserve the three font roles and tabular operational data.",
+      "Do pair status tone with text and icons.",
+      "Do keep visible focus, modal scroll locking, and reduced-motion support.",
+      "Do preserve the supplied logo image and its provenance."
+    ],
+    "donts": [
+      "Don't introduce another chromatic UI accent.",
+      "Don't use white small-text primary actions on the pinned terracotta.",
+      "Don't add page-entry animation to routine navigation.",
+      "Don't treat component preview tonal ramps as additional runtime palette tokens."
+    ]
+  }
+}

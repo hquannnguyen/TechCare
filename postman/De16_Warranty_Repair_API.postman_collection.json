@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "De16 - TechCare Warranty & Repair API",
+    "description": "Bộ kiểm thử RESTful API cho Đề 16 (React + Spring Boot + PostgreSQL)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Profile",
+      "item": [
+        {
+          "name": "Login Technician (Saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('token', json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"tech@techcare.vn\",\"password\":\"123456\"}"
+            }
+          }
+        },
+        {
+          "name": "Login Customer 1 (Saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('token', json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"khach1@gmail.com\",\"password\":\"123456\"}"
+            }
+          }
+        },
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\": \"Phạm Quốc Bảo\", \"email\": \"bao@gmail.com\", \"password\": \"TechCare!2026\", \"phone\": \"0911223344\", \"address\": \"Hà Nội\"}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Logout (Revoke JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Brands & Categories",
+      "item": [
+        {
+          "name": "Get All Brands",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/brands"
+          }
+        },
+        {
+          "name": "Create Brand (TECHNICIAN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/brands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Lenovo\",\"description\":\"Laptop ThinkPad và Legion\"}"
+            }
+          }
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Customer Devices",
+      "item": [
+        {
+          "name": "Get My Devices (CUSTOMER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/devices/my"
+          }
+        },
+        {
+          "name": "Register Device (CUSTOMER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/devices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"brandId\":1,\"categoryId\":2,\"deviceName\":\"MacBook Pro 14 M3\",\"model\":\"A2918\",\"serialNumber\":\"SN-MBP14-202699\",\"purchaseDate\":\"2026-01-15\",\"warrantyEndDate\":\"2027-01-15\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Repair Requests & Statistics",
+      "item": [
+        {
+          "name": "Search All Requests (TECHNICIAN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/repair-requests?page=0&size=10"
+          }
+        },
+        {
+          "name": "Get Request Detail + Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/repair-requests/1"
+          }
+        },
+        {
+          "name": "Submit Quote (TECHNICIAN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/repair-requests/5/quote",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"inspectionResult\":\"Quạt tản nhiệt kẹt trục, phím Space gãy xương\",\"rootCause\":\"Bụi bẩn và va chạm cơ học\",\"warrantyStatus\":\"OUT_OF_WARRANTY\",\"estimatedCost\":750000,\"note\":\"Thời gian thay dự kiến 1 ngày\"}"
+            }
+          }
+        },
+        {
+          "name": "Respond to Quote (CUSTOMER)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/repair-requests/3/quote-response",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\":\"ACCEPT\",\"note\":\"Đồng ý bảo hành miễn phí\"}"
+            }
+          }
+        },
+        {
+          "name": "Update Progress Status (TECHNICIAN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/repair-requests/4/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"COMPLETED\",\"note\":\"Đã thay bo sạc chính hãng và test sạc nhanh 45W ổn định\"}"
+            }
+          }
+        },
+        {
+          "name": "Statistics Overview (TECHNICIAN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/statistics/overview"
+          }
+        },
+        {
+          "name": "Statistics Monthly (TECHNICIAN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/statistics/monthly?year=2026"
+          }
+        }
+      ]
+    }
+  ]
+}

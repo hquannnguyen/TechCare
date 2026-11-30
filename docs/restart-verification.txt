@@ -1,0 +1,1 @@
+PASS: Token revoked before backend restart remains rejected with HTTP 401 after restart.

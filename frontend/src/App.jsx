@@ -1,0 +1,75 @@
+import React, { lazy, Suspense } from 'react';
+import { ConfirmProvider } from './components/ConfirmProvider';
+import TechDevicesPage from './pages/tech/TechDevicesPage';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './components/AppLayout';
+
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import ProfilePage from './pages/shared/ProfilePage';
+import ForbiddenPage from './pages/shared/ForbiddenPage';
+
+import CustomerDevicesPage from './pages/customer/CustomerDevicesPage';
+import CustomerRequestsPage from './pages/customer/CustomerRequestsPage';
+import CustomerRequestDetailPage from './pages/customer/CustomerRequestDetailPage';
+
+const TechDashboardPage = lazy(() => import('./pages/tech/TechDashboardPage'));
+import TechRequestsPage from './pages/tech/TechRequestsPage';
+import TechRequestDetailPage from './pages/tech/TechRequestDetailPage';
+import TechCategoriesPage from './pages/tech/TechCategoriesPage';
+
+function RootRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={user.role === 'TECHNICIAN' ? '/tech/dashboard' : '/customer/devices'} replace />;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ToastProvider>
+        <AuthProvider><ConfirmProvider>
+          <Routes>
+            <Route path="/" element={<RootRedirect />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/403" element={<ForbiddenPage />} />
+
+            {/* Authenticated Shared */}
+            <Route element={<ProtectedRoute allowedRoles={['CUSTOMER', 'TECHNICIAN']} />}>
+              <Route element={<AppLayout />}>
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+            </Route>
+
+            {/* Customer Routes */}
+            <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
+              <Route element={<AppLayout />}>
+                <Route path="/customer/devices" element={<CustomerDevicesPage />} />
+                <Route path="/customer/requests" element={<CustomerRequestsPage />} />
+                <Route path="/customer/requests/:id" element={<CustomerRequestDetailPage />} />
+              </Route>
+            </Route>
+
+            {/* Technician Routes */}
+            <Route element={<ProtectedRoute allowedRoles={['TECHNICIAN']} />}>
+              <Route element={<AppLayout />}>
+                <Route path="/tech/dashboard" element={<Suspense fallback={<p role="status">Đang tải thống kê…</p>}><TechDashboardPage /></Suspense>} />
+                <Route path="/tech/requests" element={<TechRequestsPage />} />
+                <Route path="/tech/requests/:id" element={<TechRequestDetailPage />} />
+                <Route path="/tech/devices" element={<TechDevicesPage />} />
+                <Route path="/tech/categories" element={<TechCategoriesPage />} />
+              </Route>
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ConfirmProvider></AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
+  );
+}
