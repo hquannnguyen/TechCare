@@ -67,6 +67,13 @@ class RepairAttachmentServiceTest {
         TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
         try (var paths = Files.list(root)) { assertEquals(0, paths.count()); }
     }
+    @Test void storageFailureIsAServerError() throws Exception {
+        Path regularFile = Files.createFile(root.resolve("not-a-directory"));
+        var failingStorage = new RepairAttachmentService(attachments, requests, regularFile.toString());
+        assertThrows(java.io.UncheckedIOException.class, () -> failingStorage.save(request, List.of(image("fault.png"))));
+        verifyNoInteractions(attachments);
+    }
+
     @Test void retainsFilesAfterCommit() throws Exception {
         service.save(request, List.of(image("fault.png")));
         TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_COMMITTED));

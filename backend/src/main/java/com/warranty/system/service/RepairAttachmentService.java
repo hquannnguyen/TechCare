@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -79,8 +80,7 @@ public class RepairAttachmentService {
                         .sizeBytes(file.getSize()).build());
             }
         } catch (IOException ex) {
-            log.error("Attachment storage failed", ex);
-            throw new BusinessException("Không thể lưu tệp đính kèm. Vui lòng thử lại.");
+            throw new UncheckedIOException("Không thể lưu tệp đính kèm.", ex);
         }
     }
 
@@ -122,7 +122,7 @@ public class RepairAttachmentService {
     static String detectType(MultipartFile file) {
         byte[] h;
         try (var in = file.getInputStream()) { h = in.readNBytes(512); }
-        catch (IOException ex) { throw new BusinessException("Không thể đọc tệp đính kèm."); }
+        catch (IOException ex) { throw new UncheckedIOException("Không thể đọc tệp đính kèm.", ex); }
         String type = null;
         if (h.length >= 12) {
             if (h[0] == (byte) 0xff && h[1] == (byte) 0xd8 && h[2] == (byte) 0xff) type = "image/jpeg";
