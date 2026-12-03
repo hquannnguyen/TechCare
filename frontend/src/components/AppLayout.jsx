@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../api/axiosClient';
 import BrandLogo from './BrandLogo';
 import Modal from './Modal';
+import { ConfirmProvider } from './ConfirmProvider';
 
 export default function AppLayout() {
   const {user,logout}=useAuth();
@@ -62,7 +63,9 @@ export default function AppLayout() {
         <span className="avatar" aria-hidden="true">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
       </NavLink>
     </header>
-    <main id="main-content" tabIndex={-1} className="page-shell"><Outlet/></main>
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <ConfirmProvider key={location.pathname}><Outlet/></ConfirmProvider>
+    </main>
     <footer className="app-footer"><span>TechCare</span><span>Bảo hành & sửa chữa thiết bị điện tử</span></footer></div>
   </div>;
 }

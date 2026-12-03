@@ -74,7 +74,7 @@ export default function TechRequestDetailPage() {
 
   const onSubmitQuote = async (form) => {
     try {
-      const res = await repairApi.submitQuote(id, {
+      const res = await repairApi.submitQuote(req.id, {
         inspectionResult: form.inspectionResult,
         rootCause: form.rootCause,
         warrantyStatus: form.warrantyStatus,
@@ -92,7 +92,7 @@ export default function TechRequestDetailPage() {
     if (statusNote.trim().length < 3) { toast.error('Vui lòng ghi kết quả sửa chữa hoặc bàn giao (ít nhất 3 ký tự).'); return; }
     setUpdatingStatus(true);
     try {
-      const res = await repairApi.updateStatus(id, {
+      const res = await repairApi.updateStatus(req.id, {
         status: nextStatus,
         note: statusNote,
       });

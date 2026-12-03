@@ -1,5 +1,4 @@
 import React, { lazy, Suspense } from 'react';
-import { ConfirmProvider } from './components/ConfirmProvider';
 import TechDevicesPage from './pages/tech/TechDevicesPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -34,7 +33,7 @@ export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ToastProvider>
-        <AuthProvider><ConfirmProvider>
+        <AuthProvider>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route element={<AuthLayout />}>
@@ -72,7 +71,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </ConfirmProvider></AuthProvider>
+        </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
   );

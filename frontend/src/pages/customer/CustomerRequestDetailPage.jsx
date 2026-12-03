@@ -63,7 +63,7 @@ export default function CustomerRequestDetailPage() {
 
     setSubmitting(true);
     try {
-      const res = await repairApi.respondQuote(id, { action, note });
+      const res = await repairApi.respondQuote(req.id, { action, note });
       setReq(res.data);
       reset({note:''});
       toast.success(
