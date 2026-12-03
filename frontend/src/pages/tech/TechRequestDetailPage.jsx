@@ -41,7 +41,6 @@ export default function TechRequestDetailPage() {
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm();
 
@@ -56,7 +55,7 @@ export default function TechRequestDetailPage() {
         inspectionResult: res.data.inspectionResult || '',
         rootCause: res.data.rootCause || '',
         warrantyStatus: res.data.warrantyStatus || (isUnder ? 'IN_WARRANTY' : 'OUT_OF_WARRANTY'),
-        estimatedCost: res.data.estimatedCost ?? (isUnder ? 0 : ''),
+        estimatedCost: res.data.estimatedCost ?? '',
         note: '',
       });
     } catch (err) {
@@ -85,6 +84,7 @@ export default function TechRequestDetailPage() {
       toast.success('Đã gửi báo giá thành công! Đang chờ khách hàng phản hồi.');
     } catch (err) {
       toast.error(extractErrorMessage(err));
+      if (err.response?.status === 409) await loadDetail();
     }
   };
 
@@ -255,7 +255,7 @@ export default function TechRequestDetailPage() {
                     rows={3}
                     placeholder="VD: Kiểm tra đo đạc phát hiện chập tụ đường nguồn màn hình, ngoại quan máy đẹp..."
                     className="input-field"
-                    {...register('inspectionResult', { required: 'Vui lòng nhập kết quả kiểm tra', minLength: {value:10,message:'Nhập ít nhất 10 ký tự'}, maxLength: {value:5000,message:'Tối đa 5000 ký tự'} })}
+                    {...register('inspectionResult', { setValueAs: value => value?.trim(), required: 'Vui lòng nhập kết quả kiểm tra', minLength: {value:10,message:'Nhập ít nhất 10 ký tự'}, maxLength: {value:5000,message:'Tối đa 5000 ký tự'} })}
                   />
                   {errors.inspectionResult && (
                     <p className="mt-1 text-xs font-semibold text-ink-950">{errors.inspectionResult.message}</p>
@@ -268,7 +268,7 @@ export default function TechRequestDetailPage() {
                     rows={2}
                     placeholder="VD: Do rơi rớt hoặc xung đột linh kiện IC hiển thị..."
                     className="input-field"
-                    {...register('rootCause', { required: 'Vui lòng xác định nguyên nhân lỗi', minLength: {value:3,message:'Nhập ít nhất 3 ký tự'}, maxLength: {value:2000,message:'Tối đa 2000 ký tự'} })}
+                    {...register('rootCause', { setValueAs: value => value?.trim(), required: 'Vui lòng xác định nguyên nhân lỗi', minLength: {value:3,message:'Nhập ít nhất 3 ký tự'}, maxLength: {value:2000,message:'Tối đa 2000 ký tự'} })}
                   />
                   {errors.rootCause && (
                     <p className="mt-1 text-xs font-semibold text-ink-950">{errors.rootCause.message}</p>
@@ -281,10 +281,6 @@ export default function TechRequestDetailPage() {
                     <select id="warrantyStatus"
                       className="input-field"
                       {...register('warrantyStatus', { required: true })}
-                      onChange={(e) => {
-                        setValue('warrantyStatus', e.target.value);
-                        if (e.target.value === 'IN_WARRANTY') setValue('estimatedCost', 0);
-                      }}
                     >
                       <option value="IN_WARRANTY" disabled={!req.device?.underWarranty}>Áp dụng bảo hành</option>
                       <option value="OUT_OF_WARRANTY">Không áp dụng bảo hành</option>

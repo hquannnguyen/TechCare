@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface RepairStatusLogRepository extends JpaRepository<RepairStatusLog, Long> {
-    List<RepairStatusLog> findByRequestIdOrderByCreatedAtAsc(Long requestId);
+    List<RepairStatusLog> findByRequestIdOrderByCreatedAtAscIdAsc(Long requestId);
 }

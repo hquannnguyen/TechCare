@@ -15,4 +15,8 @@ public class UpdateStatusRequestDto {
     @jakarta.validation.constraints.Size(min = 3, max = 2000, message = "Độ dài note phải từ 3 đến 2000 ký tự")
     @jakarta.validation.constraints.NotBlank(message = "Vui lòng ghi kết quả sửa chữa hoặc bàn giao")
     private String note;
+
+    public void setNote(String note) {
+        this.note = note == null ? null : note.trim();
+    }
 }

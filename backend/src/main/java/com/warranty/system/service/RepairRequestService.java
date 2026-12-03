@@ -73,7 +73,7 @@ public class RepairRequestService {
         appendLog(saved, customer, RequestStatus.PENDING, "Khách hàng gửi yêu cầu sửa chữa mới.");
         attachmentService.save(saved, files);
 
-        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(saved.getId());
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(saved.getId());
         return dtoMapper.toRepairRequestResponse(saved, logs);
     }
 
@@ -129,7 +129,7 @@ public class RepairRequestService {
             throw new AccessDeniedException("Bạn không có quyền xem phiếu sửa chữa của khách hàng khác.");
         }
 
-        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(request, logs);
     }
 
@@ -138,6 +138,9 @@ public class RepairRequestService {
         RepairRequest request = requestRepository.findLockedById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
 
+        if (request.getStatus() == RequestStatus.QUOTED) {
+            throw new com.warranty.system.exception.DuplicateResourceException("CONCURRENT_UPDATE", null, "Phiếu đã có báo giá. Vui lòng xem lại thông tin mới nhất.");
+        }
         if (request.getStatus() != RequestStatus.PENDING) {
             throw new BusinessException("INVALID_STATE", null, "Chỉ có thể tiếp nhận và lập báo giá cho phiếu đang ở trạng thái 'Chờ tiếp nhận' (PENDING).");
         }
@@ -161,11 +164,11 @@ public class RepairRequestService {
                 ? dto.getNote().trim()
                 : String.format("Kỹ thuật viên đã kiểm tra và gửi báo giá dự kiến %s VNĐ (%s).",
                     dto.getEstimatedCost().toPlainString(),
-                    dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY ? "Trong bảo hành" : "Hết bảo hành");
+                    dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY ? "Trong bảo hành" : "Không thuộc phạm vi bảo hành");
 
         appendLog(saved, technician, RequestStatus.QUOTED, logNote);
 
-        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
     }
 
@@ -202,7 +205,7 @@ public class RepairRequestService {
         }
 
         RepairRequest saved = requestRepository.save(request);
-        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
     }
 
@@ -239,7 +242,7 @@ public class RepairRequestService {
                 : "Đã bàn giao thiết bị hoàn chỉnh cho khách hàng.";
         appendLog(saved, technician, next, StringUtils.hasText(dto.getNote()) ? dto.getNote().trim() : defaultNote);
 
-        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAsc(requestId);
+        List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
     }
 

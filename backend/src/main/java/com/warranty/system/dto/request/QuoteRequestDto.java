@@ -14,9 +14,17 @@ public class QuoteRequestDto {
     @jakarta.validation.constraints.Size(min = 10, max = 5000, message = "Độ dài inspectionResult phải từ 10 đến 5000 ký tự")
     private String inspectionResult;
 
+    public void setInspectionResult(String inspectionResult) {
+        this.inspectionResult = inspectionResult == null ? null : inspectionResult.trim();
+    }
+
     @NotBlank(message = "Nguyên nhân lỗi không được để trống")
     @jakarta.validation.constraints.Size(min = 3, max = 2000, message = "Độ dài rootCause phải từ 3 đến 2000 ký tự")
     private String rootCause;
+
+    public void setRootCause(String rootCause) {
+        this.rootCause = rootCause == null ? null : rootCause.trim();
+    }
 
     @NotNull(message = "Vui lòng xác nhận trạng thái bảo hành")
     private WarrantyStatus warrantyStatus;
