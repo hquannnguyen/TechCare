@@ -16,8 +16,8 @@ parser.add_argument('--base', default='http://localhost:8081/api')
 args = parser.parse_args()
 results = []
 
-def call(method, path, body=None, token=None):
-    headers = {'Content-Type': 'application/json'}
+def call(method, path, body=None, token=None, content_type='application/json'):
+    headers = {'Content-Type': content_type}
     if token:
         headers['Authorization'] = 'Bearer ' + token
     request = urllib.request.Request(args.base + path, data=None if body is None else json.dumps(body).encode(), headers=headers, method=method)
@@ -46,9 +46,9 @@ a = check('Customer registration', 'POST', '/auth/register', 201, account)
 assert a['user']['role'] == 'CUSTOMER'
 assert 'passwordHash' not in str(a)
 customer = a['accessToken']
-check('Email uniqueness case insensitive', 'POST', '/auth/register', 409, {**account, 'email':account['email'].upper()})
+check('Email uniqueness case insensitive', 'POST', '/auth/register', 409, {**account, 'email':' ' + account['email'].upper() + ' '})
 other = check('Second customer registration', 'POST', '/auth/register', 201, {**account, 'email':f'other.{suffix}@example.test'})['accessToken']
-tech = check('Technician login', 'POST', '/auth/login', 200, {'email':'tech@techcare.vn','password':'123456'})['accessToken']
+tech = check('Technician login', 'POST', '/auth/login', 200, {'email':' Tech@TechCare.vn ','password':'123456'})['accessToken']
 check('Customer cannot view statistics', 'GET', '/statistics/overview', 403, token=customer)
 check('Customer cannot search all devices', 'GET', '/devices', 403, token=customer)
 check('Customer cannot manage catalogs', 'POST', '/brands', 403, {'name':'QA '+suffix}, customer)
@@ -65,7 +65,20 @@ assert d['serialNumber'] == 'QA-'+suffix.upper()
 check('Serial uniqueness globally enforced', 'POST', '/devices', 409, {**device,'serialNumber':d['serialNumber']}, other)
 check('Other customer cannot edit device', 'PUT', f'/devices/{d["id"]}', 403, device, other)
 check('Update own device before repair', 'PUT', f'/devices/{d["id"]}', 200, {**device,'model':'QA-UPDATED'}, customer)
-check('Device with references cannot be deleted from catalog', 'DELETE', f'/brands/{brand["id"]}', 400, token=tech)
+check('Device with references cannot be deleted from catalog', 'DELETE', f'/brands/{brand["id"]}', 409, token=tech)
+check('Category in use', 'DELETE', f'/categories/{category["id"]}', 409, token=tech)
+for filter_name in ('code', 'customerName'):
+    for character in ('%25', '_'):
+        page = check(f'Literal {filter_name} {character}', 'GET',
+                     f'/repair-requests?{filter_name}={character}', 200, token=tech)
+        assert page['totalElements'] == 0
+for character in ('%25', '_'):
+    assert not check('Literal serial ' + character, 'GET', '/devices?serialNumber=' + character, 200, token=tech)
+status, error = call('POST', '/brands', 'text', tech, 'text/plain')
+assert status == 415 and error['message']
+results.append('Unsupported media type')
+check('Wrong method', 'PATCH', '/brands', 405, token=tech)
+check('Missing resource', 'GET', '/missing-resource', 404, token=tech)
 issue = dict(deviceId=d['id'],issueDescription='Màn hình không hiển thị khi khởi động máy.',severity='HIGH')
 check('Other customer cannot request repair', 'POST', '/repair-requests', 403, issue, other)
 check('Short description rejected', 'POST', '/repair-requests', 400, {**issue,'issueDescription':'Lỗi'}, customer)
@@ -75,6 +88,14 @@ assert sorted(s for s, _ in race) == [201,409], race
 results.append('Concurrent requests: exactly one open repair per device')
 request = next(p for s,p in race if s == 201)
 rid = request['id']
+created = dt.datetime.fromisoformat(request['createdAt'])
+assert created.utcoffset() is not None
+vietnam = dt.timezone(dt.timedelta(hours=7))
+assert request['requestCode'].split('-')[1] == created.astimezone(vietnam).strftime('%Y%m')
+check('Device history prevents deletion', 'DELETE', f'/devices/{d["id"]}', 409, token=customer)
+mine = check('Device reports open request', 'GET', '/devices/my', 200, token=customer)
+owned = next(row for row in mine if row['id'] == d['id'])
+assert owned['hasRequests'] and owned['openRequestCode'] == request['requestCode']
 assert request['status'] == 'PENDING' and request['requestCode'].startswith('REQ-')
 check('Device history protected from edits', 'PUT', f'/devices/{d["id"]}', 409, device, customer)
 check('Other customer cannot read request', 'GET', f'/repair-requests/{rid}', 403, token=other)
@@ -96,6 +117,9 @@ check('Repair completion requires note', 'PATCH', f'/repair-requests/{rid}/statu
 check('Complete repair', 'PATCH', f'/repair-requests/{rid}/status', 200, {'status':'COMPLETED','note':'Đã thay cáp và kiểm thử ổn định'}, tech)
 finished = check('Hand over device', 'PATCH', f'/repair-requests/{rid}/status', 200, {'status':'DELIVERED','note':'Khách đã nhận đủ thiết bị'}, tech)
 assert finished['completedAt']
+mine = check('Delivered device remains locked but accepts new requests', 'GET', '/devices/my', 200, token=customer)
+owned = next(row for row in mine if row['id'] == d['id'])
+assert owned['hasRequests'] and owned['openRequestCode'] is None
 logs = finished.get('statusLogs', finished.get('logs', []))
 assert [x['status'] for x in logs] == ['PENDING','QUOTED','IN_PROGRESS','COMPLETED','DELIVERED'], finished
 after = check('Statistics count accepted cost and completed requests', 'GET', '/statistics/overview', 200, token=tech)

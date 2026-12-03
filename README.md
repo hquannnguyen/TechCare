@@ -62,6 +62,31 @@ npm run dev
 - `ARCHITECTURE.md`: Đặc tả kiến trúc 3 tầng, lược đồ CSDL, cơ chế bảo mật JWT/IDOR, State Machine và danh sách API.
 - `postman/De16_Warranty_Repair_API.postman_collection.json`: Bộ test API đầy đủ để import vào Postman.
 
+### Demo trên cổng 8081 với dữ liệu mẫu riêng
+
+Chạy PostgreSQL rồi tạo cơ sở dữ liệu demo một lần:
+
+```powershell
+docker exec warranty_postgres createdb -U warranty_user techcare_demo
+```
+
+Từ thư mục dự án, chạy backend trong một terminal:
+
+```powershell
+$env:DB_URL='jdbc:postgresql://localhost:5432/techcare_demo'
+$env:SERVER_PORT='8081'
+.\scripts\dev.ps1 backend
+```
+
+Trong terminal thứ hai:
+
+```powershell
+$env:API_PROXY_TARGET='http://localhost:8081'
+.\scripts\dev.ps1 frontend
+```
+
+Swagger và Postman dùng địa chỉ backend `http://localhost:8081`. DB demo trống được seed 5 phiếu. Dùng một DB khác cho các bài test tạo tài khoản và phiếu. Dữ liệu thời gian của phiên bản cũ được hiểu theo giờ Việt Nam khi nâng cấp sang `timestamptz`. Sequence hiện có tiếp tục từ số đã cấp.
+
 ## 5. Bản nâng cấp và kiểm thử
 
 Xem [đối chiếu yêu cầu và cấu trúc triển khai](docs/IMPLEMENTATION.md). Giao diện có dashboard, menu mobile, timeline, modal hỗ trợ bàn phím và hiệu ứng tôn trọng tùy chọn giảm chuyển động. Token đăng xuất được thu hồi trong PostgreSQL; các thao tác đồng thời được kiểm soát bằng transaction, khóa hàng và ràng buộc duy nhất.

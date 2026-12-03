@@ -7,7 +7,7 @@
 - Đi qua giao diện bằng tài khoản khách hàng `khach1@gmail.com` và kỹ thuật viên `tech@techcare.vn`.
 - Đọc code tại các điểm nghi ngờ.
 
-> Tình trạng: **chưa sửa** lỗi nào trong tài liệu này. Cột "Trạng thái" để nhóm tự cập nhật khi sửa.
+> Cập nhật sau rà soát ngày 03/12/2026. Các bước tái hiện bên dưới mô tả phiên bản trước khi sửa. Kết quả kiểm thử HTTP nằm trong [api-verification.json](api-verification.json).
 
 ---
 
@@ -36,7 +36,7 @@
 | Tái hiện | Seed DB vào tháng 12/2026 → `REQ-202611-0003` có ngày gửi `13:58 03/12/2026`; `REQ-202610-0001` gửi tháng 11; `REQ-202609-0001` gửi tháng 10. |
 | Mong đợi | Tháng trong mã trùng tháng của `createdAt`. |
 | Cách sửa | Sinh mã từ chính `createdAt` của bản ghi seed, ví dụ `"REQ-" + createdAt.format(ofPattern("yyyyMM")) + "-" + String.format("%04d", n)`. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Seed và phiếu mới cùng sinh mã từ thời điểm gửi. Migration sửa các phiếu seed cũ bị lệch tháng. |
 
 ### BUG-02 — Ký tự `%` và `_` trong ô tìm kiếm bị hiểu là ký tự đại diện · **Trung bình**
 
@@ -47,7 +47,7 @@
 | Tái hiện | `GET /api/repair-requests?code=%25` → trả **7/7** phiếu. `?customerName=_` → trả 7/7. |
 | Mong đợi | 0 kết quả (không có mã/tên nào chứa ký tự `%` hay `_`). |
 | Cách sửa | Escape trước khi ghép: `s.replace("\\","\\\\").replace("%","\\%").replace("_","\\_")` và dùng `cb.like(expr, pattern, '\\')`. Áp dụng cho cả tìm serial thiết bị. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Mã phiếu, tên khách, số điện thoại và serial dùng tìm kiếm chuỗi con theo nghĩa đen. |
 
 ### BUG-03 — Xóa hãng / loại / thiết bị đang được dùng trả 400 thay vì 409 · **Trung bình**
 
@@ -58,7 +58,7 @@
 | Tái hiện | `DELETE /api/brands/1` (Apple đang có thiết bị) → **400** "Không thể xóa hãng 'Apple'…". |
 | Mong đợi | **409 Conflict**. |
 | Cách sửa | Đổi `throw new BusinessException(...)` thành `throw new DuplicateResourceException(...)` (hoặc thêm `ConflictException` map sang 409) ở cả 3 chỗ. Lưu ý `PUT /devices/{id}` cho thiết bị đã có phiếu đã trả 409 đúng, chỉ `DELETE` bị lệch. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. API xóa cả ba loại tài nguyên đang được dùng trả 409. |
 
 ### BUG-04 — Gửi sai Content-Type gây lỗi 500 · **Trung bình**
 
@@ -69,7 +69,7 @@
 | Tái hiện | `POST /api/brands` với `Content-Type: text/plain`, body `x` → **500** "Không thể xử lý yêu cầu…" và log ERROR stack trace. |
 | Mong đợi | **415 Unsupported Media Type**. |
 | Cách sửa | Thêm `@ExceptionHandler(HttpMediaTypeNotSupportedException.class)` trả `HttpStatus.UNSUPPORTED_MEDIA_TYPE`. Nên thêm luôn `HttpRequestMethodNotSupportedException` → 405 và `NoResourceFoundException` → 404 để không ra 500. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Xác minh phản hồi 415, 405 và 404 có thông báo. |
 
 ### BUG-05 — Email có khoảng trắng đầu/cuối bị báo "định dạng không hợp lệ" · **Trung bình**
 
@@ -80,7 +80,7 @@
 | Tái hiện | `POST /api/auth/login` với `" Khach1@Gmail.com "` → **400** "Định dạng email không hợp lệ". Đăng ký với `"KHACH1@gmail.com "` → 400 thay vì 409. |
 | Mong đợi | Trim trước khi validate → đăng nhập thành công / đăng ký trả 409 trùng email. (Riêng chữ hoa không khoảng trắng đã xử lý đúng.) |
 | Cách sửa | Trim trong setter của DTO (`this.email = email == null ? null : email.trim().toLowerCase();`) hoặc đăng ký `StringTrimmerEditor` qua `@InitBinder`/Jackson deserializer, để `@Email` chạy trên giá trị đã trim. Frontend cũng nên `.trim()` trước khi gửi. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Đăng nhập và đăng ký chuẩn hóa email trước khi validate. |
 
 ### BUG-06 — Thời gian không gắn múi giờ, phụ thuộc giờ máy chủ · **Trung bình**
 
@@ -90,7 +90,7 @@
 | Đặc tả | ASM-12: nghiệp vụ dùng UTC+7, lưu UTC, trả ISO 8601 **có múi giờ**; KPI-01: tháng tính theo UTC+7 |
 | Tái hiện | API trả `"createdAt": "2026-12-03T17:13:35.87062"` — không có `+07:00`. Hiện chạy đúng chỉ vì máy Windows đang để giờ Việt Nam; nếu chạy trên máy/Docker UTC thì mã phiếu, biểu đồ tháng và "Gửi lúc" lệch 7 giờ (biên tháng có thể lệch tháng). |
 | Cách sửa (tối thiểu) | Đặt cố định múi giờ: `spring.jackson.time-zone: Asia/Ho_Chi_Minh`, `spring.jpa.properties.hibernate.jdbc.time_zone: Asia/Ho_Chi_Minh`, và `TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))` trong `main`. Cách đầy đủ: chuyển sang `OffsetDateTime`/`TIMESTAMPTZ`. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Đã kiểm tra JVM UTC, chuyển timestamp cũ sang timestamptz và thống kê tại biên tháng theo giờ Việt Nam. |
 
 ### BUG-07 — Mã phiếu mới có 5 chữ số, không đồng bộ với mã seed · **Thấp**
 
@@ -100,7 +100,7 @@
 | Đặc tả | BR-10 cho phép ≥ 4 chữ số → **không sai đặc tả**, nhưng hiển thị thiếu nhất quán. |
 | Tái hiện | Phiếu tạo mới: `REQ-202612-10001`, `REQ-202612-10002`; phiếu seed: `REQ-202611-0003`. |
 | Cách sửa | Cho sequence bắt đầu từ 1 (setval theo MAX hiện có) để ra `REQ-202612-0004`. Lưu ý giữ logic `GREATEST(...)` để không tái sử dụng số cũ. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. DB mới cấp số từ 1, đệm tối thiểu 4 chữ số. DB hiện hữu tiếp tục sequence đang dùng. |
 
 ### BUG-08 — Nhãn mức độ khác đặc tả · **Thấp**
 
@@ -110,7 +110,7 @@
 | Đặc tả | Mục 4.4: LOW/MEDIUM/HIGH/CRITICAL = **Nhẹ / Trung bình / Nặng / Nghiêm trọng** |
 | Hiện tại | Thấp / Trung bình / Cao / Khẩn cấp |
 | Cách sửa | Đổi `label` trong `SEVERITY_META` (và text option trong modal tạo phiếu nếu viết riêng). |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Form và nhãn hiển thị dùng Nhẹ, Trung bình, Nặng, Nghiêm trọng. |
 
 ### BUG-09 — Form tạo phiếu vẫn cho chọn thiết bị đang có phiếu mở · **Thấp**
 
@@ -119,7 +119,7 @@
 | Vị trí | `frontend/src/pages/customer/CustomerRequestsPage.jsx` (modal "Gửi yêu cầu sửa chữa mới"), `CustomerDevicesPage.jsx` (nút "Gửi sửa chữa") |
 | Tái hiện | Thiết bị Dell XPS đang có `REQ-202611-0003` (Chờ tiếp nhận) → vẫn bấm "Gửi sửa chữa" được, điền form, gửi xong mới báo "Thiết bị đang có yêu cầu chưa kết thúc". |
 | Mong đợi | Server chặn đúng (409) — chỉ là UX: nên disable option / nút và ghi chú "Đang có phiếu REQ-… chưa kết thúc". |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Danh sách thiết bị và form đều khóa thiết bị có phiếu mở, hiển thị mã phiếu. |
 
 ### BUG-10 — Thiết bị đã có lịch sử vẫn hiện nút sửa / xóa · **Thấp**
 
@@ -129,7 +129,7 @@
 | Đặc tả | ASM-11, FR-08: thiết bị đã có phiếu thì khóa sửa/xóa |
 | Tái hiện | Dell XPS, iPhone 15 (đã có phiếu) vẫn có icon bút chì và thùng rác; bấm sẽ nhận lỗi 409 từ server. |
 | Cách sửa | Backend trả thêm cờ `hasRequests` (hoặc `editable`) trong `CustomerDeviceResponse`; frontend ẩn/disable nút kèm tooltip. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Thiết bị đã có lịch sử khóa sửa và xóa kể cả sau khi bàn giao. |
 
 ### BUG-11 — Phiếu "Chờ tiếp nhận" lại ghi "Tiếp nhận lúc" · **Thấp**
 
@@ -138,7 +138,7 @@
 | Vị trí | `frontend/src/pages/tech/TechRequestDetailPage.jsx:154` |
 | Hiện tượng | Hiển thị `createdAt` (thời điểm khách gửi) với nhãn "Tiếp nhận lúc", trong khi phiếu chưa được tiếp nhận. |
 | Cách sửa | Đổi thành "Gửi lúc" cho đồng bộ với trang khách hàng. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Trang chi tiết kỹ thuật viên ghi Gửi lúc. |
 
 ### BUG-12 — Form báo giá vẫn cho chọn "Áp dụng bảo hành" khi thiết bị đã hết hạn · **Thấp**
 
@@ -148,11 +148,13 @@
 | Đặc tả | BR-11: không xác nhận IN_WARRANTY khi đã hết hạn theo hồ sơ |
 | Tái hiện | Phiếu `REQ-202611-0003` (Dell, hết hạn 03/10/2026) vẫn có lựa chọn "Áp dụng bảo hành". Server chặn đúng (400 "Thiết bị đã hết thời hạn bảo hành…"). |
 | Cách sửa | Disable lựa chọn IN_WARRANTY khi `device.warrantyEndDate < today`, kèm dòng giải thích. |
-| Trạng thái | ☐ Chưa sửa |
+| Trạng thái | Đã sửa. Phiếu của thiết bị hết hạn khóa lựa chọn áp dụng bảo hành và hiển thị lý do. |
 
 ---
 
 ## 3. Vấn đề môi trường demo
+
+Đã kiểm tra cấu hình backend trên cổng 8081 và frontend qua Vite proxy. [README](../README.md) có hướng dẫn dùng DB demo riêng. Trên DB demo mới, thống kê trả 5 phiếu, 2 phiếu hoàn thành, trung bình 20 giờ và chi phí đã chấp nhận 3.420.000 ₫.
 
 ### ENV-01 — Backend chạy cổng 8081, tài liệu ghi 8080
 
