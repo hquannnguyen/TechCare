@@ -220,7 +220,7 @@ public class DataInitializer implements CommandLineRunner {
                 .build());
         addLog(r5, cust1, RequestStatus.PENDING, "Khách hàng vừa gửi yêu cầu sửa chữa.", r5.getCreatedAt());
 
-        log.info("Hoàn tất khởi tạo dữ liệu mẫu! Tech: tech@techcare.vn / 123456 | Customer: khach1@gmail.com / 123456");
+        log.info("Hoàn tất khởi tạo dữ liệu mẫu TechCare.");
     }
 
     private void addLog(RepairRequest req, User actor, RequestStatus status, String note, OffsetDateTime time) {

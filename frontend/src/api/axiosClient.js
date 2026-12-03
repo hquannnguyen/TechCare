@@ -22,7 +22,9 @@ axiosClient.interceptors.response.use(
     const status = error.response?.status;
     const isAuthRoute = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register');
 
-    if (status === 401 && !isAuthRoute) {
+    const token = localStorage.getItem('techcare_token');
+    const sentToken = error.config?.headers?.Authorization;
+    if (status === 401 && !isAuthRoute && (!token || sentToken === `Bearer ${token}`)) {
       localStorage.removeItem('techcare_token');
       localStorage.removeItem('techcare_user');
       if (window.location.pathname !== '/login') {
