@@ -1,6 +1,12 @@
-# Kết quả kiểm tra bản triển khai — 29/11/2026
+# Kết quả kiểm tra bản triển khai
 
-## Kiểm tra tự động
+## Ngày 03/12/2026
+
+Đã chạy đạt 84 ca HTTP trên PostgreSQL riêng, 9 ca backend về tệp đính kèm và 5 ca frontend về ngày. Bản frontend build production thành công. Sáu lỗi từ BUG-13 đến BUG-18 có tình huống tái hiện và kết quả kiểm chứng tại mục 5 của sổ lỗi. [Sổ lỗi](REVIEW_FINDINGS.md) · [Biên bản HTTP](api-verification.json)
+
+## Ngày 29/11/2026
+
+### Kiểm tra tự động
 
 | Kiểm tra | Kết quả | Bằng chứng |
 |---|---|---|
@@ -15,7 +21,7 @@ Maven verify xác minh biên dịch và đóng gói; kiểm thử nghiệp vụ 
 
 Hai kiểm tra đồng thời dùng hai HTTP request cùng lúc: tạo phiếu trên cùng thiết bị nhận một 201 và một 409; chấp nhận cùng báo giá nhận một 200 và một 400. Nhật ký cuối cùng có đúng các mốc hợp lệ, không bị ghi quyết định hai lần.
 
-## Kiểm tra giao diện thực tế
+### Kiểm tra giao diện thực tế
 
 - Desktop 1440 × 960: đăng nhập kỹ thuật viên, dashboard có số liệu từ API, danh mục, mở modal.
 - Mobile 390 × 844: không tràn ngang ở trang danh mục; menu đóng/mở và đăng xuất; modal thiết bị cuộn được.
