@@ -17,7 +17,7 @@ export default function ProfilePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm();
 
   useEffect(() => {
@@ -50,10 +50,12 @@ export default function ProfilePage() {
     {serverError&&<div role="alert" className="form-error mt-5">{serverError}</div>}
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="form-stack mt-6">
      <div><label htmlFor="profile-email" className="field-label">Email đăng nhập</label><input id="profile-email" type="email" disabled value={user?.email||''} className="input-field"/><p className="text-xs text-stone-500 mt-2">Email được giữ cố định theo tài khoản.</p></div>
-     <div className="form-grid"><div><label htmlFor="fullName" className="field-label">Họ và tên <span>*</span></label><input id="fullName" autoComplete="name" className="input-field" aria-invalid={!!errors.fullName} {...register('fullName',{required:'Họ và tên không được để trống',maxLength:{value:100,message:'Họ và tên tối đa 100 ký tự'},validate:v=>v.trim().length>0||'Họ và tên không được để trống'})}/>{errors.fullName&&<p className="field-error">{errors.fullName.message}</p>}</div>
-      <div><label htmlFor="phone" className="field-label">Số điện thoại <span>*</span></label><input id="phone" type="tel" autoComplete="tel" className="input-field" aria-invalid={!!errors.phone} {...register('phone',{required:'Số điện thoại không được để trống',pattern:{value:/^[0-9+\-\s]{9,15}$/,message:'Số điện thoại gồm 9–15 ký tự hợp lệ'}})}/>{errors.phone&&<p className="field-error">{errors.phone.message}</p>}</div></div>
+     <div className="form-grid"><div><label htmlFor="fullName" className="field-label">Họ và tên <span>*</span></label><input id="fullName" autoComplete="name" className="input-field" aria-invalid={!!errors.fullName} {...register('fullName',{setValueAs:v=>v?.trim(),minLength:{value:2,message:'Họ tên cần ít nhất 2 ký tự'},required:'Họ và tên không được để trống',maxLength:{value:100,message:'Họ và tên tối đa 100 ký tự'},validate:v=>v.trim().length>0||'Họ và tên không được để trống'})}/>{errors.fullName&&<p className="field-error">{errors.fullName.message}</p>}</div>
+      <div><label htmlFor="phone" className="field-label">Số điện thoại <span>*</span></label><input id="phone" type="tel" autoComplete="tel" className="input-field" aria-invalid={!!errors.phone} {...register('phone',{setValueAs:v=>v?.replace(/[ -]/g,''),required:'Số điện thoại không được để trống',pattern:{value:/^\+?[0-9]{9,15}$/,message:'Số điện thoại gồm 9–15 chữ số, có thể bắt đầu bằng +'}})}/>{errors.phone&&<p className="field-error">{errors.phone.message}</p>}</div></div>
      <div><label htmlFor="address" className="field-label">Địa chỉ liên hệ <span className="optional-label">Không bắt buộc</span></label><textarea id="address" autoComplete="street-address" rows={3} className="input-field" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" {...register('address',{maxLength:{value:500,message:'Địa chỉ tối đa 500 ký tự'}})}/>{errors.address&&<p className="field-error">{errors.address.message}</p>}</div>
-     <div className="profile-save"><button type="submit" className="btn-primary" disabled={isSubmitting}><Save size={17}/>{isSubmitting?'Đang lưu…':'Lưu thay đổi'}</button></div>
+     <div className="profile-save flex-wrap gap-3">
+       <button type="button" className="btn-secondary w-full sm:w-auto" disabled={isSubmitting || (!isDirty && !serverError)} onClick={() => { reset(); setServerError(''); }}>Khôi phục thông tin đã lưu</button>
+       <button type="submit" className="btn-primary" disabled={isSubmitting}><Save size={17}/>{isSubmitting?'Đang lưu…':'Lưu thay đổi'}</button></div>
     </form>
    </section>
   </div>

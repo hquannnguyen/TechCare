@@ -9,8 +9,12 @@ import lombok.*;
 @AllArgsConstructor
 public class RegisterRequest {
     @NotBlank(message = "Họ và tên không được để trống")
-    @Size(max = 100, message = "Họ và tên tối đa 100 ký tự")
+    @Size(min = 2, max = 100, message = "Họ và tên phải từ 2 đến 100 ký tự")
     private String fullName;
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName == null ? null : fullName.trim();
+    }
 
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Định dạng email không hợp lệ")
@@ -26,8 +30,12 @@ public class RegisterRequest {
     private String password;
 
     @NotBlank(message = "Số điện thoại không được để trống")
-    @Pattern(regexp = "^[0-9+\\-\\s]{9,15}$", message = "Số điện thoại phải gồm 9–15 chữ số")
+    @Pattern(regexp = "^\\+?[0-9]{9,15}$", message = "Số điện thoại phải gồm 9–15 chữ số")
     private String phone;
+
+    public void setPhone(String phone) {
+        this.phone = phone == null ? null : phone.replace(" ", "").replace("-", "");
+    }
 
     @jakarta.validation.constraints.Size(min = 0, max = 500, message = "Độ dài address phải từ 0 đến 500 ký tự")
     private String address;
