@@ -37,58 +37,63 @@ export default function TechRequestsPage() {
     size: 10,
   });
 
+  const [query, setQuery] = useState(filters);
   const {register:registerSearch,handleSubmit:validateSearch,formState:{errors:searchErrors}}=useForm({values:filters});
 
   useEffect(() => {
     categoryApi.getAll().then((res) => setCategories(res.data)).catch(err => toast.error(extractErrorMessage(err)));
   }, []);
 
-  const fetchRequests = async (params = filters) => {
-    setLoading(true);
-    setLoadError('');
-    try {
-      const cleanParams = { page: params.page, size: params.size };
-      if (params.code.trim()) cleanParams.code = params.code.trim();
-      if (params.customerName.trim()) cleanParams.customerName = params.customerName.trim();
-      if (params.categoryId) cleanParams.categoryId = Number(params.categoryId);
-      if (params.status) cleanParams.status = params.status;
-
-      const res = await repairApi.searchAll(cleanParams);
-      setData(res.data);
-    } catch (err) {
-      setLoadError(extractErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchRequests(filters);
-  }, [filters.page, filters.status, filters.categoryId]);
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setLoadError('');
+      const params = { page: query.page, size: query.size };
+      if (query.code.trim()) params.code = query.code.trim();
+      if (query.customerName.trim()) params.customerName = query.customerName.trim();
+      if (query.categoryId) params.categoryId = Number(query.categoryId);
+      if (query.status) params.status = query.status;
+
+      try {
+        const res = await repairApi.searchAll(params);
+        if (active) setData(res.data);
+      } catch (err) {
+        if (active) setLoadError(extractErrorMessage(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [query]);
+
+  function applyFilters(next) {
+    setFilters(next);
+    setQuery(next);
+  }
 
   const handleSearchSubmit = () => {
     const updated = { ...filters, page: 0 };
-    setFilters(updated);
-    fetchRequests(updated);
+    applyFilters(updated);
   };
 
   const resetFilters = () => {
     const clean = { code: '', customerName: '', categoryId: '', status: '', page: 0, size: 10 };
-    setFilters(clean);
-    fetchRequests(clean);
+    applyFilters(clean);
   };
 
 
  return <div className="space-y-6"><PageHeading title="Phiếu sửa chữa" description="Tra cứu yêu cầu, tiếp nhận thiết bị và cập nhật tiến độ xử lý."/>
   <form noValidate onSubmit={validateSearch(handleSearchSubmit)} className="card filter-panel"><div className="filter-grid">
    <div><label className="field-label" htmlFor="request-code">Mã phiếu</label><input id="request-code" className="input-field font-mono" value={filters.code} maxLength={100} {...registerSearch('code',{maxLength:{value:100,message:'Mã phiếu tối đa 100 ký tự'},onChange:e=>setFilters({...filters,code:e.target.value})})} placeholder="REQ-…"/></div>
-   <div><label className="field-label" htmlFor="request-customer">Khách hàng</label><input id="request-customer" className="input-field" value={filters.customerName} maxLength={255} {...registerSearch('customerName',{maxLength:{value:255,message:'Từ khóa khách hàng tối đa 255 ký tự'},onChange:e=>setFilters({...filters,customerName:e.target.value})})} placeholder="Tên, điện thoại hoặc serial"/></div>
-   <div><label className="field-label" htmlFor="request-category">Loại thiết bị</label><select id="request-category" className="input-field" value={filters.categoryId} onChange={e=>setFilters({...filters,categoryId:e.target.value,page:0})}><option value="">Tất cả loại</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-   <div><label className="field-label" htmlFor="request-status">Trạng thái</label><select id="request-status" className="input-field" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value,page:0})}><option value="">Tất cả trạng thái</option>{[['PENDING','Chờ tiếp nhận'],['QUOTED','Chờ duyệt báo giá'],['IN_PROGRESS','Đang sửa chữa'],['COMPLETED','Đã sửa xong'],['DELIVERED','Đã bàn giao'],['CANCELLED','Đã từ chối']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
+   <div><label className="field-label" htmlFor="request-customer">Khách hàng</label><input id="request-customer" className="input-field" value={filters.customerName} maxLength={100} {...registerSearch('customerName',{maxLength:{value:100,message:'Từ khóa khách hàng tối đa 100 ký tự'},onChange:e=>setFilters({...filters,customerName:e.target.value})})} placeholder="Tên, điện thoại hoặc serial"/></div>
+   <div><label className="field-label" htmlFor="request-category">Loại thiết bị</label><select id="request-category" className="input-field" value={filters.categoryId} onChange={e=>applyFilters({...filters,categoryId:e.target.value,page:0})}><option value="">Tất cả loại</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+   <div><label className="field-label" htmlFor="request-status">Trạng thái</label><select id="request-status" className="input-field" value={filters.status} onChange={e=>applyFilters({...filters,status:e.target.value,page:0})}><option value="">Tất cả trạng thái</option>{[['PENDING','Chờ tiếp nhận'],['QUOTED','Chờ duyệt báo giá'],['IN_PROGRESS','Đang sửa chữa'],['COMPLETED','Đã sửa xong'],['DELIVERED','Đã bàn giao'],['CANCELLED','Đã từ chối']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
   </div>{Object.values(searchErrors).map((error,i)=><p className="field-error" key={i}>{error.message}</p>)}<div className="filter-actions"><span>Lọc theo một hoặc nhiều điều kiện.</span><div className="flex gap-2"><button type="button" onClick={resetFilters} className="btn-secondary"><RotateCcw size={16}/>Đặt lại</button><button type="submit" disabled={loading} className="btn-primary"><Search size={17}/>Tìm phiếu</button></div></div></form>
   <section className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Danh sách phiếu</h2><span className="text-sm text-stone-500"><strong className="font-mono text-ink-950">{data.totalElements}</strong> kết quả</span></header>
-   {loadError?<ErrorState message={loadError} onRetry={()=>fetchRequests()}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải phiếu…</p>:!data.content.length?<div className="p-10 text-center"><h3 className="section-title">Không tìm thấy phiếu phù hợp</h3><p className="section-caption">Thử thay đổi điều kiện hoặc đặt lại bộ lọc.</p><button onClick={resetFilters} className="btn-secondary mt-5">Đặt lại bộ lọc</button></div>:<RequestList requests={data.content} technician/>}
-   {data.totalPages>1&&<footer className="pagination"><span>Trang {data.number+1} / {data.totalPages}</span><div className="flex gap-2"><button className="btn-secondary" disabled={data.number===0} onClick={()=>setFilters({...filters,page:filters.page-1})}><ChevronLeft size={16}/>Trước</button><button className="btn-secondary" disabled={data.number+1>=data.totalPages} onClick={()=>setFilters({...filters,page:filters.page+1})}>Sau<ChevronRight size={16}/></button></div></footer>}
+   {loadError?<ErrorState message={loadError} onRetry={()=>setQuery({...query})}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải phiếu…</p>:!data.content.length?<div className="p-10 text-center"><h3 className="section-title">Không tìm thấy phiếu phù hợp</h3><p className="section-caption">Thử thay đổi điều kiện hoặc đặt lại bộ lọc.</p><button onClick={resetFilters} className="btn-secondary mt-5">Đặt lại bộ lọc</button></div>:<RequestList requests={data.content} technician/>}
+   {data.totalPages>1&&<footer className="pagination"><span>Trang {data.number+1} / {data.totalPages}</span><div className="flex gap-2"><button className="btn-secondary" disabled={data.number===0} onClick={()=>setQuery({...query,page:query.page-1})}><ChevronLeft size={16}/>Trước</button><button className="btn-secondary" disabled={data.number+1>=data.totalPages} onClick={()=>setQuery({...query,page:query.page+1})}>Sau<ChevronRight size={16}/></button></div></footer>}
   </section>
  </div>;
 }
