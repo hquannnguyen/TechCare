@@ -16,5 +16,6 @@ public class ApiErrorResponse {
     private int status;
     private String error;
     private String message;
-    private Map<String, String> fieldErrors;
+    @Builder.Default
+    private Map<String, String> fieldErrors = Map.of();
 }

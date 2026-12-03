@@ -9,6 +9,11 @@ import com.warranty.system.entity.enums.RequestStatus;
 import com.warranty.system.security.CustomUserDetails;
 import com.warranty.system.service.RepairRequestService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Size;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/api/repair-requests")
 @RequiredArgsConstructor
@@ -80,13 +86,13 @@ public class RepairRequestController {
     @GetMapping
     @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<Page<RepairRequestResponse>> searchAll(
-            @RequestParam(required = false) String code,
-            @RequestParam(required = false) String customerName,
-            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tìm kiếm tối đa 100 ký tự.") String code,
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tìm kiếm tối đa 100 ký tự.") String customerName,
+            @RequestParam(required = false) @Positive(message = "Mã định danh phải là số nguyên dương.") Long categoryId,
             @RequestParam(required = false) RequestStatus status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        if (page < 0 || size < 1 || size > 100) throw new com.warranty.system.exception.BusinessException("Trang phải từ 0; kích thước trang từ 1 đến 100.");
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Trang phải từ 0 trở lên.") int page,
+            @RequestParam(defaultValue = "10") @Min(value = 1, message = "Kích thước trang tối thiểu là 1.")
+            @Max(value = 100, message = "Kích thước trang tối đa là 100.") int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
         return ResponseEntity.ok(repairRequestService.searchRequests(code, customerName, categoryId, status, pageable));
     }

@@ -5,6 +5,9 @@ import com.warranty.system.dto.response.CustomerDeviceResponse;
 import com.warranty.system.security.CustomUserDetails;
 import com.warranty.system.service.CustomerDeviceService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Validated
 @RestController
 @RequestMapping("/api/devices")
 @RequiredArgsConstructor
@@ -54,9 +58,9 @@ public class CustomerDeviceController {
     @GetMapping
     @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<List<CustomerDeviceResponse>> searchAll(
-            @RequestParam(required = false) String serialNumber,
-            @RequestParam(required = false) Long customerId,
-            @RequestParam(required = false) Long categoryId) {
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tìm kiếm tối đa 100 ký tự.") String serialNumber,
+            @RequestParam(required = false) @Positive(message = "Mã định danh phải là số nguyên dương.") Long customerId,
+            @RequestParam(required = false) @Positive(message = "Mã định danh phải là số nguyên dương.") Long categoryId) {
         return ResponseEntity.ok(deviceService.searchAllDevices(serialNumber, customerId, categoryId));
     }
 }

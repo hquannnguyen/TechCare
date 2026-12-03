@@ -35,7 +35,7 @@ public class BrandService {
     public BrandResponse create(BrandRequest req) {
         String name = req.getName().trim();
         if (brandRepository.existsByNameIgnoreCase(name)) {
-            throw new DuplicateResourceException("Hãng sản xuất '" + name + "' đã tồn tại.");
+            throw new DuplicateResourceException("NAME_EXISTS", "name", "Hãng sản xuất '" + name + "' đã tồn tại.");
         }
         Brand saved = brandRepository.save(Brand.builder()
                 .name(name)
@@ -50,7 +50,7 @@ public class BrandService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hãng sản xuất với ID: " + id));
         String name = req.getName().trim();
         if (brandRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new DuplicateResourceException("Tên hãng '" + name + "' đã thuộc về hãng sản xuất khác.");
+            throw new DuplicateResourceException("NAME_EXISTS", "name", "Tên hãng '" + name + "' đã thuộc về hãng sản xuất khác.");
         }
         brand.setName(name);
         brand.setDescription(req.getDescription() != null ? req.getDescription().trim() : null);
@@ -62,7 +62,7 @@ public class BrandService {
         Brand brand = brandRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hãng sản xuất với ID: " + id));
         if (deviceRepository.existsByBrandId(id)) {
-            throw new DuplicateResourceException("Không thể xóa hãng '" + brand.getName() + "' vì đang có thiết bị khách hàng thuộc hãng này.");
+            throw new DuplicateResourceException("RESOURCE_IN_USE", null, "Không thể xóa hãng '" + brand.getName() + "' vì đang có thiết bị khách hàng thuộc hãng này.");
         }
         brandRepository.delete(brand);
     }

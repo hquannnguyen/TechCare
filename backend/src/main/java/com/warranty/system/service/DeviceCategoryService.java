@@ -35,7 +35,7 @@ public class DeviceCategoryService {
     public DeviceCategoryResponse create(DeviceCategoryRequest req) {
         String name = req.getName().trim();
         if (categoryRepository.existsByNameIgnoreCase(name)) {
-            throw new DuplicateResourceException("Loại thiết bị '" + name + "' đã tồn tại.");
+            throw new DuplicateResourceException("NAME_EXISTS", "name", "Loại thiết bị '" + name + "' đã tồn tại.");
         }
         DeviceCategory saved = categoryRepository.save(DeviceCategory.builder()
                 .name(name)
@@ -52,7 +52,7 @@ public class DeviceCategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại thiết bị với ID: " + id));
         String name = req.getName().trim();
         if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new DuplicateResourceException("Loại thiết bị '" + name + "' đã tồn tại.");
+            throw new DuplicateResourceException("NAME_EXISTS", "name", "Loại thiết bị '" + name + "' đã tồn tại.");
         }
         category.setName(name);
         category.setDescription(req.getDescription() != null ? req.getDescription().trim() : null);
@@ -66,7 +66,7 @@ public class DeviceCategoryService {
         DeviceCategory category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại thiết bị với ID: " + id));
         if (deviceRepository.existsByCategoryId(id)) {
-            throw new DuplicateResourceException("Không thể xóa loại thiết bị '" + category.getName() + "' vì đang có thiết bị khách hàng sử dụng.");
+            throw new DuplicateResourceException("RESOURCE_IN_USE", null, "Không thể xóa loại thiết bị '" + category.getName() + "' vì đang có thiết bị khách hàng sử dụng.");
         }
         categoryRepository.delete(category);
     }

@@ -56,7 +56,7 @@ public class SecurityConfig {
                     ApiErrorResponse body = ApiErrorResponse.builder()
                             .timestamp(OffsetDateTime.now(BusinessTime.ZONE))
                             .status(401)
-                            .error("Unauthorized")
+                            .error("UNAUTHENTICATED")
                             .message("Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.")
                             .build();
                     res.getWriter().write(objectMapper.writeValueAsString(body));
@@ -68,7 +68,7 @@ public class SecurityConfig {
                     ApiErrorResponse body = ApiErrorResponse.builder()
                             .timestamp(OffsetDateTime.now(BusinessTime.ZONE))
                             .status(403)
-                            .error("Forbidden")
+                            .error("FORBIDDEN")
                             .message("Bạn không có quyền truy cập chức năng hoặc tài nguyên này.")
                             .build();
                     res.getWriter().write(objectMapper.writeValueAsString(body));

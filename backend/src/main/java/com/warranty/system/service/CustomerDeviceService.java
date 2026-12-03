@@ -77,7 +77,7 @@ public class CustomerDeviceService {
         validateDates(req);
         String serial = req.getSerialNumber().trim().toUpperCase();
         if (deviceRepository.existsBySerialNumberIgnoreCase(serial)) {
-            throw new DuplicateResourceException("Số serial '" + serial + "' đã được đăng ký cho một thiết bị khác trong hệ thống.");
+            throw new DuplicateResourceException("SERIAL_EXISTS", "serialNumber", "Số serial '" + serial + "' đã được đăng ký cho một thiết bị khác trong hệ thống.");
         }
 
         User customer = userRepository.findById(customerId)
@@ -112,11 +112,11 @@ public class CustomerDeviceService {
         }
 
         if (repairRequestRepository.existsByDeviceId(deviceId)) {
-            throw new DuplicateResourceException("Thiết bị đã có lịch sử sửa chữa, không thể thay đổi thông tin.");
+            throw new DuplicateResourceException("DEVICE_HAS_HISTORY", null, "Thiết bị đã có lịch sử sửa chữa, không thể thay đổi thông tin.");
         }
         String serial = req.getSerialNumber().trim().toUpperCase();
         if (deviceRepository.existsBySerialNumberIgnoreCaseAndIdNot(serial, deviceId)) {
-            throw new DuplicateResourceException("Số serial '" + serial + "' đã được đăng ký cho một thiết bị khác trong hệ thống.");
+            throw new DuplicateResourceException("SERIAL_EXISTS", "serialNumber", "Số serial '" + serial + "' đã được đăng ký cho một thiết bị khác trong hệ thống.");
         }
 
         Brand brand = brandRepository.findById(req.getBrandId())
@@ -145,16 +145,16 @@ public class CustomerDeviceService {
         }
 
         if (repairRequestRepository.existsByDeviceId(deviceId)) {
-            throw new DuplicateResourceException("Không thể xóa thiết bị này vì đã có phiếu yêu cầu sửa chữa liên kết.");
+            throw new DuplicateResourceException("DEVICE_HAS_HISTORY", null, "Không thể xóa thiết bị này vì đã có phiếu yêu cầu sửa chữa liên kết.");
         }
 
         deviceRepository.delete(device);
     }
 
     private void validateDates(CustomerDeviceRequest req) {
-        if (req.getPurchaseDate().isAfter(java.time.LocalDate.now(BusinessTime.ZONE))) throw new BusinessException("Ngày mua không được sau ngày hiện tại.");
+        if (req.getPurchaseDate().isAfter(java.time.LocalDate.now(BusinessTime.ZONE))) throw new BusinessException("VALIDATION_ERROR", "purchaseDate", "Ngày mua không được sau ngày hiện tại.");
         if (req.getWarrantyEndDate().isBefore(req.getPurchaseDate())) {
-            throw new BusinessException("Ngày hết hạn bảo hành không được nhỏ hơn ngày mua thiết bị.");
+            throw new BusinessException("VALIDATION_ERROR", "warrantyEndDate", "Ngày hết hạn bảo hành không được nhỏ hơn ngày mua thiết bị.");
         }
     }
 }

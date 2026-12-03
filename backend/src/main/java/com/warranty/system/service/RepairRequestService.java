@@ -56,7 +56,7 @@ public class RepairRequestService {
         }
 
         if (requestRepository.existsByDeviceIdAndStatusIn(device.getId(), List.of(RequestStatus.PENDING, RequestStatus.QUOTED, RequestStatus.IN_PROGRESS, RequestStatus.COMPLETED))) {
-            throw new com.warranty.system.exception.DuplicateResourceException("Thiết bị đang có yêu cầu chưa kết thúc.");
+            throw new com.warranty.system.exception.DuplicateResourceException("OPEN_REQUEST_EXISTS", "deviceId", "Thiết bị đang có yêu cầu chưa kết thúc.");
         }
         OffsetDateTime createdAt = OffsetDateTime.now(BusinessTime.ZONE);
         RepairRequest saved = requestRepository.save(RepairRequest.builder()
@@ -139,14 +139,14 @@ public class RepairRequestService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + requestId));
 
         if (request.getStatus() != RequestStatus.PENDING) {
-            throw new BusinessException("Chỉ có thể tiếp nhận và lập báo giá cho phiếu đang ở trạng thái 'Chờ tiếp nhận' (PENDING).");
+            throw new BusinessException("INVALID_STATE", null, "Chỉ có thể tiếp nhận và lập báo giá cho phiếu đang ở trạng thái 'Chờ tiếp nhận' (PENDING).");
         }
 
         User technician = userRepository.findById(technicianId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản kỹ thuật viên"));
 
         if (dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY && request.getDevice().getWarrantyEndDate().isBefore(java.time.LocalDate.now(BusinessTime.ZONE))) {
-            throw new BusinessException("Thiết bị đã hết thời hạn bảo hành. Vui lòng kiểm tra lại báo giá.");
+            throw new BusinessException("VALIDATION_ERROR", "warrantyStatus", "Thiết bị đã hết thời hạn bảo hành. Vui lòng kiểm tra lại báo giá.");
         }
         request.setTechnician(technician);
         request.setInspectionResult(dto.getInspectionResult().trim());
@@ -179,7 +179,7 @@ public class RepairRequestService {
         }
 
         if (request.getStatus() != RequestStatus.QUOTED || request.getQuoteStatus() != QuoteStatus.PENDING_APPROVAL) {
-            throw new BusinessException("Phiếu sửa chữa hiện không ở trạng thái chờ duyệt báo giá.");
+            throw new BusinessException("INVALID_STATE", null, "Phiếu sửa chữa hiện không ở trạng thái chờ duyệt báo giá.");
         }
 
         User customer = request.getCustomer();
@@ -224,7 +224,7 @@ public class RepairRequestService {
         } else if (current == RequestStatus.COMPLETED && next == RequestStatus.DELIVERED) {
             request.setStatus(RequestStatus.DELIVERED);
         } else {
-            throw new BusinessException(String.format(
+            throw new BusinessException("INVALID_STATE", null, String.format(
                     "Không thể chuyển trạng thái từ '%s' sang '%s'. Quy trình hợp lệ: Đang sửa (IN_PROGRESS) -> Đã sửa xong (COMPLETED) -> Đã bàn giao (DELIVERED).",
                     current.name(), next.name()));
         }

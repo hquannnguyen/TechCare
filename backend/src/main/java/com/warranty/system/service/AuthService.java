@@ -35,11 +35,11 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (req.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new com.warranty.system.exception.BusinessException("Mật khẩu không được vượt quá 72 byte UTF-8.");
+            throw new com.warranty.system.exception.BusinessException("VALIDATION_ERROR", "password", "Mật khẩu không được vượt quá 72 byte UTF-8.");
         }
         String normalizedEmail = req.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new DuplicateResourceException("Email '" + normalizedEmail + "' đã được sử dụng trong hệ thống.");
+            throw new DuplicateResourceException("EMAIL_EXISTS", "email", "Email '" + normalizedEmail + "' đã được sử dụng trong hệ thống.");
         }
 
         // Tài khoản tự đăng ký LUÔN được gán vai trò CUSTOMER (ngăn leo thang đặc quyền)

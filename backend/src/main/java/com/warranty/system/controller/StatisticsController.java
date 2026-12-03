@@ -28,7 +28,7 @@ public class StatisticsController {
     public ResponseEntity<List<MonthlyStatisticsResponse>> getMonthly(
             @RequestParam(required = false) Integer year) {
         int targetYear = (year != null) ? year : Year.now(com.warranty.system.config.BusinessTime.ZONE).getValue();
-        if (targetYear < 2000 || targetYear > 2100) throw new com.warranty.system.exception.BusinessException("Năm phải từ 2000 đến 2100.");
+        if (targetYear < 2000 || targetYear > 2100) throw new com.warranty.system.exception.BusinessException("VALIDATION_ERROR", "year", "Năm phải từ 2000 đến 2100.");
         return ResponseEntity.ok(statisticsService.getMonthly(targetYear));
     }
 }

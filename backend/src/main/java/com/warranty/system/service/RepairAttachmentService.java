@@ -44,16 +44,16 @@ public class RepairAttachmentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void save(RepairRequest request, List<MultipartFile> files) {
         if (files == null || files.isEmpty()) return;
-        if (files.size() > 5) throw new BusinessException("Mỗi phiếu được đính kèm tối đa 5 tệp.");
+        if (files.size() > 5) throw new BusinessException("VALIDATION_ERROR", "attachments", "Mỗi phiếu được đính kèm tối đa 5 tệp.");
         long total = 0;
         List<String> types = new ArrayList<>();
         for (MultipartFile file : files) {
-            if (file == null || file.isEmpty()) throw new BusinessException("Tệp đính kèm không được để trống.");
+            if (file == null || file.isEmpty()) throw new BusinessException("VALIDATION_ERROR", "attachments", "Tệp đính kèm không được để trống.");
             total += file.getSize();
-            if (total > 50 * MB) throw new BusinessException("Tổng dung lượng tệp không được vượt quá 50 MB.");
+            if (total > 50 * MB) throw new BusinessException("VALIDATION_ERROR", "attachments", "Tổng dung lượng tệp không được vượt quá 50 MB.");
             String type = detectType(file);
             long limit = type.startsWith("image/") ? 5 * MB : 20 * MB;
-            if (file.getSize() > limit) throw new BusinessException("Ảnh tối đa 5 MB; video tối đa 20 MB mỗi tệp.");
+            if (file.getSize() > limit) throw new BusinessException("VALIDATION_ERROR", "attachments", "Ảnh tối đa 5 MB; video tối đa 20 MB mỗi tệp.");
             types.add(type);
         }
         List<Path> written = new ArrayList<>();
@@ -142,7 +142,7 @@ public class RepairAttachmentService {
             case "video/webm" -> name.endsWith(".webm");
             default -> false;
         };
-        if (!matches) throw new BusinessException("Chỉ chấp nhận ảnh JPG, PNG, WebP hoặc video MP4, WebM có nội dung phù hợp với định dạng.");
+        if (!matches) throw new BusinessException("VALIDATION_ERROR", "attachments", "Chỉ chấp nhận ảnh JPG, PNG, WebP hoặc video MP4, WebM có nội dung phù hợp với định dạng.");
         return type;
     }
 

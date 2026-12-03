@@ -1,7 +1,7 @@
 package com.warranty.system.exception;
 
-public class DuplicateResourceException extends RuntimeException {
-    public DuplicateResourceException(String message) {
-        super(message);
+public class DuplicateResourceException extends BusinessException {
+    public DuplicateResourceException(String code, String field, String message) {
+        super(code, field, message);
     }
 }
