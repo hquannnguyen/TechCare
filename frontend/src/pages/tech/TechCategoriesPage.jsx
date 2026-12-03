@@ -214,6 +214,8 @@ export default function TechCategoriesPage() {
                     {...register('defaultWarrantyMonths', {
                       required: 'Vui lòng nhập số tháng',
                       min: { value: 0, message: 'Số tháng không âm' },
+                      max: { value: 120, message: 'Thời hạn tối đa 120 tháng' },
+                      validate: value => Number.isInteger(Number(value)) || 'Số tháng phải là số nguyên',
                     })}
                   />
                   {errors.defaultWarrantyMonths && (

@@ -2,7 +2,7 @@ import PageHeading from '../../components/PageHeading';
 import PageLoading from '../../components/PageLoading';
 import { ErrorState } from '../../components/Feedback';
 import Modal from '../../components/Modal';
-import { addWarrantyMonths, localDateISO } from '../../utils/dates';
+import { addWarrantyMonths, businessDateISO } from '../../utils/dates';
 import { useConfirm } from '../../components/ConfirmProvider';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -91,7 +91,7 @@ export default function CustomerDevicesPage() {
   const openCreateModal = () => {
     setEditing(null);
     setModalError('');
-    const today = localDateISO();
+    const today = businessDateISO();
     reset({
       deviceName: '',
       brandId: brands[0]?.id || '',
@@ -121,7 +121,7 @@ export default function CustomerDevicesPage() {
 
   const onSubmit = async (form) => {
     setModalError('');
-    if (form.purchaseDate > localDateISO()) { setModalError('Ngày mua không được ở tương lai.'); return; }
+    if (form.purchaseDate > businessDateISO()) { setModalError('Ngày mua không được ở tương lai.'); return; }
     if (form.warrantyEndDate < form.purchaseDate) {
       setModalError('Ngày hết hạn bảo hành không được trước ngày mua.');
       return;
@@ -276,10 +276,10 @@ export default function CustomerDevicesPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="purchaseDate" className="field-label">Ngày mua thiết bị *</label>
-                  <input id="purchaseDate" max={localDateISO()}
+                  <input id="purchaseDate" max={businessDateISO()}
                     type="date"
                     className="input-field font-mono"
-                    aria-invalid={!!errors.purchaseDate} {...register('purchaseDate', { required: 'Vui lòng chọn ngày mua', validate: v=>v<=localDateISO() || 'Ngày mua không được ở tương lai.' })}
+                    aria-invalid={!!errors.purchaseDate} {...register('purchaseDate', { required: 'Vui lòng chọn ngày mua', validate: v=>v<=businessDateISO() || 'Ngày mua không được ở tương lai.' })}
                   />
                   {errors.purchaseDate&&<p className="field-error">{errors.purchaseDate.message}</p>}
                 </div>
