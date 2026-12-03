@@ -10,9 +10,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.warranty.system.service.RequestCodes;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -93,8 +94,8 @@ public class DataInitializer implements CommandLineRunner {
                 .deviceName("iPhone 15 Pro Max 256GB")
                 .model("A3106")
                 .serialNumber("SN-IP15PM-2026001")
-                .purchaseDate(LocalDate.now().minusMonths(4))
-                .warrantyEndDate(LocalDate.now().plusMonths(8))
+                .purchaseDate(LocalDate.now(BusinessTime.ZONE).minusMonths(4))
+                .warrantyEndDate(LocalDate.now(BusinessTime.ZONE).plusMonths(8))
                 .build());
 
         CustomerDevice d2 = deviceRepository.save(CustomerDevice.builder()
@@ -102,8 +103,8 @@ public class DataInitializer implements CommandLineRunner {
                 .deviceName("Dell XPS 13 Plus 9320")
                 .model("XPS-9320-I7")
                 .serialNumber("SN-DELL-9320042")
-                .purchaseDate(LocalDate.now().minusMonths(26))
-                .warrantyEndDate(LocalDate.now().minusMonths(2))
+                .purchaseDate(LocalDate.now(BusinessTime.ZONE).minusMonths(26))
+                .warrantyEndDate(LocalDate.now(BusinessTime.ZONE).minusMonths(2))
                 .build());
 
         CustomerDevice d3 = deviceRepository.save(CustomerDevice.builder()
@@ -111,8 +112,8 @@ public class DataInitializer implements CommandLineRunner {
                 .deviceName("Samsung Galaxy S24 Ultra")
                 .model("SM-S928B")
                 .serialNumber("SN-SS-S24U-8812")
-                .purchaseDate(LocalDate.now().minusMonths(6))
-                .warrantyEndDate(LocalDate.now().plusMonths(6))
+                .purchaseDate(LocalDate.now(BusinessTime.ZONE).minusMonths(6))
+                .warrantyEndDate(LocalDate.now(BusinessTime.ZONE).plusMonths(6))
                 .build());
 
         CustomerDevice d4 = deviceRepository.save(CustomerDevice.builder()
@@ -120,15 +121,16 @@ public class DataInitializer implements CommandLineRunner {
                 .deviceName("Canon LBP 2900")
                 .model("LBP-2900-VN")
                 .serialNumber("SN-CN-2900-7721")
-                .purchaseDate(LocalDate.now().minusMonths(15))
-                .warrantyEndDate(LocalDate.now().minusMonths(3))
+                .purchaseDate(LocalDate.now(BusinessTime.ZONE).minusMonths(15))
+                .warrantyEndDate(LocalDate.now(BusinessTime.ZONE).minusMonths(3))
                 .build());
 
-        LocalDateTime now = LocalDateTime.now();
+        OffsetDateTime now = OffsetDateTime.now(BusinessTime.ZONE);
 
         // Phiếu 1: DELIVERED (Đã hoàn tất, có doanh thu & thời gian xử lý)
+        OffsetDateTime submitted1 = now.minusMonths(2).minusHours(36);
         RepairRequest r1 = requestRepository.save(RepairRequest.builder()
-                .requestCode("REQ-202609-0001")
+                .requestCode(RequestCodes.format(submitted1, requestRepository.nextRequestSequence()))
                 .customer(cust1).device(d2).technician(tech)
                 .issueDescription("Pin tụt nhanh bất thường và máy nóng khi sạc.")
                 .severity(Severity.HIGH)
@@ -138,7 +140,7 @@ public class DataInitializer implements CommandLineRunner {
                 .estimatedCost(new BigDecimal("1850000"))
                 .quoteStatus(QuoteStatus.ACCEPTED)
                 .status(RequestStatus.DELIVERED)
-                .createdAt(now.minusMonths(2).minusHours(36))
+                .createdAt(submitted1)
                 .completedAt(now.minusMonths(2).minusHours(12))
                 .build());
         addLog(r1, cust1, RequestStatus.PENDING, "Khách hàng gửi yêu cầu sửa chữa.", r1.getCreatedAt());
@@ -148,8 +150,9 @@ public class DataInitializer implements CommandLineRunner {
         addLog(r1, tech, RequestStatus.DELIVERED, "Đã bàn giao máy cho khách cùng phiếu bảo hành linh kiện 6 tháng.", r1.getCompletedAt().plusHours(5));
 
         // Phiếu 2: COMPLETED (Đã sửa xong, chờ bàn giao)
+        OffsetDateTime submitted2 = now.minusMonths(1).minusHours(20);
         RepairRequest r2 = requestRepository.save(RepairRequest.builder()
-                .requestCode("REQ-202610-0001")
+                .requestCode(RequestCodes.format(submitted2, requestRepository.nextRequestSequence()))
                 .customer(cust2).device(d4).technician(tech)
                 .issueDescription("Máy in thường xuyên kẹt giấy ở khay kéo và in mờ nửa trang.")
                 .severity(Severity.MEDIUM)
@@ -159,7 +162,7 @@ public class DataInitializer implements CommandLineRunner {
                 .estimatedCost(new BigDecimal("650000"))
                 .quoteStatus(QuoteStatus.ACCEPTED)
                 .status(RequestStatus.COMPLETED)
-                .createdAt(now.minusMonths(1).minusHours(20))
+                .createdAt(submitted2)
                 .completedAt(now.minusMonths(1).minusHours(4))
                 .build());
         addLog(r2, cust2, RequestStatus.PENDING, "Khách gửi phiếu kiểm tra lỗi kẹt giấy.", r2.getCreatedAt());
@@ -168,8 +171,9 @@ public class DataInitializer implements CommandLineRunner {
         addLog(r2, tech, RequestStatus.COMPLETED, "Đã thay cụm sấy, in thử 20 trang sắc nét không kẹt.", r2.getCompletedAt());
 
         // Phiếu 3: QUOTED (Đang chờ khách hàng 1 duyệt báo giá)
+        OffsetDateTime submitted3 = now.minusDays(2);
         RepairRequest r3 = requestRepository.save(RepairRequest.builder()
-                .requestCode("REQ-202611-0001")
+                .requestCode(RequestCodes.format(submitted3, requestRepository.nextRequestSequence()))
                 .customer(cust1).device(d1).technician(tech)
                 .issueDescription("Màn hình xuất hiện sọc xanh mảnh bên cạnh phải khi tăng độ sáng.")
                 .severity(Severity.CRITICAL)
@@ -179,14 +183,15 @@ public class DataInitializer implements CommandLineRunner {
                 .estimatedCost(BigDecimal.ZERO)
                 .quoteStatus(QuoteStatus.PENDING_APPROVAL)
                 .status(RequestStatus.QUOTED)
-                .createdAt(now.minusDays(2))
+                .createdAt(submitted3)
                 .build());
         addLog(r3, cust1, RequestStatus.PENDING, "Khách hàng gửi yêu cầu kiểm tra màn hình.", r3.getCreatedAt());
         addLog(r3, tech, RequestStatus.QUOTED, "Đủ điều kiện bảo hành miễn phí 0đ. Vui lòng xác nhận để tiến hành thay màn hình chính hãng.", r3.getCreatedAt().plusHours(5));
 
         // Phiếu 4: IN_PROGRESS (Đang sửa)
+        OffsetDateTime submitted4 = now.minusDays(1);
         RepairRequest r4 = requestRepository.save(RepairRequest.builder()
-                .requestCode("REQ-202611-0002")
+                .requestCode(RequestCodes.format(submitted4, requestRepository.nextRequestSequence()))
                 .customer(cust2).device(d3).technician(tech)
                 .issueDescription("Cổng sạc Type-C lúc nhận lúc không, không kích hoạt được sạc siêu nhanh.")
                 .severity(Severity.HIGH)
@@ -196,28 +201,29 @@ public class DataInitializer implements CommandLineRunner {
                 .estimatedCost(new BigDecimal("920000"))
                 .quoteStatus(QuoteStatus.ACCEPTED)
                 .status(RequestStatus.IN_PROGRESS)
-                .createdAt(now.minusDays(1))
+                .createdAt(submitted4)
                 .build());
         addLog(r4, cust2, RequestStatus.PENDING, "Khách gửi máy kiểm tra lỗi sạc chập chờn.", r4.getCreatedAt());
         addLog(r4, tech, RequestStatus.QUOTED, "Báo giá thay cụm bo sạc chính hãng: 920.000đ.", r4.getCreatedAt().plusHours(2));
         addLog(r4, cust2, RequestStatus.IN_PROGRESS, "Khách hàng đồng ý thay cụm bo sạc.", r4.getCreatedAt().plusHours(3));
 
         // Phiếu 5: PENDING (Mới gửi, chờ KTV tiếp nhận & báo giá)
+        OffsetDateTime submitted5 = now.minusHours(3);
         RepairRequest r5 = requestRepository.save(RepairRequest.builder()
-                .requestCode("REQ-202611-0003")
+                .requestCode(RequestCodes.format(submitted5, requestRepository.nextRequestSequence()))
                 .customer(cust1).device(d2)
                 .issueDescription("Quạt tản nhiệt kêu rè lớn và bàn phím liệt phím Space.")
                 .severity(Severity.MEDIUM)
                 .quoteStatus(QuoteStatus.NOT_QUOTED)
                 .status(RequestStatus.PENDING)
-                .createdAt(now.minusHours(3))
+                .createdAt(submitted5)
                 .build());
         addLog(r5, cust1, RequestStatus.PENDING, "Khách hàng vừa gửi yêu cầu sửa chữa.", r5.getCreatedAt());
 
         log.info("Hoàn tất khởi tạo dữ liệu mẫu! Tech: tech@techcare.vn / 123456 | Customer: khach1@gmail.com / 123456");
     }
 
-    private void addLog(RepairRequest req, User actor, RequestStatus status, String note, LocalDateTime time) {
+    private void addLog(RepairRequest req, User actor, RequestStatus status, String note, OffsetDateTime time) {
         logRepository.save(RepairStatusLog.builder()
                 .request(req)
                 .updatedBy(actor)

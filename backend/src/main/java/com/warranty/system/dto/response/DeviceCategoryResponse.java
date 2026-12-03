@@ -1,7 +1,7 @@
 package com.warranty.system.dto.response;
 
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -14,5 +14,5 @@ public class DeviceCategoryResponse {
     private String description;
     private Integer defaultWarrantyMonths;
     private String warrantyPolicyNote;
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 }

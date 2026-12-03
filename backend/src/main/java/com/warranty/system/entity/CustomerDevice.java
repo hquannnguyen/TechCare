@@ -1,9 +1,10 @@
 package com.warranty.system.entity;
 
+import com.warranty.system.config.BusinessTime;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "customer_devices")
@@ -46,10 +47,10 @@ public class CustomerDevice {
     private LocalDate warrantyEndDate;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = OffsetDateTime.now(BusinessTime.ZONE);
     }
 }

@@ -13,6 +13,10 @@ public class LoginRequest {
     @Email(message = "Định dạng email không hợp lệ")
     private String email;
 
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     @NotBlank(message = "Vui lòng nhập mật khẩu")
     private String password;
 }

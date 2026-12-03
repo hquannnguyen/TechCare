@@ -3,7 +3,7 @@ package com.warranty.system.dto.response;
 import com.warranty.system.entity.enums.RequestStatus;
 import com.warranty.system.entity.enums.Role;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -17,5 +17,5 @@ public class RepairStatusLogResponse {
     private Long updatedById;
     private String updatedByName;
     private Role updatedByRole;
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 }

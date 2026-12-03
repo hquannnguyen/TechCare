@@ -1,5 +1,6 @@
 package com.warranty.system.service;
 
+import com.warranty.system.config.BusinessTime;
 import com.warranty.system.dto.request.CreateRepairRequestDto;
 import com.warranty.system.dto.request.QuoteRequestDto;
 import com.warranty.system.dto.request.QuoteResponseDto;
@@ -22,8 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,9 +58,10 @@ public class RepairRequestService {
         if (requestRepository.existsByDeviceIdAndStatusIn(device.getId(), List.of(RequestStatus.PENDING, RequestStatus.QUOTED, RequestStatus.IN_PROGRESS, RequestStatus.COMPLETED))) {
             throw new com.warranty.system.exception.DuplicateResourceException("Thiết bị đang có yêu cầu chưa kết thúc.");
         }
-        String requestCode = generateRequestCode();
+        OffsetDateTime createdAt = OffsetDateTime.now(BusinessTime.ZONE);
         RepairRequest saved = requestRepository.save(RepairRequest.builder()
-                .requestCode(requestCode)
+                .createdAt(createdAt)
+                .requestCode(RequestCodes.format(createdAt, requestRepository.nextRequestSequence()))
                 .customer(customer)
                 .device(device)
                 .issueDescription(dto.getIssueDescription().trim())
@@ -95,14 +96,14 @@ public class RepairRequestService {
         Specification<RepairRequest> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (StringUtils.hasText(code)) {
-                predicates.add(cb.like(cb.lower(root.get("requestCode")), "%" + code.trim().toLowerCase() + "%"));
+                predicates.add(cb.like(cb.lower(root.get("requestCode")), LiteralSearch.contains(code), '!'));
             }
             if (StringUtils.hasText(customerName)) {
-                String kw = "%" + customerName.trim().toLowerCase() + "%";
+                String kw = LiteralSearch.contains(customerName);
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("customer").get("fullName")), kw),
-                        cb.like(cb.lower(root.get("customer").get("phone")), kw),
-                        cb.like(cb.lower(root.get("device").get("serialNumber")), kw)
+                        cb.like(cb.lower(root.get("customer").get("fullName")), kw, '!'),
+                        cb.like(cb.lower(root.get("customer").get("phone")), kw, '!'),
+                        cb.like(cb.lower(root.get("device").get("serialNumber")), kw, '!')
                 ));
             }
             if (categoryId != null) {
@@ -144,7 +145,7 @@ public class RepairRequestService {
         User technician = userRepository.findById(technicianId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản kỹ thuật viên"));
 
-        if (dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY && request.getDevice().getWarrantyEndDate().isBefore(java.time.LocalDate.now())) {
+        if (dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY && request.getDevice().getWarrantyEndDate().isBefore(java.time.LocalDate.now(BusinessTime.ZONE))) {
             throw new BusinessException("Thiết bị đã hết thời hạn bảo hành. Vui lòng kiểm tra lại báo giá.");
         }
         request.setTechnician(technician);
@@ -219,7 +220,7 @@ public class RepairRequestService {
         // State Machine validation nghiêm ngặt: IN_PROGRESS -> COMPLETED -> DELIVERED
         if (current == RequestStatus.IN_PROGRESS && next == RequestStatus.COMPLETED) {
             request.setStatus(RequestStatus.COMPLETED);
-            request.setCompletedAt(LocalDateTime.now());
+            request.setCompletedAt(OffsetDateTime.now(BusinessTime.ZONE));
         } else if (current == RequestStatus.COMPLETED && next == RequestStatus.DELIVERED) {
             request.setStatus(RequestStatus.DELIVERED);
         } else {
@@ -251,8 +252,4 @@ public class RepairRequestService {
                 .build());
     }
 
-    private String generateRequestCode() {
-        String ym = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        return String.format("REQ-%s-%04d", ym, requestRepository.nextRequestSequence());
-    }
 }

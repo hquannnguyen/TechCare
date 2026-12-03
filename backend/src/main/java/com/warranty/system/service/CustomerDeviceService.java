@@ -1,5 +1,6 @@
 package com.warranty.system.service;
 
+import com.warranty.system.config.BusinessTime;
 import com.warranty.system.dto.request.CustomerDeviceRequest;
 import com.warranty.system.dto.response.CustomerDeviceResponse;
 import com.warranty.system.entity.Brand;
@@ -36,9 +37,17 @@ public class CustomerDeviceService {
 
     @Transactional(readOnly = true)
     public List<CustomerDeviceResponse> getMyDevices(Long customerId) {
+        var history = repairRequestRepository.deviceHistory(customerId).stream()
+                .collect(java.util.stream.Collectors.toMap(RepairRequestRepository.DeviceHistory::getDeviceId, row -> row));
         return deviceRepository.findByCustomerIdOrderByCreatedAtDesc(customerId)
                 .stream()
-                .map(dtoMapper::toDeviceResponse)
+                .map(device -> {
+                    CustomerDeviceResponse response = dtoMapper.toDeviceResponse(device);
+                    var row = history.get(device.getId());
+                    response.setHasRequests(row != null);
+                    response.setOpenRequestCode(row == null ? null : row.getOpenCode());
+                    return response;
+                })
                 .toList();
     }
 
@@ -47,7 +56,7 @@ public class CustomerDeviceService {
         Specification<CustomerDevice> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (StringUtils.hasText(serialNumber)) {
-                predicates.add(cb.like(cb.lower(root.get("serialNumber")), "%" + serialNumber.trim().toLowerCase() + "%"));
+                predicates.add(cb.like(cb.lower(root.get("serialNumber")), LiteralSearch.contains(serialNumber), '!'));
             }
             if (customerId != null) {
                 predicates.add(cb.equal(root.get("customer").get("id"), customerId));
@@ -136,14 +145,14 @@ public class CustomerDeviceService {
         }
 
         if (repairRequestRepository.existsByDeviceId(deviceId)) {
-            throw new BusinessException("Không thể xóa thiết bị này vì đã có phiếu yêu cầu sửa chữa liên kết.");
+            throw new DuplicateResourceException("Không thể xóa thiết bị này vì đã có phiếu yêu cầu sửa chữa liên kết.");
         }
 
         deviceRepository.delete(device);
     }
 
     private void validateDates(CustomerDeviceRequest req) {
-        if (req.getPurchaseDate().isAfter(java.time.LocalDate.now())) throw new BusinessException("Ngày mua không được sau ngày hiện tại.");
+        if (req.getPurchaseDate().isAfter(java.time.LocalDate.now(BusinessTime.ZONE))) throw new BusinessException("Ngày mua không được sau ngày hiện tại.");
         if (req.getWarrantyEndDate().isBefore(req.getPurchaseDate())) {
             throw new BusinessException("Ngày hết hạn bảo hành không được nhỏ hơn ngày mua thiết bị.");
         }

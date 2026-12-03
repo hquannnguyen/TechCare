@@ -3,7 +3,6 @@ package com.warranty.system.service;
 import com.warranty.system.dto.request.DeviceCategoryRequest;
 import com.warranty.system.dto.response.DeviceCategoryResponse;
 import com.warranty.system.entity.DeviceCategory;
-import com.warranty.system.exception.BusinessException;
 import com.warranty.system.exception.DuplicateResourceException;
 import com.warranty.system.exception.ResourceNotFoundException;
 import com.warranty.system.mapper.DtoMapper;
@@ -67,7 +66,7 @@ public class DeviceCategoryService {
         DeviceCategory category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại thiết bị với ID: " + id));
         if (deviceRepository.existsByCategoryId(id)) {
-            throw new BusinessException("Không thể xóa loại thiết bị '" + category.getName() + "' vì đang có thiết bị khách hàng sử dụng.");
+            throw new DuplicateResourceException("Không thể xóa loại thiết bị '" + category.getName() + "' vì đang có thiết bị khách hàng sử dụng.");
         }
         categoryRepository.delete(category);
     }

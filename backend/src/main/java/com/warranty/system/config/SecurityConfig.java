@@ -21,7 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Configuration
 @EnableWebSecurity
@@ -54,7 +54,7 @@ public class SecurityConfig {
                     res.setContentType(MediaType.APPLICATION_JSON_VALUE);
                     res.setCharacterEncoding("UTF-8");
                     ApiErrorResponse body = ApiErrorResponse.builder()
-                            .timestamp(LocalDateTime.now())
+                            .timestamp(OffsetDateTime.now(BusinessTime.ZONE))
                             .status(401)
                             .error("Unauthorized")
                             .message("Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.")
@@ -66,7 +66,7 @@ public class SecurityConfig {
                     res.setContentType(MediaType.APPLICATION_JSON_VALUE);
                     res.setCharacterEncoding("UTF-8");
                     ApiErrorResponse body = ApiErrorResponse.builder()
-                            .timestamp(LocalDateTime.now())
+                            .timestamp(OffsetDateTime.now(BusinessTime.ZONE))
                             .status(403)
                             .error("Forbidden")
                             .message("Bạn không có quyền truy cập chức năng hoặc tài nguyên này.")

@@ -1,9 +1,10 @@
 package com.warranty.system.entity;
 
+import com.warranty.system.config.BusinessTime;
 import com.warranty.system.entity.enums.RequestStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "repair_status_logs")
@@ -34,10 +35,10 @@ public class RepairStatusLog {
     private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = OffsetDateTime.now(BusinessTime.ZONE);
     }
 }

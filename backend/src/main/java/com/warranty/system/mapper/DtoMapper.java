@@ -1,5 +1,6 @@
 package com.warranty.system.mapper;
 
+import com.warranty.system.config.BusinessTime;
 import com.warranty.system.dto.response.*;
 import com.warranty.system.entity.*;
 import org.springframework.stereotype.Component;
@@ -46,7 +47,7 @@ public class DtoMapper {
     }
 
     public CustomerDeviceResponse toDeviceResponse(CustomerDevice d) {
-        boolean underWarranty = d.getWarrantyEndDate() != null && !d.getWarrantyEndDate().isBefore(LocalDate.now());
+        boolean underWarranty = d.getWarrantyEndDate() != null && !d.getWarrantyEndDate().isBefore(LocalDate.now(BusinessTime.ZONE));
         return CustomerDeviceResponse.builder()
                 .id(d.getId())
                 .customerId(d.getCustomer().getId())

@@ -1,5 +1,6 @@
 package com.warranty.system.exception;
 
+import com.warranty.system.config.BusinessTime;
 import com.warranty.system.dto.response.ApiErrorResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -87,6 +88,21 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleAuthentication(Exception ex) {
         return build(HttpStatus.UNAUTHORIZED, "Không thể đăng nhập. Kiểm tra thông tin hoặc trạng thái tài khoản.", null);
     }
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> unsupportedMedia(Exception ex) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Định dạng nội dung không được hỗ trợ.", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> unsupportedMethod(Exception ex) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "Phương thức HTTP không được hỗ trợ.", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> missingResource(Exception ex) {
+        return build(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên.", null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGeneric(Exception ex) {
         log.error("Unexpected request processing failure", ex);
@@ -95,7 +111,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String message, Map<String, String> fieldErrors) {
         ApiErrorResponse body = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
+                .timestamp(OffsetDateTime.now(BusinessTime.ZONE))
                 .status(status.value())
                 .error(status.getReasonPhrase())
                 .message(message)

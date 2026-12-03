@@ -19,6 +19,8 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/warranty_db}
     username: ${DB_USERNAME:warranty_user}
     password: ${DB_PASSWORD:warranty_password}
+    hikari:
+      connection-init-sql: "SET TIME ZONE 'Asia/Ho_Chi_Minh'"
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

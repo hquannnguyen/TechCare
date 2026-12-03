@@ -3,7 +3,6 @@ package com.warranty.system.service;
 import com.warranty.system.dto.request.BrandRequest;
 import com.warranty.system.dto.response.BrandResponse;
 import com.warranty.system.entity.Brand;
-import com.warranty.system.exception.BusinessException;
 import com.warranty.system.exception.DuplicateResourceException;
 import com.warranty.system.exception.ResourceNotFoundException;
 import com.warranty.system.mapper.DtoMapper;
@@ -63,7 +62,7 @@ public class BrandService {
         Brand brand = brandRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hãng sản xuất với ID: " + id));
         if (deviceRepository.existsByBrandId(id)) {
-            throw new BusinessException("Không thể xóa hãng '" + brand.getName() + "' vì đang có thiết bị khách hàng thuộc hãng này.");
+            throw new DuplicateResourceException("Không thể xóa hãng '" + brand.getName() + "' vì đang có thiết bị khách hàng thuộc hãng này.");
         }
         brandRepository.delete(brand);
     }

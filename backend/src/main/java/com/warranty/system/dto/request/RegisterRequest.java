@@ -17,6 +17,10 @@ public class RegisterRequest {
     @Size(max = 150, message = "Email tối đa 150 ký tự")
     private String email;
 
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     @NotBlank(message = "Mật khẩu không được để trống")
     @Size(min = 8, max = 72, message = "Mật khẩu phải từ 8 đến 72 ký tự")
     private String password;

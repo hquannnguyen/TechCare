@@ -14,6 +14,18 @@ public interface RepairRequestRepository extends JpaRepository<RepairRequest, Lo
 
     List<RepairRequest> findByCustomerIdAndStatusOrderByCreatedAtDesc(Long customerId, RequestStatus status);
 
+    interface DeviceHistory {
+        Long getDeviceId();
+        String getOpenCode();
+    }
+
+    @Query(value = """
+            SELECT device_id AS "deviceId",
+                   MAX(request_code) FILTER (WHERE status IN ('PENDING','QUOTED','IN_PROGRESS','COMPLETED')) AS "openCode"
+            FROM repair_requests WHERE customer_id = :customerId GROUP BY device_id
+            """, nativeQuery = true)
+    List<DeviceHistory> deviceHistory(@Param("customerId") Long customerId);
+
     boolean existsByDeviceId(Long deviceId);
 
     boolean existsByDeviceIdAndStatusIn(Long deviceId, java.util.Collection<RequestStatus> statuses);
@@ -40,13 +52,13 @@ public interface RepairRequestRepository extends JpaRepository<RepairRequest, Lo
 
     @Query(value = """
         SELECT
-            EXTRACT(MONTH FROM created_at)::INT AS month,
+            EXTRACT(MONTH FROM created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::INT AS month,
             COUNT(*) AS total_requests,
             COUNT(*) FILTER (WHERE status IN ('COMPLETED', 'DELIVERED')) AS completed_requests,
             COALESCE(SUM(estimated_cost) FILTER (WHERE quote_status = 'ACCEPTED'), 0) AS accepted_revenue
         FROM repair_requests
-        WHERE EXTRACT(YEAR FROM created_at) = :year
-        GROUP BY EXTRACT(MONTH FROM created_at)
+        WHERE EXTRACT(YEAR FROM created_at AT TIME ZONE 'Asia/Ho_Chi_Minh') = :year
+        GROUP BY EXTRACT(MONTH FROM created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')
         ORDER BY month ASC
         """, nativeQuery = true)
     List<Object[]> getMonthlyStatisticsRaw(@Param("year") int year);

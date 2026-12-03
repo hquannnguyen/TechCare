@@ -2,7 +2,7 @@ package com.warranty.system.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.Map;
 
 @Getter
@@ -12,7 +12,7 @@ import java.util.Map;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiErrorResponse {
-    private LocalDateTime timestamp;
+    private OffsetDateTime timestamp;
     private int status;
     private String error;
     private String message;

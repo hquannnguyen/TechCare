@@ -2,7 +2,7 @@ package com.warranty.system.dto.response;
 
 import lombok.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -23,5 +23,8 @@ public class CustomerDeviceResponse {
     private LocalDate purchaseDate;
     private LocalDate warrantyEndDate;
     private boolean underWarranty;
-    private LocalDateTime createdAt;
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private Boolean hasRequests;
+    private String openRequestCode;
+    private OffsetDateTime createdAt;
 }

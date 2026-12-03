@@ -13,15 +13,15 @@ CREATE TABLE IF NOT EXISTS users (
     role            VARCHAR(20)  NOT NULL DEFAULT 'CUSTOMER'
                     CHECK (role IN ('CUSTOMER', 'TECHNICIAN')),
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
-    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS brands (
     id              BIGSERIAL PRIMARY KEY,
     name            VARCHAR(100) NOT NULL UNIQUE,
     description     TEXT,
-    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS device_categories (
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS device_categories (
     description             TEXT,
     default_warranty_months INT          NOT NULL DEFAULT 12 CHECK (default_warranty_months >= 0),
     warranty_policy_note    TEXT,
-    created_at              TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at              TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS customer_devices (
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS customer_devices (
     serial_number       VARCHAR(100) NOT NULL UNIQUE,
     purchase_date       DATE         NOT NULL,
     warranty_end_date   DATE         NOT NULL,
-    created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_warranty_dates CHECK (warranty_end_date >= purchase_date)
 );
 
@@ -64,9 +64,9 @@ CREATE TABLE IF NOT EXISTS repair_requests (
                         CHECK (quote_status IN ('NOT_QUOTED', 'PENDING_APPROVAL', 'ACCEPTED', 'REJECTED')),
     status              VARCHAR(30)  NOT NULL DEFAULT 'PENDING'
                         CHECK (status IN ('PENDING', 'QUOTED', 'IN_PROGRESS', 'COMPLETED', 'DELIVERED', 'CANCELLED')),
-    created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    completed_at        TIMESTAMP,
-    updated_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at        TIMESTAMPTZ,
+    updated_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS repair_status_logs (
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS repair_status_logs (
     updated_by          BIGINT       NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     status              VARCHAR(30)  NOT NULL,
     note                TEXT,
-    created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Indexes phục vụ Tra cứu đa điều kiện & Thống kê
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS repair_attachments (
     storage_key VARCHAR(36) NOT NULL UNIQUE,
     content_type VARCHAR(30) NOT NULL,
     size_bytes BIGINT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_attachments_request_id ON repair_attachments(request_id);
 
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS revoked_tokens (
 CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires_at ON revoked_tokens(expires_at);
 
 -- Ràng buộc chống trùng khi nhiều request chạy đồng thời.
-CREATE SEQUENCE IF NOT EXISTS repair_request_code_seq START WITH 10000;
+CREATE SEQUENCE IF NOT EXISTS repair_request_code_seq START WITH 1;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_device_open_request ON repair_requests(device_id)
     WHERE status IN ('PENDING','QUOTED','IN_PROGRESS','COMPLETED');
 CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email_normalized ON users(lower(trim(email)));

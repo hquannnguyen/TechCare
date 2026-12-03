@@ -1,8 +1,9 @@
 package com.warranty.system.entity;
 
+import com.warranty.system.config.BusinessTime;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "repair_attachments", indexes = @Index(name = "idx_attachments_request_id", columnList = "request_id"))
@@ -23,5 +24,5 @@ public class RepairAttachment {
     private long sizeBytes;
     @Column(nullable = false)
     @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private OffsetDateTime createdAt = OffsetDateTime.now(BusinessTime.ZONE);
 }

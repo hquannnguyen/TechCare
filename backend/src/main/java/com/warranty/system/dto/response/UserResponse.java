@@ -2,7 +2,7 @@ package com.warranty.system.dto.response;
 
 import com.warranty.system.entity.enums.Role;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -17,5 +17,5 @@ public class UserResponse {
     private String address;
     private Role role;
     private Boolean isActive;
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 }
