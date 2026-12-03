@@ -25,7 +25,7 @@ export default function RegisterPage() {
     <form onSubmit={handleSubmit(submit)} className="form-stack" noValidate>
       <div><label htmlFor="fullName" className="field-label">Họ và tên <span>*</span></label><input id="fullName" autoComplete="name" className="input-field" placeholder="Nguyễn Minh Anh" {...a11y('fullName')} {...register('fullName',{required:'Vui lòng nhập họ và tên',maxLength:{value:100,message:'Họ tên tối đa 100 ký tự'}})}/>{fieldError('fullName')}</div>
       <div className="form-grid">
-        <div><label htmlFor="email" className="field-label">Email <span>*</span></label><input id="email" type="email" autoComplete="email" className="input-field" placeholder="ban@example.com" {...a11y('email')} {...register('email',{required:'Vui lòng nhập email',pattern:{value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,message:'Email không hợp lệ'}})}/>{fieldError('email')}</div>
+        <div><label htmlFor="email" className="field-label">Email <span>*</span></label><input id="email" type="email" autoComplete="email" className="input-field" placeholder="ban@example.com" {...a11y('email')} {...register('email',{setValueAs: value => value?.trim().toLowerCase(),required:'Vui lòng nhập email',pattern:{value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,message:'Email không hợp lệ'}})}/>{fieldError('email')}</div>
         <div><label htmlFor="phone" className="field-label">Số điện thoại <span>*</span></label><input id="phone" type="tel" autoComplete="tel" className="input-field" placeholder="0912345678" {...a11y('phone')} {...register('phone',{required:'Vui lòng nhập số điện thoại',pattern:{value:/^[0-9+\-\s]{9,15}$/,message:'SĐT gồm 9–15 chữ số'}})}/>{fieldError('phone')}</div>
       </div>
       <div className="form-grid">

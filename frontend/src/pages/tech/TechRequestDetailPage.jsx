@@ -151,7 +151,7 @@ export default function TechRequestDetailPage() {
               <StatusBadge status={req.status} />
             </div>
             <p className="mt-1 font-mono text-xs text-stone-500">
-              Tiếp nhận lúc: {formatDateTime(req.createdAt)}
+              Gửi lúc: {formatDateTime(req.createdAt)}
             </p>
           </div>
         </div>
@@ -286,9 +286,10 @@ export default function TechRequestDetailPage() {
                         if (e.target.value === 'IN_WARRANTY') setValue('estimatedCost', 0);
                       }}
                     >
-                      <option value="IN_WARRANTY">Áp dụng bảo hành</option>
+                      <option value="IN_WARRANTY" disabled={!req.device?.underWarranty}>Áp dụng bảo hành</option>
                       <option value="OUT_OF_WARRANTY">Không áp dụng bảo hành</option>
                     </select>
+                    {!req.device?.underWarranty && <p className="text-xs text-stone-600">Thiết bị đã hết thời hạn bảo hành.</p>}
                   </div>
 
                   <div>

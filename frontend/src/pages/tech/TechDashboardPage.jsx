@@ -14,7 +14,7 @@ import RequestList from '../../components/RequestList';
 export default function TechDashboardPage() {
   const reducedMotion = useReducedMotion();
   const toast = useToast();
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric' }).format(new Date()));
   const [year, setYear] = useState(currentYear);
   const [overview, setOverview] = useState(null);
   const [monthly, setMonthly] = useState([]);

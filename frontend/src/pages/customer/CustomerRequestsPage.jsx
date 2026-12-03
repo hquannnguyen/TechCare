@@ -82,17 +82,19 @@ export default function CustomerRequestsPage() {
   useEffect(() => {
     const preDeviceId = searchParams.get('newDeviceId');
     if (preDeviceId && devices.length > 0) {
-      reset({ deviceId: preDeviceId, severity: 'MEDIUM', issueDescription: '', attachments: [] });
+      reset({ deviceId: devices.find(d => String(d.id) === preDeviceId && !d.openRequestCode)?.id || '', severity: 'MEDIUM', issueDescription: '', attachments: [] });
       setModalError('');
       setModalOpen(true);
       setSearchParams({});
     }
   }, [searchParams, devices, reset, setSearchParams]);
 
+  const availableDevice = devices.find(device => !device.openRequestCode);
+
   const openCreateModal = () => {
     setModalError('');
     reset({
-      deviceId: devices[0]?.id || '',
+      deviceId: availableDevice?.id || '',
       severity: 'MEDIUM',
       issueDescription: '',
       attachments: [],
@@ -117,6 +119,7 @@ export default function CustomerRequestsPage() {
       } else {
         await repairApi.create(payload);
       }
+      deviceApi.getMy().then(res => setDevices(res.data)).catch(err => { setDevices([]); toast.error(extractErrorMessage(err)); });
       toast.success('Đã gửi yêu cầu sửa chữa thành công!');
       setModalOpen(false);
       fetchRequests(statusFilter);
@@ -166,9 +169,10 @@ export default function CustomerRequestsPage() {
                     className="input-field"
                     {...register('deviceId', { required: 'Vui lòng chọn thiết bị' })}
                   >
+                    <option value="">Chọn thiết bị</option>
                     {devices.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.deviceName} (SN: {d.serialNumber}) — {d.underWarranty ? 'Còn BH' : 'Hết BH'}
+                      <option key={d.id} value={d.id} disabled={!!d.openRequestCode}>
+                        {d.deviceName} (SN: {d.serialNumber}) — {d.openRequestCode ? 'Đang có phiếu ' + d.openRequestCode : (d.underWarranty ? 'Còn BH' : 'Hết BH')}
                       </option>
                     ))}
                   </select>
@@ -178,10 +182,10 @@ export default function CustomerRequestsPage() {
               <div>
                 <label htmlFor="severity" className="field-label">Mức độ khẩn cấp *</label>
                 <select id="severity" className="input-field" {...register('severity', { required: true })}>
-                  <option value="LOW">Thấp (Chưa ảnh hưởng lớn tới công việc)</option>
+                  <option value="LOW">Nhẹ (Chưa ảnh hưởng lớn tới công việc)</option>
                   <option value="MEDIUM">Trung bình (Lỗi chập chờn / suy giảm hiệu năng)</option>
-                  <option value="HIGH">Cao (Không thể sử dụng bình thường)</option>
-                  <option value="CRITICAL">Khẩn cấp (Hỏng nguồn, sập máy, mất dữ liệu)</option>
+                  <option value="HIGH">Nặng (Không thể sử dụng bình thường)</option>
+                  <option value="CRITICAL">Nghiêm trọng (Hỏng nguồn, sập máy, mất dữ liệu)</option>
                 </select>
               </div>
 
@@ -207,7 +211,7 @@ export default function CustomerRequestsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || devices.length === 0}
+                  disabled={isSubmitting || !availableDevice}
                   className="btn-primary "
                 >
                   {isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu sửa chữa'}

@@ -37,7 +37,7 @@ export default function LoginPage() {
       </div>}
       <div><label htmlFor="email" className="field-label">Email</label>
         <input id="email" type="email" autoComplete="username" readOnly={isSubmitting} className="input-field" placeholder="ban@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email?'email-error':undefined}
-          {...register('email',{required:'Vui lòng nhập email',pattern:{value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,message:'Email không hợp lệ'}})}/>
+          {...register('email',{setValueAs: value => value?.trim().toLowerCase(),required:'Vui lòng nhập email',pattern:{value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,message:'Email không hợp lệ'}})}/>
         {errors.email&&<p id="email-error" className="field-error">{errors.email.message}</p>}
       </div>
       <div><label htmlFor="password" className="field-label">Mật khẩu</label>

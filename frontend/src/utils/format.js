@@ -11,6 +11,7 @@ export function formatDate(dateStr) {
   if (!dateStr) return '—';
   const d = new Date(dateStr);
   return d.toLocaleDateString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -23,6 +24,7 @@ export function formatDateTime(dateStr) {
   return d.toLocaleString('vi-VN', {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Ho_Chi_Minh',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -63,10 +65,10 @@ export const STATUS_META = {
 };
 
 export const SEVERITY_META = {
-  LOW: { label: 'Thấp', badge: 'bg-parchment text-stone-700' },
+  LOW: { label: 'Nhẹ', badge: 'bg-parchment text-stone-700' },
   MEDIUM: { label: 'Trung bình', badge: 'bg-parchment text-stone-700' },
-  HIGH: { label: 'Cao', badge: 'bg-parchment text-stone-700' },
-  CRITICAL: { label: 'Khẩn cấp', badge: 'bg-parchment text-stone-700' },
+  HIGH: { label: 'Nặng', badge: 'bg-parchment text-stone-700' },
+  CRITICAL: { label: 'Nghiêm trọng', badge: 'bg-parchment text-stone-700' },
 };
 
 export const QUOTE_STATUS_META = {
