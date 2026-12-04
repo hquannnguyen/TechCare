@@ -114,6 +114,10 @@ public class CustomerDeviceService {
         if (repairRequestRepository.existsByDeviceId(deviceId)) {
             throw new DuplicateResourceException("DEVICE_HAS_HISTORY", null, "Thiết bị đã có lịch sử sửa chữa, không thể thay đổi thông tin.");
         }
+        if (req.getExpectedVersion() != null && req.getExpectedVersion() != device.getVersion()) {
+            throw new DuplicateResourceException("DEVICE_CHANGED", null,
+                    "Thiết bị đã được cập nhật ở nơi khác. Hãy tải thông tin mới nhất trước khi lưu lại.");
+        }
         String serial = req.getSerialNumber().trim().toUpperCase();
         if (deviceRepository.existsBySerialNumberIgnoreCaseAndIdNot(serial, deviceId)) {
             throw new DuplicateResourceException("SERIAL_EXISTS", "serialNumber", "Số serial '" + serial + "' đã được đăng ký cho một thiết bị khác trong hệ thống.");
@@ -132,7 +136,7 @@ public class CustomerDeviceService {
         device.setPurchaseDate(req.getPurchaseDate());
         device.setWarrantyEndDate(req.getWarrantyEndDate());
 
-        return dtoMapper.toDeviceResponse(deviceRepository.save(device));
+        return dtoMapper.toDeviceResponse(deviceRepository.saveAndFlush(device));
     }
 
     @Transactional

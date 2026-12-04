@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS customer_devices (
     serial_number       VARCHAR(100) NOT NULL UNIQUE,
     purchase_date       DATE         NOT NULL,
     warranty_end_date   DATE         NOT NULL,
+    version             BIGINT       NOT NULL DEFAULT 0,
     created_at          TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_warranty_dates CHECK (warranty_end_date >= purchase_date)
 );

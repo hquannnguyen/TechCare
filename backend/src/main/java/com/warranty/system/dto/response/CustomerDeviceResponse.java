@@ -27,4 +27,5 @@ public class CustomerDeviceResponse {
     private Boolean hasRequests;
     private String openRequestCode;
     private OffsetDateTime createdAt;
+    private long version;
 }

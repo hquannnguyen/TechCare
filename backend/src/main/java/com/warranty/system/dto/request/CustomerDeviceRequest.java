@@ -32,4 +32,7 @@ public class CustomerDeviceRequest {
 
     @NotNull(message = "Ngày hết hạn bảo hành không được để trống")
     private LocalDate warrantyEndDate;
+
+    @PositiveOrZero(message = "Phiên bản thiết bị không hợp lệ")
+    private Long expectedVersion;
 }

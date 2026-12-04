@@ -63,6 +63,7 @@ public class DtoMapper {
                 .warrantyEndDate(d.getWarrantyEndDate())
                 .underWarranty(underWarranty)
                 .createdAt(d.getCreatedAt())
+                .version(d.getVersion())
                 .build();
     }
 

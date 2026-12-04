@@ -4,7 +4,7 @@ import { ErrorState } from '../../components/Feedback';
 import Modal from '../../components/Modal';
 import { addWarrantyMonths, businessDateISO } from '../../utils/dates';
 import { useConfirm } from '../../components/ConfirmProvider';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import {
@@ -44,6 +44,14 @@ export default function CustomerDevicesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [modalError, setModalError] = useState('');
+  const [refreshRequired, setRefreshRequired] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [useSuggestedWarranty, setUseSuggestedWarranty] = useState(true);
+  const conflictAlert = useRef(null);
+
+  useEffect(() => {
+    if (refreshRequired && modalError) conflictAlert.current?.focus();
+  }, [modalError, refreshRequired]);
 
   const {
     register,
@@ -54,18 +62,23 @@ export default function CustomerDevicesPage() {
     formState: { errors, isSubmitting },
   } = useForm();
 
+  const fetchDeviceData = async () => {
+    const [devRes, brandRes, catRes] = await Promise.all([
+      deviceApi.getMy(),
+      brandApi.getAll(),
+      categoryApi.getAll(),
+    ]);
+    setDevices(devRes.data);
+    setBrands(brandRes.data);
+    setCategories(catRes.data);
+    return devRes.data;
+  };
+
   const loadData = async () => {
     setLoading(true);
     setLoadError('');
     try {
-      const [devRes, brandRes, catRes] = await Promise.all([
-        deviceApi.getMy(),
-        brandApi.getAll(),
-        categoryApi.getAll(),
-      ]);
-      setDevices(devRes.data);
-      setBrands(brandRes.data);
-      setCategories(catRes.data);
+      await fetchDeviceData();
     } catch (err) {
       setLoadError(extractErrorMessage(err));
     } finally {
@@ -79,18 +92,29 @@ export default function CustomerDevicesPage() {
 
   const watchPurchaseDate = watch('purchaseDate');
   const watchCategoryId = watch('categoryId');
+  const selectedCategory = categories.find((category) => String(category.id) === String(watchCategoryId));
+  const suggestedWarranty = watchPurchaseDate && selectedCategory
+    ? addWarrantyMonths(watchPurchaseDate, selectedCategory.defaultWarrantyMonths ?? 12)
+    : '';
+
+  useEffect(() => {
+    if (modalOpen && !editing && useSuggestedWarranty) {
+      setValue('warrantyEndDate', suggestedWarranty);
+    }
+  }, [modalOpen, editing, useSuggestedWarranty, suggestedWarranty, setValue]);
 
   const suggestWarrantyDate = () => {
-    if (!watchPurchaseDate || !watchCategoryId) return;
-    const cat = categories.find((c) => String(c.id) === String(watchCategoryId));
-    if (!cat) return;
-    setValue('warrantyEndDate', addWarrantyMonths(watchPurchaseDate, cat.defaultWarrantyMonths ?? 12));
-    toast.info(`Đã gợi ý hạn bảo hành (+${cat.defaultWarrantyMonths ?? 12} tháng theo danh mục tham khảo).`);
+    if (!suggestedWarranty) return;
+    setUseSuggestedWarranty(true);
+    setValue('warrantyEndDate', suggestedWarranty, { shouldValidate: true });
+    toast.info(`Đã gợi ý hạn bảo hành (+${selectedCategory.defaultWarrantyMonths ?? 12} tháng theo danh mục tham khảo).`);
   };
 
   const openCreateModal = () => {
     setEditing(null);
+    setUseSuggestedWarranty(true);
     setModalError('');
+    setRefreshRequired(false);
     const today = businessDateISO();
     reset({
       deviceName: '',
@@ -99,7 +123,7 @@ export default function CustomerDevicesPage() {
       model: '',
       serialNumber: '',
       purchaseDate: today,
-      warrantyEndDate: addWarrantyMonths(today, categories[0]?.defaultWarrantyMonths ?? 12),
+      warrantyEndDate: '',
     });
     setModalOpen(true);
   };
@@ -107,6 +131,7 @@ export default function CustomerDevicesPage() {
   const openEditModal = (device) => {
     setEditing(device);
     setModalError('');
+    setRefreshRequired(false);
     reset({
       deviceName: device.deviceName,
       brandId: device.brandId,
@@ -120,6 +145,7 @@ export default function CustomerDevicesPage() {
   };
 
   const onSubmit = async (form) => {
+    if (refreshRequired) return;
     setModalError('');
     if (form.purchaseDate > businessDateISO()) { setModalError('Ngày mua không được ở tương lai.'); return; }
     if (form.warrantyEndDate < form.purchaseDate) {
@@ -133,7 +159,7 @@ export default function CustomerDevicesPage() {
     };
     try {
       if (editing) {
-        await deviceApi.update(editing.id, payload);
+        await deviceApi.update(editing.id, { ...payload, expectedVersion: editing.version });
         toast.success('Cập nhật thiết bị thành công!');
       } else {
         await deviceApi.create(payload);
@@ -143,6 +169,27 @@ export default function CustomerDevicesPage() {
       loadData();
     } catch (err) {
       setModalError(extractErrorMessage(err));
+      const code = err.response?.data?.error;
+      if (editing && ['DEVICE_CHANGED', 'DEVICE_HAS_HISTORY', 'CONCURRENT_UPDATE', 'NOT_FOUND'].includes(code)) {
+        setRefreshRequired(true);
+      }
+    }
+  };
+
+  const reloadEditedDevice = async () => {
+    setReloading(true);
+    try {
+      const latest = (await fetchDeviceData()).find(device => device.id === editing.id);
+      if (latest && !latest.hasRequests) {
+        openEditModal(latest);
+      } else {
+        setModalOpen(false);
+        toast.error(latest ? 'Thiết bị đã có lịch sử sửa chữa. Thông tin đã được khóa.' : 'Thiết bị này đã bị xóa.');
+      }
+    } catch (err) {
+      setModalError(extractErrorMessage(err));
+    } finally {
+      setReloading(false);
     }
   };
 
@@ -158,8 +205,13 @@ export default function CustomerDevicesPage() {
     }
   };
 
-  const copySerial = (sn) => {
-    navigator.clipboard.writeText(sn).then(() => toast.info(`Đã sao chép Serial: ${sn}`)).catch(() => toast.error('Không thể sao chép. Vui lòng chọn và sao chép thủ công.'));
+  const copySerial = async (sn) => {
+    try {
+      await navigator.clipboard.writeText(sn);
+      toast.info(`Đã sao chép Serial: ${sn}`);
+    } catch {
+      toast.error('Không thể sao chép. Vui lòng chọn và sao chép thủ công.');
+    }
   };
 
   const filtered = devices.filter((d) => {
@@ -183,7 +235,7 @@ export default function CustomerDevicesPage() {
    </article>)}</div>}
       {/* Modal Add/Edit Device */}
       {modalOpen && (
-        <Modal label="Thông tin thiết bị" onClose={() => setModalOpen(false)} busy={isSubmitting}>
+        <Modal label="Thông tin thiết bị" onClose={() => setModalOpen(false)} busy={isSubmitting || reloading}>
           <div className="card w-full max-w-xl p-6 sm:p-8 shadow-floating ">
             <div className="flex items-center justify-between border-b border-stone-100 pb-4">
               <h2 className="text-lg font-semibold text-stone-900">
@@ -191,16 +243,20 @@ export default function CustomerDevicesPage() {
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                aria-label="Đóng biểu mẫu" disabled={isSubmitting} className="icon-button"
+                aria-label="Đóng biểu mẫu" disabled={isSubmitting || reloading} className="icon-button"
               >
                 <X className="h-5 w-5" aria-label="Đóng" />
               </button>
             </div>
 
             {modalError && (
-              <div role="alert" className="mt-4 flex items-start gap-3 rounded-2xl border border-stone-200 bg-terracotta-600/5 p-3.5 text-xs font-semibold text-ink-950 ">
+              <div ref={conflictAlert} role="alert" tabIndex={refreshRequired ? -1 : undefined}
+                className="mt-4 flex items-start gap-3 rounded-2xl border border-stone-200 bg-terracotta-600/5 p-3.5 text-xs font-semibold text-ink-950">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-950" />
-                <span>{modalError}</span>
+                <div>
+                  <p>{modalError}</p>
+                  {refreshRequired && <p className="mt-1 font-normal">Tải thông tin mới nhất sẽ bỏ các chỉnh sửa chưa lưu.</p>}
+                </div>
               </div>
             )}
 
@@ -298,19 +354,30 @@ export default function CustomerDevicesPage() {
                   <input id="warrantyEndDate"
                     type="date"
                     className="input-field font-mono"
-                    aria-invalid={!!errors.warrantyEndDate} {...register('warrantyEndDate', { required: 'Vui lòng chọn ngày hết hạn', validate: v=>v>=watchPurchaseDate || 'Ngày hết hạn bảo hành không được trước ngày mua.' })}
+                    aria-invalid={!!errors.warrantyEndDate}
+                    {...register('warrantyEndDate', {
+                      required: 'Vui lòng chọn ngày hết hạn',
+                      validate: value => value >= watchPurchaseDate || 'Ngày hết hạn bảo hành không được trước ngày mua.',
+                      onChange: () => setUseSuggestedWarranty(false),
+                    })}
                   />
                   {errors.warrantyEndDate&&<p className="field-error">{errors.warrantyEndDate.message}</p>}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-stone-100 pt-5">
-                <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">
+              <div className="flex flex-wrap justify-end gap-3 border-t border-stone-100 pt-5">
+                <button type="button" disabled={isSubmitting || reloading} onClick={() => setModalOpen(false)} className="btn-secondary">
                   Hủy bỏ
                 </button>
-                <button type="submit" disabled={isSubmitting} className="btn-primary">
-                  {isSubmitting ? 'Đang lưu...' : editing ? 'Lưu cập nhật' : 'Đăng ký thiết bị'}
-                </button>
+                {refreshRequired ? (
+                  <button type="button" disabled={reloading} onClick={reloadEditedDevice} className="btn-primary">
+                    {reloading ? 'Đang tải…' : 'Tải thông tin mới nhất'}
+                  </button>
+                ) : (
+                  <button type="submit" disabled={isSubmitting} className="btn-primary">
+                    {isSubmitting ? 'Đang lưu...' : editing ? 'Lưu cập nhật' : 'Đăng ký thiết bị'}
+                  </button>
+                )}
               </div>
             </form>
           </div>
