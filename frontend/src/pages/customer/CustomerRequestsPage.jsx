@@ -142,6 +142,12 @@ export default function CustomerRequestsPage() {
       setRequestRevision(value => value + 1);
     } catch (err) {
       setModalError(extractErrorMessage(err));
+      if (['OPEN_REQUEST_EXISTS', 'NOT_FOUND'].includes(err.response?.data?.error)) {
+        setPreferredDevice(String(form.deviceId));
+        setValue('deviceId', '');
+        setDeviceRevision(value => value + 1);
+        setRequestRevision(value => value + 1);
+      }
     } finally {
       setUploadProgress(null);
     }
