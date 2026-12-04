@@ -40,4 +40,9 @@ export function extractErrorMessage(error, fallback = 'Thao tác thất bại. V
   return error?.response?.data?.message || fallback;
 }
 
+export function shouldRefreshRepairDetail(error) {
+  const response = error.response;
+  return response?.status === 409 || response?.data?.error === 'INVALID_STATE';
+}
+
 export default axiosClient;

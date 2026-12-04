@@ -22,13 +22,17 @@ import {
 } from 'lucide-react';
 import { repairApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage } from '../../api/axiosClient';
+import { extractErrorMessage, shouldRefreshRepairDetail } from '../../api/axiosClient';
 import { formatDate, formatDateTime, formatVND, QUOTE_STATUS_META } from '../../utils/format';
 import { StatusBadge, SeverityBadge, WarrantyBadge } from '../../components/StatusBadge';
 import RepairTimeline from '../../components/RepairTimeline';
 
 export default function TechRequestDetailPage() {
   const { id } = useParams();
+  return <TechRequestDetail key={id} id={id} />;
+}
+
+function TechRequestDetail({ id }) {
   const toast = useToast();
   const [req, setReq] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +54,7 @@ export default function TechRequestDetailPage() {
     try {
       const res = await repairApi.getDetail(id);
       setReq(res.data);
+      resetStatus({ statusNote: '' });
       const isUnder = res.data.device?.underWarranty;
       reset({
         inspectionResult: res.data.inspectionResult || '',
@@ -84,7 +89,7 @@ export default function TechRequestDetailPage() {
       toast.success('Đã gửi báo giá thành công! Đang chờ khách hàng phản hồi.');
     } catch (err) {
       toast.error(extractErrorMessage(err));
-      if (err.response?.status === 409) await loadDetail();
+      if (shouldRefreshRepairDetail(err)) await loadDetail();
     }
   };
 
@@ -105,13 +110,19 @@ export default function TechRequestDetailPage() {
       );
     } catch (err) {
       toast.error(extractErrorMessage(err));
+      if (shouldRefreshRepairDetail(err)) await loadDetail();
     } finally {
       setUpdatingStatus(false);
     }
   };
 
-  const copyToClipboard = (text, label) => {
-    navigator.clipboard.writeText(text).then(() => toast.info(`Đã sao chép ${label}: ${text}`)).catch(() => toast.error('Không thể sao chép. Vui lòng chọn và sao chép thủ công.'));
+  const copyToClipboard = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.info(`Đã sao chép ${label}: ${text}`);
+    } catch {
+      toast.error('Không thể sao chép. Vui lòng chọn và sao chép thủ công.');
+    }
   };
 
   if (loading) {
@@ -296,13 +307,17 @@ export default function TechRequestDetailPage() {
                       step="0.01" max="9999999999.99"
                       placeholder="VD: 550000"
                       className="input-field font-mono font-bold"
+                      aria-invalid={!!errors.estimatedCost}
+                      aria-describedby={errors.estimatedCost ? 'estimated-cost-error' : undefined}
                       {...register('estimatedCost', {
                         required: 'Vui lòng nhập chi phí',
                         min: { value: 0, message: 'Chi phí không thể âm' }, max: {value:9999999999.99,message:'Chi phí không được vượt 9.999.999.999,99 VNĐ'},
+                        validate: value => /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(value)
+                          || 'Chi phí tối đa 2 chữ số thập phân.',
                       })}
                     />
                     {errors.estimatedCost && (
-                      <p className="mt-1 text-xs font-semibold text-ink-950">{errors.estimatedCost.message}</p>
+                      <p id="estimated-cost-error" className="mt-1 text-xs font-semibold text-ink-950">{errors.estimatedCost.message}</p>
                     )}
                     {watchWarrantyStatus === 'IN_WARRANTY' && (
                       <p className="mt-1 text-[11px] text-ink-950 font-medium">
@@ -470,9 +485,23 @@ export default function TechRequestDetailPage() {
               {req.inspectionResult && (
                 <div className="pt-2 text-xs">
                   <span className="text-stone-500 font-semibold block mb-1">Kết quả kiểm tra:</span>
-                  <p className="text-stone-700 bg-stone-50 p-2.5 rounded-lg border border-stone-100">
+                  <p className="whitespace-pre-wrap break-words text-stone-700 bg-stone-50 p-2.5 rounded-lg border border-stone-100">
                     {req.inspectionResult}
                   </p>
+                </div>
+              )}
+              {req.rootCause && (
+                <div className="text-xs">
+                  <span className="text-stone-500 font-semibold block mb-1">Nguyên nhân lỗi</span>
+                  <p className="whitespace-pre-wrap break-words text-stone-700 bg-stone-50 p-2.5 rounded-lg border border-stone-100">
+                    {req.rootCause}
+                  </p>
+                </div>
+              )}
+              {req.warrantyStatus && (
+                <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                  <span className="text-stone-500">Kết luận bảo hành cho lần sửa này</span>
+                  <WarrantyBadge status={req.warrantyStatus} />
                 </div>
               )}
             </div>

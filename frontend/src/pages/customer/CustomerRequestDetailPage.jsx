@@ -21,14 +21,18 @@ import {
 } from 'lucide-react';
 import { repairApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage } from '../../api/axiosClient';
+import { extractErrorMessage, shouldRefreshRepairDetail } from '../../api/axiosClient';
 import { formatDate, formatDateTime, formatVND, QUOTE_STATUS_META } from '../../utils/format';
 import { StatusBadge, SeverityBadge, WarrantyBadge } from '../../components/StatusBadge';
 import RepairTimeline from '../../components/RepairTimeline';
 
 export default function CustomerRequestDetailPage() {
-  const confirm = useConfirm();
   const { id } = useParams();
+  return <CustomerRequestDetail key={id} id={id} />;
+}
+
+function CustomerRequestDetail({ id }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [req, setReq] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -73,6 +77,7 @@ export default function CustomerRequestDetailPage() {
       );
     } catch (err) {
       toast.error(extractErrorMessage(err));
+      if (shouldRefreshRepairDetail(err)) await loadDetail();
     } finally {
       setSubmitting(false);
     }
