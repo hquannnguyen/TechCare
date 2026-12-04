@@ -226,4 +226,33 @@ Trong quá trình rà soát đã tạo thêm (cho `khach1@gmail.com`):
 
 ### Kết quả của bản đã sửa
 
-Bộ kiểm thử HTTP đạt **84/84** trên PostgreSQL riêng. Maven chạy đạt **9/9** kiểm thử dịch vụ tệp đính kèm. Frontend đạt **5/5** kiểm thử ngày và build production thành công. Các ca tương tác dùng Playwright trên desktop 1440 × 900 và mobile 390 × 844. Các số đếm của ba bộ kiểm thử tự động được ghi riêng với các ca trình duyệt. [Kết quả kiểm thử HTTP](api-verification.json)
+Bộ kiểm thử HTTP đạt **84/84** trên PostgreSQL riêng. Maven chạy đạt **9/9** kiểm thử dịch vụ tệp đính kèm. Frontend đạt **5/5** kiểm thử ngày và build production thành công. Các ca tương tác dùng Playwright trên desktop 1440 × 900 và mobile 390 × 844.
+
+---
+
+## 6. Các lỗi bổ sung đã sửa và kiểm chứng ngày 04/12/2026
+
+| Mã | Phát hiện | Thay đổi và kết quả kiểm thử |
+|---|---|---|
+| BUG-19 | Đổi ngày mua hoặc loại thiết bị nhưng form đăng ký vẫn giữ hạn bảo hành tính từ giá trị ban đầu. | Tự tính lại khi còn dùng ngày gợi ý. Giữ ngày khách tự nhập và hạn đã lưu khi mở form sửa. Đã kiểm tra cuối tháng, năm nhuận, thời hạn 0 tháng và dữ liệu lưu trong PostgreSQL. |
+| BUG-20 | Kỹ thuật viên mở lại phiếu đã báo giá chỉ thấy hạn thiết bị, thiếu nguyên nhân lỗi và kết luận áp dụng bảo hành. | Hiển thị riêng thời hạn bảo hành, nguyên nhân lỗi và quyết định cho lần sửa. Đã kiểm tra thiết bị còn hạn có báo giá không áp dụng bảo hành. |
+| BUG-21 | Tab hồ sơ cũ gửi lại số điện thoại đã được đổi ở tab khác. | Cập nhật có kiểm tra mốc chỉnh sửa dưới khóa hàng. Bản cũ nhận `409 PROFILE_CHANGED`, giữ bản nháp đến khi khách tải hồ sơ mới. Hai lần lưu đồng thời trả một 200 và một 409. |
+| BUG-22 | Khi phiếu đổi trạng thái ở nơi khác, nút duyệt báo giá hoặc cập nhật tiến độ vẫn thao tác được trên dữ liệu cũ. | Tải lại chi tiết khi nhận `INVALID_STATE` hoặc 409. Đã thử với hai vai trò và kiểm tra ghi chú hoàn thành được xóa khỏi ô bàn giao. |
+| BUG-23 | Form báo giá gửi chi phí có hơn hai chữ số thập phân. | Hiển thị lỗi tại ô chi phí trước khi gửi. Đã kiểm tra `2500.123` bị chặn và `0`, `2500.12` lưu đúng. |
+| BUG-24 | Khi đổi bộ lọc, số kết quả và nút chuyển trang của truy vấn trước còn hiển thị trong lúc tải hoặc khi API lỗi. | Chỉ hiện tổng số và phân trang của truy vấn thành công. Đã mô phỏng 503 và xác nhận thử lại tải đúng kết quả. |
+| BUG-25 | Bấm sao chép serial hoặc số điện thoại trên trình duyệt thiếu Clipboard API làm phát sinh lỗi JavaScript. | Hiển thị thông báo để người dùng sao chép thủ công. Đã kiểm tra trên trang thiết bị và phiếu kỹ thuật viên. |
+| BUG-26 | Lưu mô tả danh mục từ tab cũ ghi đè thời hạn bảo hành đã đổi từ 12 lên 24 tháng. | Hãng và loại thiết bị có phiên bản. Bản lưu cũ nhận `409 CATALOG_CHANGED`. Tải lại rồi lưu mô tả vẫn giữ 24 tháng. Hai cập nhật hãng cùng phiên bản chỉ thành công một lần. |
+| BUG-27 | API hồ sơ trả lỗi làm ẩn cả màn hình đăng nhập và đăng ký. | Trang cần xác thực hiện lỗi cùng nút thử lại và liên kết về đăng nhập. Đã mô phỏng 503, thử lại phiên và đăng nhập thành công ngay sau lỗi. |
+| BUG-28 | Form gửi yêu cầu vẫn giữ thiết bị đã có phiếu sau khi API trả `OPEN_REQUEST_EXISTS`. | Tải lại danh sách thiết bị và phiếu, bỏ lựa chọn cũ, giữ mô tả và tệp đã chọn. Đã thử hai tab và gửi lại với thiết bị khác do khách chủ động chọn. |
+| BUG-29 | API phiếu chờ tiếp nhận lỗi làm ẩn cả KPI và biểu đồ tổng quan. | Tải dữ liệu từng phần và thử lại riêng phần bị lỗi. Đã kiểm tra khi API phiếu chờ hoặc API KPI trả 503. |
+| BUG-30 | Ảnh PNG tên dài hợp lệ bị báo sai định dạng vì mất đuôi khi rút gọn tên. | Kiểm tra định dạng bằng tên đã làm sạch trước khi giới hạn độ dài. Đã lưu ảnh tên 206 ký tự, tên hiển thị 200 ký tự và giữ đuôi `.png`. |
+| BUG-31 | Video thiếu dữ liệu hình ảnh được lưu cùng phiếu. | Kiểm tra cấu trúc và dữ liệu video trước khi ghi tệp. Clip WebM thiếu dữ liệu trả 400 và giao dịch tạo phiếu được hoàn tác. MP4 hợp lệ được lưu và WebM hợp lệ phát được trên trang kỹ thuật viên. Kiểm tra máy chủ ở cấp cấu trúc tệp, khả năng phát còn phụ thuộc codec. |
+| BUG-32 | Form đăng ký gửi mật khẩu vượt 72 byte UTF-8 và lỗi phía máy chủ chỉ hiện ở đầu form. | Kiểm tra số byte trước khi gửi và đặt lỗi API tại trường tương ứng. Đã thử 75 byte bị chặn, 72 byte được chấp nhận và email trùng hiện lỗi dưới ô email. |
+| BUG-33 | Lưu tên thiết bị ở tab cũ ghi đè model vừa đổi ở tab khác. | Thiết bị có phiên bản. Bản lưu cũ nhận `409 DEVICE_CHANGED`. Đã thử tải lại thành công, lỗi tải lại 503, thiết bị đã xóa và thiết bị có phiếu mới. Cảnh báo được cuộn vào vùng nhìn trên mobile. Sau khi tải lại và lưu tên, PostgreSQL giữ cả tên mới và model mới. |
+
+### Kết quả kiểm thử của bản cập nhật
+
+- HTTP và PostgreSQL đạt **96/96** ca. Bộ kiểm thử có ca ghi đồng thời trên hồ sơ, danh mục và thiết bị. [Kết quả kiểm thử HTTP](api-verification.json)
+- Backend đạt **11/11** kiểm thử tệp đính kèm và đóng gói thành công. Frontend đạt **5/5** kiểm thử ngày và build production thành công.
+- Playwright kiểm tra desktop 1440 × 900 và mobile 390 × 844. Các ca mô phỏng 503 chỉ tác động vào yêu cầu được kiểm thử. Các ca ghi dữ liệu dùng cơ sở dữ liệu kiểm thử riêng.
+- Web gửi phiên bản khi sửa hồ sơ, danh mục và thiết bị. Các yêu cầu PUT cũ vẫn được chấp nhận khi thiếu phiên bản. Hibernate bổ sung cột phiên bản cho hãng, loại và thiết bị khi chạy trên PostgreSQL có dữ liệu.
