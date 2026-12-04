@@ -68,9 +68,15 @@ export default function TechRequestsPage() {
     return () => { active = false; };
   }, [query]);
 
+  function runSearch(next) {
+    setLoading(true);
+    setLoadError('');
+    setQuery(next);
+  }
+
   function applyFilters(next) {
     setFilters(next);
-    setQuery(next);
+    runSearch(next);
   }
 
   const handleSearchSubmit = () => {
@@ -91,9 +97,9 @@ export default function TechRequestsPage() {
    <div><label className="field-label" htmlFor="request-category">Loại thiết bị</label><select id="request-category" className="input-field" value={filters.categoryId} onChange={e=>applyFilters({...filters,categoryId:e.target.value,page:0})}><option value="">Tất cả loại</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
    <div><label className="field-label" htmlFor="request-status">Trạng thái</label><select id="request-status" className="input-field" value={filters.status} onChange={e=>applyFilters({...filters,status:e.target.value,page:0})}><option value="">Tất cả trạng thái</option>{[['PENDING','Chờ tiếp nhận'],['QUOTED','Chờ duyệt báo giá'],['IN_PROGRESS','Đang sửa chữa'],['COMPLETED','Đã sửa xong'],['DELIVERED','Đã bàn giao'],['CANCELLED','Đã từ chối']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
   </div>{Object.values(searchErrors).map((error,i)=><p className="field-error" key={i}>{error.message}</p>)}<div className="filter-actions"><span>Lọc theo một hoặc nhiều điều kiện.</span><div className="flex gap-2"><button type="button" onClick={resetFilters} className="btn-secondary"><RotateCcw size={16}/>Đặt lại</button><button type="submit" disabled={loading} className="btn-primary"><Search size={17}/>Tìm phiếu</button></div></div></form>
-  <section className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Danh sách phiếu</h2><span className="text-sm text-stone-500"><strong className="font-mono text-ink-950">{data.totalElements}</strong> kết quả</span></header>
-   {loadError?<ErrorState message={loadError} onRetry={()=>setQuery({...query})}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải phiếu…</p>:!data.content.length?<div className="p-10 text-center"><h3 className="section-title">Không tìm thấy phiếu phù hợp</h3><p className="section-caption">Thử thay đổi điều kiện hoặc đặt lại bộ lọc.</p><button onClick={resetFilters} className="btn-secondary mt-5">Đặt lại bộ lọc</button></div>:<RequestList requests={data.content} technician/>}
-   {data.totalPages>1&&<footer className="pagination"><span>Trang {data.number+1} / {data.totalPages}</span><div className="flex gap-2"><button className="btn-secondary" disabled={data.number===0} onClick={()=>setQuery({...query,page:query.page-1})}><ChevronLeft size={16}/>Trước</button><button className="btn-secondary" disabled={data.number+1>=data.totalPages} onClick={()=>setQuery({...query,page:query.page+1})}>Sau<ChevronRight size={16}/></button></div></footer>}
+  <section className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Danh sách phiếu</h2>{!loading && !loadError && <span className="text-sm text-stone-500"><strong className="font-mono text-ink-950">{data.totalElements}</strong> kết quả</span>}</header>
+   {loadError?<ErrorState message={loadError} onRetry={()=>runSearch({...query})}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải phiếu…</p>:!data.content.length?<div className="p-10 text-center"><h3 className="section-title">Không tìm thấy phiếu phù hợp</h3><p className="section-caption">Thử thay đổi điều kiện hoặc đặt lại bộ lọc.</p><button onClick={resetFilters} className="btn-secondary mt-5">Đặt lại bộ lọc</button></div>:<RequestList requests={data.content} technician/>}
+   {!loading && !loadError && data.totalPages > 1 && <footer className="pagination"><span>Trang {data.number+1} / {data.totalPages}</span><div className="flex gap-2"><button className="btn-secondary" disabled={data.number===0} onClick={()=>runSearch({...query,page:query.page-1})}><ChevronLeft size={16}/>Trước</button><button className="btn-secondary" disabled={data.number+1>=data.totalPages} onClick={()=>runSearch({...query,page:query.page+1})}>Sau<ChevronRight size={16}/></button></div></footer>}
   </section>
  </div>;
 }
