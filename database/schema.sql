@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS brands (
     id              BIGSERIAL PRIMARY KEY,
     name            VARCHAR(100) NOT NULL UNIQUE,
     description     TEXT,
+    version         BIGINT         NOT NULL DEFAULT 0,
     created_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS device_categories (
     description             TEXT,
     default_warranty_months INT          NOT NULL DEFAULT 12 CHECK (default_warranty_months >= 0),
     warranty_policy_note    TEXT,
+    version                 BIGINT       NOT NULL DEFAULT 0,
     created_at              TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

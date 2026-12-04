@@ -8,6 +8,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DeviceCategoryRequest {
+    private Long expectedVersion;
+
     @NotBlank(message = "Tên loại thiết bị không được để trống")
     @Size(max = 100, message = "Tên loại thiết bị tối đa 100 ký tự")
     private String name;

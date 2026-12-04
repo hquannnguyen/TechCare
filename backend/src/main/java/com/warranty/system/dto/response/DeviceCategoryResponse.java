@@ -15,4 +15,5 @@ public class DeviceCategoryResponse {
     private Integer defaultWarrantyMonths;
     private String warrantyPolicyNote;
     private OffsetDateTime createdAt;
+    private long version;
 }

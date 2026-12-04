@@ -20,6 +20,8 @@ export default function TechCategoriesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [modalError, setModalError] = useState('');
+  const [catalogChanged, setCatalogChanged] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   const {
     register,
@@ -49,6 +51,7 @@ export default function TechCategoriesPage() {
   const openModal = (item = null) => {
     setEditing(item);
     setModalError('');
+    setCatalogChanged(false);
     if (tab === 'brands') {
       reset({ name: item?.name || '', description: item?.description || '' });
     } else {
@@ -68,7 +71,7 @@ export default function TechCategoriesPage() {
       if (tab === 'brands') {
         const payload = { name: form.name, description: form.description };
         if (editing) {
-          await brandApi.update(editing.id, payload);
+          await brandApi.update(editing.id, { ...payload, expectedVersion: editing.version });
           toast.success('Đã cập nhật hãng sản xuất.');
         } else {
           await brandApi.create(payload);
@@ -82,7 +85,7 @@ export default function TechCategoriesPage() {
           warrantyPolicyNote: form.warrantyPolicyNote,
         };
         if (editing) {
-          await categoryApi.update(editing.id, payload);
+          await categoryApi.update(editing.id, { ...payload, expectedVersion: editing.version });
           toast.success('Đã cập nhật loại thiết bị.');
         } else {
           await categoryApi.create(payload);
@@ -93,6 +96,28 @@ export default function TechCategoriesPage() {
       loadAll();
     } catch (err) {
       setModalError(extractErrorMessage(err));
+      const code = err.response?.data?.error;
+      setCatalogChanged(!!editing && ['CATALOG_CHANGED', 'CONCURRENT_UPDATE', 'NOT_FOUND'].includes(code));
+    }
+  };
+
+  const reloadCatalogItem = async () => {
+    setReloading(true);
+    try {
+      const isBrand = tab === 'brands';
+      const { data } = await (isBrand ? brandApi : categoryApi).getAll();
+      if (isBrand) setBrands(data);
+      else setCategories(data);
+      const latestItem = data.find(item => item.id === editing.id);
+      if (latestItem) openModal(latestItem);
+      else {
+        setModalOpen(false);
+        toast.error('Mục danh mục này đã bị xóa.');
+      }
+    } catch (err) {
+      setModalError(extractErrorMessage(err));
+    } finally {
+      setReloading(false);
     }
   };
 
@@ -168,7 +193,7 @@ export default function TechCategoriesPage() {
        </article>)}</section>}
       {/* Modal Add/Edit */}
       {modalOpen && (
-        <Modal label="Danh mục thiết bị" onClose={() => setModalOpen(false)} busy={isSubmitting}>
+        <Modal label="Danh mục thiết bị" onClose={() => setModalOpen(false)} busy={isSubmitting || reloading}>
           <div className="card w-full max-w-lg p-6 shadow-floating ">
             <div className="flex items-center justify-between border-b border-stone-100 pb-4">
               <h2 className="text-lg font-bold text-stone-900">
@@ -178,7 +203,7 @@ export default function TechCategoriesPage() {
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                aria-label="Đóng biểu mẫu" disabled={isSubmitting} className="icon-button"
+                aria-label="Đóng biểu mẫu" disabled={isSubmitting || reloading} className="icon-button"
               >
                 <X className="h-5 w-5" aria-label="Đóng" />
               </button>
@@ -187,7 +212,10 @@ export default function TechCategoriesPage() {
             {modalError && (
               <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-terracotta-600/5 p-3 text-xs text-ink-950">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-950" />
-                <span>{modalError}</span>
+                <div>
+                  <p>{modalError}</p>
+                  {catalogChanged && <p className="mt-1">Tải dữ liệu mới nhất sẽ bỏ các chỉnh sửa chưa lưu.</p>}
+                </div>
               </div>
             )}
 
@@ -246,13 +274,19 @@ export default function TechCategoriesPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-2.5 border-t border-stone-100 pt-4">
-                <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">
+              <div className="flex flex-wrap justify-end gap-2.5 border-t border-stone-100 pt-4">
+                <button type="button" disabled={isSubmitting || reloading} onClick={() => setModalOpen(false)} className="btn-secondary">
                   Hủy
                 </button>
-                <button type="submit" disabled={isSubmitting} className="btn-primary">
-                  {isSubmitting ? 'Đang lưu...' : 'Lưu thông tin'}
-                </button>
+                {catalogChanged ? (
+                  <button type="button" disabled={reloading} onClick={reloadCatalogItem} className="btn-primary">
+                    {reloading ? 'Đang tải…' : 'Tải dữ liệu mới nhất'}
+                  </button>
+                ) : (
+                  <button type="submit" disabled={isSubmitting} className="btn-primary">
+                    {isSubmitting ? 'Đang lưu...' : 'Lưu thông tin'}
+                  </button>
+                )}
               </div>
             </form>
           </div>

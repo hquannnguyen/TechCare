@@ -34,6 +34,10 @@ public class DeviceCategory {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) this.createdAt = OffsetDateTime.now(BusinessTime.ZONE);

@@ -9,6 +9,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BrandRequest {
+    private Long expectedVersion;
+
     @NotBlank(message = "Tên hãng sản xuất không được để trống")
     @Size(max = 100, message = "Tên hãng tối đa 100 ký tự")
     private String name;

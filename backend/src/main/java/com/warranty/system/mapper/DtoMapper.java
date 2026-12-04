@@ -33,6 +33,7 @@ public class DtoMapper {
                 .name(b.getName())
                 .description(b.getDescription())
                 .createdAt(b.getCreatedAt())
+                .version(b.getVersion())
                 .build();
     }
 
@@ -44,6 +45,7 @@ public class DtoMapper {
                 .defaultWarrantyMonths(c.getDefaultWarrantyMonths())
                 .warrantyPolicyNote(c.getWarrantyPolicyNote())
                 .createdAt(c.getCreatedAt())
+                .version(c.getVersion())
                 .build();
     }
 

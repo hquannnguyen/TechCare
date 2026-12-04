@@ -13,4 +13,5 @@ public class BrandResponse {
     private String name;
     private String description;
     private OffsetDateTime createdAt;
+    private long version;
 }

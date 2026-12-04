@@ -48,13 +48,17 @@ public class BrandService {
     public BrandResponse update(Long id, BrandRequest req) {
         Brand brand = brandRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hãng sản xuất với ID: " + id));
+        if (req.getExpectedVersion() != null && req.getExpectedVersion() != brand.getVersion()) {
+            throw new DuplicateResourceException("CATALOG_CHANGED", null,
+                    "Danh mục đã được cập nhật ở nơi khác. Hãy tải dữ liệu mới nhất trước khi lưu lại.");
+        }
         String name = req.getName().trim();
         if (brandRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw new DuplicateResourceException("NAME_EXISTS", "name", "Tên hãng '" + name + "' đã thuộc về hãng sản xuất khác.");
         }
         brand.setName(name);
         brand.setDescription(req.getDescription() != null ? req.getDescription().trim() : null);
-        return dtoMapper.toBrandResponse(brandRepository.save(brand));
+        return dtoMapper.toBrandResponse(brandRepository.saveAndFlush(brand));
     }
 
     @Transactional

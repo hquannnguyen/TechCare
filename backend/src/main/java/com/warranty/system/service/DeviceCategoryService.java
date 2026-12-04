@@ -50,6 +50,10 @@ public class DeviceCategoryService {
     public DeviceCategoryResponse update(Long id, DeviceCategoryRequest req) {
         DeviceCategory category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại thiết bị với ID: " + id));
+        if (req.getExpectedVersion() != null && req.getExpectedVersion() != category.getVersion()) {
+            throw new DuplicateResourceException("CATALOG_CHANGED", null,
+                    "Danh mục đã được cập nhật ở nơi khác. Hãy tải dữ liệu mới nhất trước khi lưu lại.");
+        }
         String name = req.getName().trim();
         if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw new DuplicateResourceException("NAME_EXISTS", "name", "Loại thiết bị '" + name + "' đã tồn tại.");
@@ -58,7 +62,7 @@ public class DeviceCategoryService {
         category.setDescription(req.getDescription() != null ? req.getDescription().trim() : null);
         category.setDefaultWarrantyMonths(req.getDefaultWarrantyMonths());
         category.setWarrantyPolicyNote(req.getWarrantyPolicyNote() != null ? req.getWarrantyPolicyNote().trim() : null);
-        return dtoMapper.toCategoryResponse(categoryRepository.save(category));
+        return dtoMapper.toCategoryResponse(categoryRepository.saveAndFlush(category));
     }
 
     @Transactional
