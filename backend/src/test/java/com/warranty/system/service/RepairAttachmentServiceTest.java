@@ -67,6 +67,22 @@ class RepairAttachmentServiceTest {
         TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
         try (var paths = Files.list(root)) { assertEquals(0, paths.count()); }
     }
+
+    @Test void retainsExtensionForLongAttachmentNames() {
+        String name = "ả".repeat(202) + ".png";
+        service.save(request, List.of(image(name)));
+        verify(attachments).save(argThat(file -> file.getOriginalName().equals("ả".repeat(196) + ".png")));
+    }
+
+    @Test void rejectsVideoWithoutMediaDataBeforeWriting() throws Exception {
+        byte[] header = new byte[16];
+        System.arraycopy("ftypisom".getBytes(), 0, header, 4, 8);
+        var video = new MockMultipartFile("files", "incomplete.mp4", "video/mp4", header);
+        var error = assertThrows(BusinessException.class, () -> service.save(request, List.of(video)));
+        assertTrue(error.getMessage().contains("Video không có dữ liệu hình ảnh"));
+        verifyNoInteractions(attachments);
+        try (var paths = Files.list(root)) { assertEquals(0, paths.count()); }
+    }
     @Test void storageFailureIsAServerError() throws Exception {
         Path regularFile = Files.createFile(root.resolve("not-a-directory"));
         var failingStorage = new RepairAttachmentService(attachments, requests, regularFile.toString());

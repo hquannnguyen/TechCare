@@ -56,6 +56,9 @@ public class RepairAttachmentService {
             if (file.getSize() > limit) throw new BusinessException("VALIDATION_ERROR", "attachments", "Ảnh tối đa 5 MB; video tối đa 20 MB mỗi tệp.");
             types.add(type);
         }
+        for (int i = 0; i < files.size(); i++) {
+            if (types.get(i).startsWith("video/")) validateVideo(files.get(i), types.get(i));
+        }
         List<Path> written = new ArrayList<>();
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override public void afterCompletion(int status) {
@@ -81,6 +84,18 @@ public class RepairAttachmentService {
             }
         } catch (IOException ex) {
             throw new UncheckedIOException("Không thể lưu tệp đính kèm.", ex);
+        }
+    }
+
+    private static void validateVideo(MultipartFile file, String type) {
+        try (var input = file.getInputStream()) {
+            byte[] content = input.readNBytes(20 * (int) MB + 1);
+            if (content.length > 20 * MB || !VideoContent.hasVideoData(type, content)) {
+                throw new BusinessException("VALIDATION_ERROR", "attachments",
+                        "Video không có dữ liệu hình ảnh hợp lệ. Vui lòng quay hoặc xuất lại video.");
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Không thể đọc video đính kèm.", ex);
         }
     }
 
@@ -112,10 +127,18 @@ public class RepairAttachmentService {
     }
 
     static String safeName(String name) {
+        String cleaned = cleanName(name);
+        if (cleaned.codePointCount(0, cleaned.length()) <= 200) return cleaned;
+        int dot = cleaned.lastIndexOf('.');
+        String extension = dot > 0 && cleaned.length() - dot <= 5 ? cleaned.substring(dot) : "";
+        return cleaned.substring(0, cleaned.offsetByCodePoints(0, 200 - extension.length())) + extension;
+    }
+
+    private static String cleanName(String name) {
         if (name == null || name.isBlank()) return "tep-dinh-kem";
         String cleaned = name.replace('\\', '/');
         cleaned = cleaned.substring(cleaned.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}]", "").trim();
-        return cleaned.isEmpty() ? "tep-dinh-kem" : cleaned.substring(0, Math.min(200, cleaned.length()));
+        return cleaned.isEmpty() ? "tep-dinh-kem" : cleaned;
     }
 
     // Inspect container signatures; never trust the browser MIME or filename alone.
@@ -133,7 +156,7 @@ public class RepairAttachmentService {
             else if (h[0] == 0x1a && h[1] == 0x45 && h[2] == (byte)0xdf && h[3] == (byte)0xa3 &&
                     new String(h, StandardCharsets.ISO_8859_1).contains("webm")) type = "video/webm";
         }
-        String name = safeName(file.getOriginalFilename()).toLowerCase(Locale.ROOT);
+        String name = cleanName(file.getOriginalFilename()).toLowerCase(Locale.ROOT);
         boolean matches = type != null && switch (type) {
             case "image/jpeg" -> name.endsWith(".jpg") || name.endsWith(".jpeg");
             case "image/png" -> name.endsWith(".png");
