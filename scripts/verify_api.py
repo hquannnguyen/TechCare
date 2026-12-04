@@ -67,8 +67,23 @@ brand = check('Create manufacturer', 'POST', '/brands', 201, {'name':'QA '+suffi
 check('Warranty months must be integer', 'POST', '/categories', 400,
       {'name':'QA '+suffix,'defaultWarrantyMonths':1.9}, tech)
 category = check('Create device category', 'POST', '/categories', 201, {'name':'QA '+suffix,'description':'Loại kiểm thử','defaultWarrantyMonths':12,'warrantyPolicyNote':'Bảo hành tham khảo'}, tech)
-check('Update manufacturer', 'PUT', f'/brands/{brand["id"]}', 200, {'name':'QA '+suffix,'description':'Đã cập nhật'}, tech)
-check('Update device category', 'PUT', f'/categories/{category["id"]}', 200, {'name':'QA '+suffix,'defaultWarrantyMonths':24,'description':'Đã cập nhật','warrantyPolicyNote':'24 tháng tham khảo'}, tech)
+brand_path = f'/brands/{brand["id"]}'
+category_path = f'/categories/{category["id"]}'
+new_brand = check('Update manufacturer', 'PUT', brand_path, 200,
+                  {'name':'QA '+suffix, 'description':'Đã cập nhật', 'expectedVersion':brand['version']}, tech)
+new_category = check('Update device category', 'PUT', category_path, 200,
+                     {'name':'QA '+suffix, 'defaultWarrantyMonths':24, 'description':'Đã cập nhật',
+                      'warrantyPolicyNote':'24 tháng tham khảo', 'expectedVersion':category['version']}, tech)
+assert new_brand['version'] > brand['version'] and new_category['version'] > category['version']
+error = check('Stale manufacturer update rejected', 'PUT', brand_path, 409,
+              {'name':'QA '+suffix, 'description':'Tab cũ', 'expectedVersion':brand['version']}, tech)
+assert error['error'] == 'CATALOG_CHANGED'
+error = check('Stale category update rejected', 'PUT', category_path, 409,
+              {'name':'QA '+suffix, 'description':'Tab cũ', 'defaultWarrantyMonths':12,
+               'expectedVersion':category['version']}, tech)
+assert error['error'] == 'CATALOG_CHANGED'
+assert next(row for row in check('Category keeps newest warranty term', 'GET', '/categories', 200, token=tech)
+            if row['id'] == category['id'])['defaultWarrantyMonths'] == 24
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
 device = dict(brandId=brand['id'],categoryId=category['id'],deviceName='Laptop kiểm thử',model='QA-2026',serialNumber=' qa-'+suffix+' ',purchaseDate=str(today-dt.timedelta(days=10)),warrantyEndDate=str(today+dt.timedelta(days=365)))
 check('Future purchase date rejected', 'POST', '/devices', 400, {**device,'purchaseDate':str(today+dt.timedelta(days=1))}, customer)
@@ -80,7 +95,23 @@ assert d['serialNumber'] == 'QA-'+suffix.upper()
 error = check('Serial uniqueness globally enforced', 'POST', '/devices', 409, {**device,'serialNumber':d['serialNumber']}, other)
 assert error['error'] == 'SERIAL_EXISTS' and 'serialNumber' in error['fieldErrors']
 check('Other customer cannot edit device', 'PUT', f'/devices/{d["id"]}', 403, device, other)
-check('Update own device before repair', 'PUT', f'/devices/{d["id"]}', 200, {**device,'model':'QA-UPDATED'}, customer)
+device_path = f'/devices/{d["id"]}'
+updated_device = check('Update own device before repair', 'PUT', device_path, 200,
+                       {**device, 'model':'QA-UPDATED', 'expectedVersion':d['version']}, customer)
+assert updated_device['version'] > d['version']
+error = check('Stale device update rejected', 'PUT', device_path, 409,
+              {**device, 'deviceName':'Tên từ tab cũ', 'expectedVersion':d['version']}, customer)
+assert error['error'] == 'DEVICE_CHANGED'
+saved_device = next(row for row in check('Device keeps changes after stale update rejection', 'GET',
+                                        '/devices/my', 200, token=customer) if row['id'] == d['id'])
+assert saved_device['model'] == 'QA-UPDATED' and saved_device['deviceName'] == device['deviceName']
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+    updates = list(executor.map(lambda model: call(
+        'PUT', device_path, {**device, 'model':model, 'expectedVersion':saved_device['version']}, customer),
+        ['QA-TAB-A', 'QA-TAB-B']))
+assert sorted(status for status, _ in updates) == [200, 409], updates
+assert next(body for status, body in updates if status == 409)['error'] == 'DEVICE_CHANGED'
+results.append('Concurrent device updates: same version can only be changed once')
 error = check('Device with references cannot be deleted from catalog', 'DELETE', f'/brands/{brand["id"]}', 409, token=tech)
 assert error['error'] == 'RESOURCE_IN_USE'
 check('Category in use', 'DELETE', f'/categories/{category["id"]}', 409, token=tech)
@@ -126,12 +157,17 @@ mine = check('Device reports open request', 'GET', '/devices/my', 200, token=cus
 owned = next(row for row in mine if row['id'] == d['id'])
 assert owned['hasRequests'] and owned['openRequestCode'] == request['requestCode']
 assert request['status'] == 'PENDING' and request['requestCode'].startswith('REQ-')
-check('Device history protected from edits', 'PUT', f'/devices/{d["id"]}', 409, device, customer)
+error = check('Device history protected from edits', 'PUT', device_path, 409,
+              {**device, 'expectedVersion':d['version']}, customer)
+assert error['error'] == 'DEVICE_HAS_HISTORY'
 check('Other customer cannot read request', 'GET', f'/repair-requests/{rid}', 403, token=other)
 check('Cannot skip repair states', 'PATCH', f'/repair-requests/{rid}/status', 400, {'status':'DELIVERED','note':'Thử bỏ qua quy trình'}, tech)
 quote = dict(inspectionResult='Kiểm tra màn hình và cáp tín hiệu hiển thị.',rootCause='Cáp tín hiệu hỏng',warrantyStatus='OUT_OF_WARRANTY',estimatedCost=123456,note='Báo giá kiểm thử')
 check('Customer cannot submit quote', 'PUT', f'/repair-requests/{rid}/quote', 403, quote, customer)
 check('Negative quote rejected', 'PUT', f'/repair-requests/{rid}/quote', 400, {**quote,'estimatedCost':-1}, tech)
+error = check('Quote with more than two fractional digits rejected', 'PUT', f'/repair-requests/{rid}/quote', 400,
+              {**quote, 'estimatedCost': 2500.123}, tech)
+assert error['fieldErrors'].get('estimatedCost')
 before = check('Baseline statistics', 'GET', '/statistics/overview', 200, token=tech)
 for field in ('inspectionResult', 'rootCause'):
     check('Minimum length after trim: ' + field, 'PUT', f'/repair-requests/{rid}/quote', 400,
@@ -179,7 +215,21 @@ check('Invalid pagination rejected', 'GET', '/repair-requests?page=-1', 400, tok
 check('Invalid year rejected', 'GET', '/statistics/monthly?year=0', 400, token=tech)
 monthly = check('Monthly statistics has all 12 months', 'GET', f'/statistics/monthly?year={today.year}', 200, token=tech)
 assert len(monthly) == 12
-check('Update contact profile', 'PUT', '/users/me', 200, {'fullName':'Khách kiểm thử cập nhật','phone':'0911111111','address':'Địa chỉ cập nhật'}, customer)
+profile = check('Load profile with update timestamp', 'GET', '/users/me', 200, token=customer)
+change = {'fullName': 'Khách kiểm thử cập nhật', 'phone': '0911111111', 'address': 'Địa chỉ cập nhật'}
+updated = check('Update contact profile with its current timestamp', 'PUT', '/users/me', 200,
+                {**change, 'expectedUpdatedAt': profile['updatedAt']}, customer)
+assert dt.datetime.fromisoformat(updated['updatedAt']) > dt.datetime.fromisoformat(profile['updatedAt'])
+stale = {'fullName': profile['fullName'], 'phone': profile['phone'], 'address': 'Địa chỉ từ tab cũ',
+         'expectedUpdatedAt': profile['updatedAt']}
+error = check('Reject stale profile update', 'PUT', '/users/me', 409, stale, customer)
+assert error['error'] == 'PROFILE_CHANGED'
+latest = check('Contact profile preserves the saved fields after a conflict', 'GET', '/users/me', 200, token=customer)
+assert all(latest[key] == value for key, value in change.items())
+assert dt.datetime.fromisoformat(latest['updatedAt']) == dt.datetime.fromisoformat(updated['updatedAt'])
+check('Profile can be saved after refreshing its timestamp', 'PUT', '/users/me', 200,
+      {**change, 'address': 'Địa chỉ đã rà soát', 'expectedUpdatedAt': latest['updatedAt']}, customer)
+check('Profile update without timestamp remains compatible', 'PUT', '/users/me', 200, change, customer)
 check('Logout', 'POST', '/auth/logout', 200, token=customer)
 check('Revoked token rejected', 'GET', '/users/me', 401, token=customer)
 fresh = check('Login again creates usable token', 'POST', '/auth/login', 200, {'email':account['email'],'password':account['password']})
