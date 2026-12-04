@@ -2,6 +2,7 @@ package com.warranty.system.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.*;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -26,4 +27,6 @@ public class UpdateProfileRequest {
 
     @jakarta.validation.constraints.Size(min = 0, max = 500, message = "Độ dài address phải từ 0 đến 500 ký tự")
     private String address;
+
+    private OffsetDateTime expectedUpdatedAt;
 }
