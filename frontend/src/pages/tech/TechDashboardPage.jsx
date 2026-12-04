@@ -7,7 +7,6 @@ import {extractErrorMessage} from '../../api/axiosClient';
 import {formatVND} from '../../utils/format';
 import {ErrorState} from '../../components/Feedback';
 import PageHeading from '../../components/PageHeading';
-import PageLoading from '../../components/PageLoading';
 import RequestList from '../../components/RequestList';
 const reportYears = Array.from({length: 101}, (_, index) => 2100 - index);
 
@@ -15,7 +14,9 @@ export default function TechDashboardPage() {
   const currentYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric' }).format(new Date()));
   const [year, setYear] = useState(currentYear);
   const [overview, setOverview] = useState(null);
-  const [pendingList, setPendingList] = useState([]);
+  const [pendingList, setPendingList] = useState(null);
+  const [pendingError, setPendingError] = useState('');
+  const [pendingAttempt, setPendingAttempt] = useState(0);
   const [overviewError, setOverviewError] = useState('');
   const [overviewAttempt, setOverviewAttempt] = useState(0);
   const [report, setReport] = useState(null);
@@ -23,15 +24,19 @@ export default function TechDashboardPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([statisticsApi.getOverview(), repairApi.searchAll({ status: 'PENDING', page: 0, size: 5 })])
-      .then(([overviewResponse, pendingResponse]) => {
-        if (!active) return;
-        setOverview(overviewResponse.data);
-        setPendingList(pendingResponse.data.content || []);
-      })
+    statisticsApi.getOverview()
+      .then(({ data }) => { if (active) setOverview(data); })
       .catch(err => { if (active) setOverviewError(extractErrorMessage(err)); });
     return () => { active = false; };
   }, [overviewAttempt]);
+
+  useEffect(() => {
+    let active = true;
+    repairApi.searchAll({ status: 'PENDING', page: 0, size: 5 })
+      .then(({ data }) => { if (active) setPendingList(data.content || []); })
+      .catch(err => { if (active) setPendingError(extractErrorMessage(err)); });
+    return () => { active = false; };
+  }, [pendingAttempt]);
 
   useEffect(() => {
     let active = true;
@@ -42,12 +47,6 @@ export default function TechDashboardPage() {
     });
     return () => { active = false; };
   }, [year, reportAttempt]);
-
-  if (overviewError) return <ErrorState message={overviewError} onRetry={() => {
-    setOverviewError('');
-    setOverviewAttempt(value => value + 1);
-  }} />;
-  if (!overview) return <PageLoading label="Đang tải thống kê…" />;
 
   const monthly = report?.year === year ? report.rows : null;
   const kpis=[
@@ -60,7 +59,13 @@ export default function TechDashboardPage() {
   const tooltip={borderRadius:8,border:'1px solid var(--chart-grid)',fontSize:12};
   return <div className="space-y-7 content-reveal">
    <PageHeading title="Tổng quan dịch vụ" description="Theo dõi hoạt động tiếp nhận, sửa chữa và báo giá đã được chấp thuận."/>
-   <section className="metric-strip" aria-label="Chỉ số toàn hệ thống">{kpis.map(k=><div key={k.label} className="metric-item"><p>{k.label}</p><strong className={k.money?'metric-money':''}>{k.value}</strong><span>{k.sub}</span></div>)}</section>
+   <section aria-label="Chỉ số toàn hệ thống">
+    {overviewError ? <ErrorState message={overviewError} onRetry={() => {
+      setOverviewError('');
+      setOverviewAttempt(value => value + 1);
+    }} /> : !overview ? <p role="status" className="card p-6 text-stone-500">Đang tải chỉ số toàn hệ thống…</p>
+      : <div className="metric-strip">{kpis.map(k=><div key={k.label} className="metric-item"><p>{k.label}</p><strong className={k.money?'metric-money':''}>{k.value}</strong><span>{k.sub}</span></div>)}</div>}
+   </section>
    <section className="card chart-section"><header className="section-header"><div><h2 className="section-title">Hoạt động theo tháng</h2><p className="section-caption">Thống kê theo năm gửi yêu cầu. Các chỉ số phía trên tính trên toàn bộ dữ liệu.</p></div><div className="year-filter"><CalendarDays size={17}/><label htmlFor="stats-year" className="sr-only">Năm thống kê</label><select id="stats-year" value={year} onChange={e=>setYear(Number(e.target.value))} className="input-field font-mono">{reportYears.map(y=><option key={y}>{y}</option>)}</select></div></header>
     {report?.year === year && report.error ? <ErrorState message={report.error} onRetry={() => {
       setReport(null);
@@ -74,7 +79,12 @@ export default function TechDashboardPage() {
     <details className="chart-data"><summary>Xem dữ liệu biểu đồ dạng bảng</summary><div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Tháng</th><th>Yêu cầu</th><th>Hoàn thành</th><th>Chi phí được chấp nhận</th></tr></thead><tbody>{monthly.map(m=><tr key={m.month}><td className="code-text">{m.month}/{year}</td><td>{m.totalRequests}</td><td>{m.completedRequests}</td><td className="code-text">{formatVND(m.acceptedRevenue)}</td></tr>)}</tbody></table></div></details></>}
    </section>
    <section className="card overflow-hidden"><header className="section-header"><div><h2 className="section-title">Cần tiếp nhận</h2><p className="section-caption">Kiểm tra thiết bị và gửi báo giá cho khách hàng.</p></div><Link to="/tech/requests" className="text-link inline-flex items-center gap-2">Tất cả phiếu <ArrowUpRight size={16}/></Link></header>
-    {pendingList.length?<RequestList requests={pendingList} technician/>:<p className="p-8 text-stone-500">Không có yêu cầu đang chờ tiếp nhận.</p>}
+    {pendingError ? <ErrorState message={pendingError} onRetry={() => {
+      setPendingError('');
+      setPendingAttempt(value => value + 1);
+    }} /> : !pendingList ? <p className="p-8 text-stone-500" role="status">Đang tải phiếu chờ tiếp nhận…</p>
+      : pendingList.length ? <RequestList requests={pendingList} technician/>
+        : <p className="p-8 text-stone-500">Không có yêu cầu đang chờ tiếp nhận.</p>}
    </section>
   </div>;
 }
