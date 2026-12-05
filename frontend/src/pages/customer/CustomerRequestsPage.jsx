@@ -180,7 +180,7 @@ export default function CustomerRequestsPage() {
               </div>
             )}
 
-            <form noValidate onSubmit={handleSubmit(onSubmit, invalid => setModalError(Object.values(invalid).map(error => error.message).filter(Boolean).join(' ') || 'Vui lòng kiểm tra các trường bắt buộc.'))} className="mt-6 space-y-4">
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="deviceId" className="field-label">Chọn thiết bị cần sửa chữa *</label>
                 {!currentDevices ? <p role="status" className="text-sm text-stone-600">Đang tải thiết bị…</p>
@@ -190,17 +190,26 @@ export default function CustomerRequestsPage() {
                     Bạn cần đăng ký thiết bị trước khi gửi yêu cầu. <Link to="/customer/devices" className="text-link">Đến thiết bị của tôi</Link>
                   </div>
                 ) : (
-                  <select id="deviceId"
-                    className="input-field"
-                    {...register('deviceId', { required: 'Vui lòng chọn thiết bị' })}
-                  >
-                    <option value="">Chọn thiết bị</option>
-                    {devices.map((d) => (
-                      <option key={d.id} value={d.id} disabled={!!d.openRequestCode}>
-                        {d.deviceName} (SN: {d.serialNumber}) — {d.openRequestCode ? 'Đang có phiếu ' + d.openRequestCode : (d.underWarranty ? 'Còn BH' : 'Hết BH')}
-                      </option>
-                    ))}
-                  </select>
+                  <>
+                    <select id="deviceId"
+                      className="input-field"
+                      aria-invalid={!!errors.deviceId}
+                      {...register('deviceId', { required: 'Vui lòng chọn thiết bị' })}
+                    >
+                      <option value="">Chọn thiết bị</option>
+                      {devices.map((d) => (
+                        <option key={d.id} value={d.id} disabled={!!d.openRequestCode}>
+                          {d.deviceName} (SN: {d.serialNumber}) — {d.openRequestCode ? 'Đang có phiếu ' + d.openRequestCode : (d.underWarranty ? 'Còn BH' : 'Hết BH')}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.deviceId && <p className="field-error">{errors.deviceId.message}</p>}
+                    {!availableDevice && (
+                      <p className="mt-2 text-xs text-stone-600">
+                        Tất cả thiết bị của bạn hiện đều đang có phiếu sửa chữa chưa kết thúc.
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -220,10 +229,11 @@ export default function CustomerRequestsPage() {
                   rows={4}
                   placeholder="Mô tả cụ thể hiện tượng: màn hình bị sọc, máy không lên nguồn sau khi sạc, bàn phím liệt phím..."
                   className="input-field resize-none"
+                  aria-invalid={!!errors.issueDescription}
                   {...register('issueDescription', { setValueAs: value => value?.trim(), required: 'Vui lòng mô tả lỗi thiết bị', minLength: {value: 10, message: 'Mô tả lỗi tối thiểu 10 ký tự'}, maxLength: {value: 5000, message: 'Mô tả lỗi tối đa 5000 ký tự'} })}
                 />
                 {errors.issueDescription && (
-                  <p className="mt-1 text-xs text-ink-950 font-semibold">{errors.issueDescription.message}</p>
+                  <p className="field-error">{errors.issueDescription.message}</p>
                 )}
               </div>
 
