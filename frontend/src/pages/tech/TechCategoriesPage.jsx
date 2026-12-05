@@ -1,7 +1,7 @@
 import { ErrorState } from '../../components/Feedback';
 import Modal from '../../components/Modal';
 import { useConfirm } from '../../components/ConfirmProvider';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Plus, Pencil, Trash2, Tag, Layers, X, AlertCircle, Sparkles } from 'lucide-react';
 import { brandApi, categoryApi } from '../../api/endpoints';
@@ -22,6 +22,11 @@ export default function TechCategoriesPage() {
   const [modalError, setModalError] = useState('');
   const [catalogChanged, setCatalogChanged] = useState(false);
   const [reloading, setReloading] = useState(false);
+  const conflictAlert = useRef(null);
+
+  useEffect(() => {
+    if (catalogChanged && modalError) conflictAlert.current?.focus();
+  }, [catalogChanged, modalError]);
 
   const {
     register,
@@ -66,6 +71,7 @@ export default function TechCategoriesPage() {
   };
 
   const onSubmit = async (form) => {
+    if (catalogChanged) return;
     setModalError('');
     try {
       if (tab === 'brands') {
@@ -210,7 +216,7 @@ export default function TechCategoriesPage() {
             </div>
 
             {modalError && (
-              <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-terracotta-600/5 p-3 text-xs text-ink-950">
+              <div ref={conflictAlert} role="alert" tabIndex={catalogChanged ? -1 : undefined} className="mt-4 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-terracotta-600/5 p-3 text-xs text-ink-950">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-950" />
                 <div>
                   <p>{modalError}</p>
@@ -226,9 +232,10 @@ export default function TechCategoriesPage() {
                   type="text"
                   placeholder={tab === 'brands' ? 'VD: Apple, Samsung, Dell...' : 'VD: Điện thoại, Laptop...'}
                   className="input-field"
+                  aria-invalid={!!errors.name}
                   {...register('name', { required: 'Tên không được để trống', maxLength: {value:100,message:'Tối đa 100 ký tự'}, validate: v => v.trim().length > 0 || 'Tên không được để trống' })}
                 />
-                {errors.name && <p className="mt-1 text-xs text-ink-950">{errors.name.message}</p>}
+                {errors.name && <p className="field-error">{errors.name.message}</p>}
               </div>
 
               {tab === 'categories' && (
@@ -239,6 +246,7 @@ export default function TechCategoriesPage() {
                     min="0"
                     placeholder="12"
                     className="input-field font-mono"
+                    aria-invalid={!!errors.defaultWarrantyMonths}
                     {...register('defaultWarrantyMonths', {
                       required: 'Vui lòng nhập số tháng',
                       min: { value: 0, message: 'Số tháng không âm' },
@@ -247,7 +255,7 @@ export default function TechCategoriesPage() {
                     })}
                   />
                   {errors.defaultWarrantyMonths && (
-                    <p className="mt-1 text-xs text-ink-950">{errors.defaultWarrantyMonths.message}</p>
+                    <p className="field-error">{errors.defaultWarrantyMonths.message}</p>
                   )}
                 </div>
               )}
@@ -258,8 +266,10 @@ export default function TechCategoriesPage() {
                   rows={2}
                   placeholder="Ghi chú chi tiết về dòng thiết bị..."
                   className="input-field"
-                  {...register('description')}
+                  aria-invalid={!!errors.description}
+                  {...register('description', { maxLength: { value: 2000, message: 'Mô tả tối đa 2000 ký tự' } })}
                 />
+                {errors.description && <p className="field-error">{errors.description.message}</p>}
               </div>
 
               {tab === 'categories' && (
@@ -269,8 +279,10 @@ export default function TechCategoriesPage() {
                     rows={2}
                     placeholder="VD: Bảo hành 12 tháng thân máy; không bảo hành rơi vỡ..."
                     className="input-field"
-                    {...register('warrantyPolicyNote')}
+                    aria-invalid={!!errors.warrantyPolicyNote}
+                    {...register('warrantyPolicyNote', { maxLength: { value: 2000, message: 'Chính sách bảo hành tối đa 2000 ký tự' } })}
                   />
+                  {errors.warrantyPolicyNote && <p className="field-error">{errors.warrantyPolicyNote.message}</p>}
                 </div>
               )}
 
