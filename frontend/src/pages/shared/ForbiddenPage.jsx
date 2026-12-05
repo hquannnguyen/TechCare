@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function ForbiddenPage() {
   const { user } = useAuth();
-  const defaultHome = user?.role === 'TECHNICIAN' ? '/tech/dashboard' : '/customer/devices';
+  const defaultHome = !user ? '/login' : user.role === 'TECHNICIAN' ? '/tech/dashboard' : '/customer/devices';
 
   return (
     <div className="flex min-h-[75vh] flex-col items-center justify-center p-6 text-center font-sans">
@@ -21,7 +21,7 @@ export default function ForbiddenPage() {
 
         <div className="mt-8 flex flex-col gap-2.5">
           <Link to={defaultHome} className="btn-primary py-2.5">
-            <Home className="h-4 w-4" /> Về trang chính của bạn
+            <Home className="h-4 w-4" /> {!user ? 'Về trang đăng nhập' : 'Về trang chính của bạn'}
           </Link>
           <button onClick={() => window.history.back()} className="btn-secondary py-2.5">
             <ArrowLeft className="h-4 w-4" /> Quay lại trang trước
