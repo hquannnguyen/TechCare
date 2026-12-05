@@ -33,6 +33,7 @@ export default function ProfilePage() {
   }, [user, reset]);
 
   const onSubmit = async (data) => {
+    if (profileChanged) return;
     setServerError('');
     try {
       const res = await userApi.updateMe({ ...data, expectedUpdatedAt: user.updatedAt });
