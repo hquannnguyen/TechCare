@@ -18,6 +18,7 @@ function Media({ requestId, file }) {
     if (!load) return;
     const abort = new AbortController();
     setError('');
+    setMediaError(false);
     attachmentApi.content(requestId, file.id, abort.signal).then(res => { if (!abort.signal.aborted) setBlob(res.data); })
       .catch(err => { if (!abort.signal.aborted) setError(extractErrorMessage(err)); });
     return () => abort.abort();
@@ -25,7 +26,7 @@ function Media({ requestId, file }) {
   return <article className="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-canvas">
     <div className="flex aspect-video items-center justify-center overflow-hidden bg-parchment">
       {error ? <div role="alert" className="p-3 text-center text-xs"><p>{error}</p><button className="btn-secondary mt-2" onClick={() => setAttempt(n => n + 1)}>Tải lại</button></div>
-        : mediaError ? <p role="alert" className="p-4 text-center text-xs leading-relaxed">Không thể xem trước tệp này. Tệp có thể bị lỗi hoặc trình duyệt chưa hỗ trợ định dạng. Bạn có thể tải xuống để kiểm tra.</p>
+        : mediaError ? <div role="alert" className="p-4 text-center text-xs leading-relaxed"><p>Không thể xem trước tệp này. Tệp có thể bị lỗi hoặc trình duyệt chưa hỗ trợ định dạng. Bạn có thể tải xuống để kiểm tra.</p><button type="button" className="btn-secondary mt-2" onClick={() => setAttempt(n => n + 1)}>Tải lại</button></div>
         : url ? video ? <video src={url} controls playsInline preload="metadata" onError={() => setMediaError(true)} className="h-full w-full object-contain" aria-label={file.originalName} />
           : <button className="h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta-600" onClick={() => setExpanded(true)} aria-label={`Phóng to ${file.originalName}`}><img src={url} alt={file.originalName} onError={() => setMediaError(true)} className="h-full w-full object-contain" /></button>
         : load ? <p role="status" className="text-xs text-stone-600">Đang tải {video ? 'video' : 'ảnh'}…</p>
