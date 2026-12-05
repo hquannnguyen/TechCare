@@ -73,7 +73,7 @@ function CustomerRequestDetail({ id }) {
       toast.success(
         isAccept
           ? 'Đã đồng ý báo giá thành công! Yêu cầu đã được chuyển cho kỹ thuật viên.'
-          : 'Đã từ chối báo giá. Phiếu sửa chữa đã được chuyển sang trạng thái HỦY.'
+          : 'Đã từ chối báo giá. Yêu cầu sửa chữa đã kết thúc.'
       );
     } catch (err) {
       toast.error(extractErrorMessage(err));

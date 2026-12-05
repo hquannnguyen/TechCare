@@ -333,8 +333,10 @@ function TechRequestDetail({ id }) {
                     type="text"
                     placeholder="VD: Thời gian dự kiến hoàn thành trong 24h sau khi khách hàng đồng ý..."
                     className="input-field text-xs"
+                    aria-invalid={!!errors.note}
                     {...register('note', {maxLength:{value:2000,message:'Ghi chú tối đa 2000 ký tự'}})} maxLength={2000}
                   />
+                  {errors.note && <p className="field-error">{errors.note.message}</p>}
                 </div>
 
                 <div className="flex justify-end pt-2">
@@ -442,7 +444,7 @@ function TechRequestDetail({ id }) {
                 />
                 <div>
                   <h3 className="text-base font-semibold text-stone-900">
-                    Phiếu đã kết thúc quy trình ({req.status === 'DELIVERED' ? 'Đã bàn giao' : 'Đã hủy'})
+                    Phiếu đã kết thúc quy trình ({req.status === 'DELIVERED' ? 'Đã bàn giao' : 'Đã từ chối sửa chữa'})
                   </h3>
                   <p className="text-xs text-stone-500 mt-0.5">
                     Toàn bộ nhật ký và báo giá đã được lưu trữ an toàn trong cơ sở dữ liệu.
