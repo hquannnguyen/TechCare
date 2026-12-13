@@ -1,4 +1,5 @@
 import PageHeading from '../../components/PageHeading';
+import { TableSkeleton } from '../../components/Skeleton';
 import RequestList from '../../components/RequestList';
 import {FileCheck2} from 'lucide-react';
 import { ErrorState } from '../../components/Feedback';
@@ -131,7 +132,7 @@ export default function CustomerRequestsPage() {
  return (<div className="space-y-6"><PageHeading title="Yêu cầu sửa chữa" description="Theo dõi từng lần sửa chữa và phản hồi báo giá từ kỹ thuật viên."><button onClick={openCreateModal} className="btn-primary"><Plus size={17}/>Gửi yêu cầu mới</button></PageHeading>
   {requests.some(r=>r.status==='QUOTED')&&<div className="attention-note"><FileCheck2 size={21}/><p>Bạn có <strong>{requests.filter(r=>r.status==='QUOTED').length} báo giá</strong> đang chờ phản hồi. Mở phiếu để xem chẩn đoán và quyết định sửa chữa.</p></div>}
   <section className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Lịch sử yêu cầu <span className="count-label">{requests.length}</span></h2><div className="request-filter"><label htmlFor="my-status" className="sr-only">Lọc theo trạng thái</label><select id="my-status" className="input-field" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>{STATUS_TABS.map(t=><option value={t.value} key={t.value}>{t.label}</option>)}</select></div></header>
-   {loadError?<ErrorState message={loadError} onRetry={()=>fetchRequests()}/>:loading?<p className="p-10 text-stone-500" role="status">Đang tải yêu cầu…</p>:requests.length?<RequestList requests={requests}/>:<div className="empty-panel"><ClipboardList size={32} strokeWidth={1.3}/><h3>{statusFilter?'Chưa có yêu cầu ở trạng thái này':'Bạn chưa gửi yêu cầu sửa chữa'}</h3><p>{statusFilter?'Chọn trạng thái khác để xem lịch sử sửa chữa.':'Chọn thiết bị và mô tả tình trạng để kỹ thuật viên tiếp nhận.'}</p>{statusFilter?<button className="btn-secondary" onClick={()=>setStatusFilter('')}>Xem tất cả phiếu</button>:<button className="btn-primary" onClick={openCreateModal}>Gửi yêu cầu đầu tiên</button>}</div>}
+   {loadError?<ErrorState message={loadError} onRetry={()=>fetchRequests()}/>:loading?<TableSkeleton rows={4} columns={5} label="Đang tải yêu cầu…"/>:requests.length?<RequestList requests={requests}/>:<div className="empty-panel"><ClipboardList size={32} strokeWidth={1.3}/><h3>{statusFilter?'Chưa có yêu cầu ở trạng thái này':'Bạn chưa gửi yêu cầu sửa chữa'}</h3><p>{statusFilter?'Chọn trạng thái khác để xem lịch sử sửa chữa.':'Chọn thiết bị và mô tả tình trạng để kỹ thuật viên tiếp nhận.'}</p>{statusFilter?<button className="btn-secondary" onClick={()=>setStatusFilter('')}>Xem tất cả phiếu</button>:<button className="btn-primary" onClick={openCreateModal}>Gửi yêu cầu đầu tiên</button>}</div>}
   </section>
       {/* Modal Create Repair Request */}
       {modalOpen && (
@@ -208,6 +209,7 @@ export default function CustomerRequestsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting || devices.length === 0}
+                  aria-busy={isSubmitting}
                   className="btn-primary "
                 >
                   {isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu sửa chữa'}

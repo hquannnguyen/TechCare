@@ -1,4 +1,5 @@
 import RepairAttachments from '../../components/RepairAttachments';
+import { DetailSkeleton } from '../../components/Skeleton';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -116,9 +117,7 @@ export default function TechRequestDetailPage() {
 
   if (loading) {
     return (
-      <div className="card p-16 text-center text-sm text-stone-500 font-sans">
-        Đang tải thông tin chi tiết phiếu sửa chữa...
-      </div>
+      <DetailSkeleton />
     );
   }
 
@@ -326,7 +325,7 @@ export default function TechRequestDetailPage() {
                 </div>
 
                 <div className="flex justify-end pt-2">
-                  <button type="submit" disabled={isSubmitting} className="btn-primary py-3 px-6 ">
+                  <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="btn-primary py-3 px-6 ">
                     <Send className="h-4 w-4" />
                     {isSubmitting ? 'Đang gửi...' : 'Gửi báo giá'}
                   </button>
@@ -378,6 +377,7 @@ export default function TechRequestDetailPage() {
                 <button
                   type="button"
                   disabled={updatingStatus}
+                  aria-busy={updatingStatus}
                   onClick={submitStatus(form=>handleAdvanceStatus('COMPLETED',form))}
                   className="btn-success py-2.5 px-5 "
                 >
@@ -411,6 +411,7 @@ export default function TechRequestDetailPage() {
                 <button
                   type="button"
                   disabled={updatingStatus}
+                  aria-busy={updatingStatus}
                   onClick={submitStatus(form=>handleAdvanceStatus('DELIVERED',form))}
                   className="btn-primary py-2.5 px-5 "
                 >

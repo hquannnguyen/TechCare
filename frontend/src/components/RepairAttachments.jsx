@@ -4,6 +4,7 @@ import { attachmentApi } from '../api/attachments';
 import { extractErrorMessage } from '../api/axiosClient';
 import { useObjectUrl } from './AttachmentPicker';
 import Modal from './Modal';
+import { Bone } from './Skeleton';
 
 function Media({ requestId, file }) {
   const video = file.contentType.startsWith('video/');
@@ -28,7 +29,7 @@ function Media({ requestId, file }) {
         : mediaError ? <p role="alert" className="p-4 text-center text-xs leading-relaxed">Không thể xem trước tệp này. Tệp có thể bị lỗi hoặc trình duyệt chưa hỗ trợ định dạng. Bạn có thể tải xuống để kiểm tra.</p>
         : url ? video ? <video src={url} controls playsInline preload="metadata" onError={() => setMediaError(true)} className="h-full w-full object-contain" aria-label={file.originalName} />
           : <button className="h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta-600" onClick={() => setExpanded(true)} aria-label={`Phóng to ${file.originalName}`}><img src={url} alt={file.originalName} onError={() => setMediaError(true)} className="h-full w-full object-contain" /></button>
-        : load ? <p role="status" className="text-xs text-stone-600">Đang tải {video ? 'video' : 'ảnh'}…</p>
+        : load ? <div role="status" className="skeleton-scene h-full w-full"><span className="sr-only">Đang tải {video ? 'video' : 'ảnh'}…</span><Bone className="h-full w-full rounded-none" /></div>
           : <button className="btn-secondary" onClick={() => setLoad(true)}><Play size={16} aria-hidden="true" />Xem video</button>}
     </div>
     <div className="p-3"><p className="break-words text-xs font-semibold">{file.originalName}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-xs text-stone-500">{(file.sizeBytes / (1024 * 1024)).toFixed(2)} MB</span>
@@ -51,7 +52,7 @@ export default function RepairAttachments({ requestId }) {
   return <section className="card p-5 sm:p-6"><h2 className="section-title mb-2 flex items-center gap-2"><Paperclip size={18} aria-hidden="true" />Ảnh & video đính kèm{files?.length > 0 && <span className="count-label">{files.length}</span>}</h2>
     <p className="mb-4 text-xs leading-relaxed text-stone-500">Hình ảnh, video khách hàng cung cấp để hỗ trợ kiểm tra lỗi.</p>
     {error ? <div role="alert" className="text-sm"><p>{error}</p><button className="btn-secondary mt-3" onClick={() => setAttempt(n => n + 1)}>Thử lại</button></div>
-      : files === null ? <p role="status" className="text-sm text-stone-500">Đang tải tệp đính kèm…</p>
+      : files === null ? <div role="status" className="skeleton-scene grid grid-cols-1 gap-4 sm:grid-cols-2"><span className="sr-only">Đang tải tệp đính kèm…</span>{[0, 1].map(i => <div key={i} className="space-y-3" style={{ '--i': i }}><Bone className="aspect-video h-auto w-full rounded-xl" /><Bone className="w-2/3" /></div>)}</div>
         : files.length === 0 ? <p className="rounded-xl bg-canvas p-4 text-sm text-stone-500">Phiếu này chưa có ảnh hoặc video đính kèm.</p>
           : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{files.map(file => <Media key={file.id} requestId={requestId} file={file} />)}</div>}
   </section>;

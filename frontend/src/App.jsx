@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
 import AuthLayout from './components/AuthLayout';
 import PageLoading from './components/PageLoading';
+import { WorkspaceLoaderProvider } from './components/WorkspaceLoader';
 
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
@@ -34,7 +35,7 @@ export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ToastProvider>
-        <AuthProvider><ConfirmProvider>
+        <AuthProvider><WorkspaceLoaderProvider><ConfirmProvider>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route element={<AuthLayout />}>
@@ -72,7 +73,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </ConfirmProvider></AuthProvider>
+        </ConfirmProvider></WorkspaceLoaderProvider></AuthProvider>
       </ToastProvider>
     </BrowserRouter>
   );

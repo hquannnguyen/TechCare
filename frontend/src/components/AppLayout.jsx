@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Laptop, ClipboardList, BarChart3, Layers, BookOpen, LogOut, Menu, X, ChevronRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +13,7 @@ export default function AppLayout() {
   const [mobileOpen,setMobileOpen]=useState(false),[leaving,setLeaving]=useState(false);
   const [guideOpen,setGuideOpen]=useState(false);
   const mobileMenuRef=useRef(null), guideReturnRef=useRef(null);
+  useEffect(()=>{ window.scrollTo({top:0,left:0}); },[location.pathname]);
   function openGuide(event) {
     guideReturnRef.current=mobileOpen?mobileMenuRef.current:event.currentTarget;
     setMobileOpen(false);setGuideOpen(true);
@@ -34,12 +35,12 @@ export default function AppLayout() {
   }
   const sidebar=<div className="sidebar-body">
     <div className="sidebar-brand"><BrandLogo/><span>Bảo hành & sửa chữa</span></div>
-    <nav aria-label="Điều hướng chính" className="sidebar-nav">{nav.map(([to,label,Icon])=><NavLink key={to} to={to} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-item ${isActive?'is-active':''}`}><Icon size={19} strokeWidth={1.7} aria-hidden="true"/>{label}</NavLink>)}</nav>
+    <p className="sidebar-label">{isTech?'Kỹ thuật viên':'Khách hàng'}</p><nav aria-label="Điều hướng chính" className="sidebar-nav">{nav.map(([to,label,Icon])=><NavLink key={to} to={to} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-item ${isActive?'is-active':''}`}><span className="nav-icon"><Icon size={17} strokeWidth={1.8} aria-hidden="true"/></span>{label}</NavLink>)}</nav>
     <div className="sidebar-bottom">
       <button className="sidebar-guide" onClick={openGuide} aria-haspopup="dialog">
         <BookOpen size={19} strokeWidth={1.7} aria-hidden="true"/><span><strong>Hướng dẫn quy trình</strong><small>Từ tiếp nhận đến bàn giao</small></span><ChevronRight size={15} aria-hidden="true"/>
       </button>
-      <button className="nav-item w-full" onClick={handleLogout} disabled={leaving}><LogOut size={18}/>{leaving?'Đang đăng xuất…':'Đăng xuất'}</button>
+      <button className="nav-item w-full" onClick={handleLogout} disabled={leaving} aria-busy={leaving}><LogOut size={18}/>{leaving?'Đang đăng xuất…':'Đăng xuất'}</button>
     </div>
   </div>;
   return <div className="app-shell"><a className="skip-link" href="#main-content">Bỏ qua điều hướng</a>
@@ -62,7 +63,7 @@ export default function AppLayout() {
         <span className="avatar" aria-hidden="true">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
       </NavLink>
     </header>
-    <main id="main-content" tabIndex={-1} className="page-shell"><Outlet/></main>
+    <main id="main-content" tabIndex={-1} className="page-shell"><div key={location.pathname} className="route-stage"><Outlet/></div></main>
     <footer className="app-footer"><span>TechCare</span><span>Bảo hành & sửa chữa thiết bị điện tử</span></footer></div>
   </div>;
 }

@@ -1,4 +1,5 @@
 import RepairAttachments from '../../components/RepairAttachments';
+import { DetailSkeleton } from '../../components/Skeleton';
 import {useForm} from 'react-hook-form';
 import { useConfirm } from '../../components/ConfirmProvider';
 import React, { useEffect, useState } from 'react';
@@ -80,9 +81,7 @@ export default function CustomerRequestDetailPage() {
 
   if (loading) {
     return (
-      <div className="card p-16 text-center text-sm text-stone-500 font-sans">
-        Đang tải thông tin chi tiết phiếu sửa chữa...
-      </div>
+      <DetailSkeleton />
     );
   }
 
@@ -105,7 +104,7 @@ export default function CustomerRequestDetailPage() {
   <div className="detail-grid customer-detail-grid"><div className="space-y-6 min-w-0">
    {isQuotedAndWaiting&&<section className="card quote-decision"><header><div><h2>Báo giá đang chờ bạn</h2><p>Xem kết quả kiểm tra và chi phí trước khi quyết định sửa chữa.</p></div><div className="quote-amount"><span>Chi phí đề xuất</span><strong>{formatVND(req.estimatedCost)}</strong><WarrantyBadge status={req.warrantyStatus}/></div></header>
     <dl className="diagnosis"><div><dt>Kết quả kiểm tra</dt><dd>{req.inspectionResult}</dd></div><div><dt>Nguyên nhân lỗi</dt><dd>{req.rootCause}</dd></div></dl>
-    <div className="quote-response"><label htmlFor="response-note" className="field-label">Lời nhắn phản hồi <span className="optional-label">Không bắt buộc</span></label><textarea id="response-note" rows={2} className="input-field" placeholder="Ghi chú thêm cho kỹ thuật viên…" {...register('note',{maxLength:{value:2000,message:'Lời nhắn tối đa 2000 ký tự'}})}/>{errors.note&&<p className="field-error">{errors.note.message}</p>}<p className="quote-explanation">Đồng ý để bắt đầu sửa chữa. Nếu từ chối, yêu cầu này sẽ kết thúc.</p><div className="quote-buttons"><button disabled={submitting} className="btn-primary" onClick={handleSubmit(form=>handleQuoteDecision('ACCEPT',form))}><CheckCircle2 size={17}/>{submitting?'Đang xử lý…':'Đồng ý báo giá'}</button><button disabled={submitting} className="btn-secondary" onClick={handleSubmit(form=>handleQuoteDecision('REJECT',form))}><XCircle size={17}/>Từ chối sửa chữa</button></div></div>
+    <div className="quote-response"><label htmlFor="response-note" className="field-label">Lời nhắn phản hồi <span className="optional-label">Không bắt buộc</span></label><textarea id="response-note" rows={2} className="input-field" placeholder="Ghi chú thêm cho kỹ thuật viên…" {...register('note',{maxLength:{value:2000,message:'Lời nhắn tối đa 2000 ký tự'}})}/>{errors.note&&<p className="field-error">{errors.note.message}</p>}<p className="quote-explanation">Đồng ý để bắt đầu sửa chữa. Nếu từ chối, yêu cầu này sẽ kết thúc.</p><div className="quote-buttons"><button disabled={submitting} aria-busy={submitting} className="btn-primary" onClick={handleSubmit(form=>handleQuoteDecision('ACCEPT',form))}><CheckCircle2 size={17}/>{submitting?'Đang xử lý…':'Đồng ý báo giá'}</button><button disabled={submitting} className="btn-secondary" onClick={handleSubmit(form=>handleQuoteDecision('REJECT',form))}><XCircle size={17}/>Từ chối sửa chữa</button></div></div>
    </section>}
    <section className="card p-6"><header className="flex items-center justify-between gap-3 mb-5"><h2 className="section-title">Thiết bị & tình trạng lỗi</h2><Laptop size={19} className="text-stone-500"/></header><div className="customer-device-detail"><div><h3>{req.device?.deviceName}</h3><p>{req.device?.brandName} · {req.device?.categoryName}</p><p className="code-text mt-2">Model: {req.device?.model}</p></div><div><p className="code-text">{req.device?.serialNumber}</p><div className="mt-2"><WarrantyBadge underWarranty={req.device?.underWarranty}/></div><p className="code-text mt-2">Đến {formatDate(req.device?.warrantyEndDate)}</p></div></div><div className="issue-report"><h3>Mô tả lỗi đã gửi</h3><p>{req.issueDescription}</p></div></section>
    <RepairAttachments requestId={req.id} />

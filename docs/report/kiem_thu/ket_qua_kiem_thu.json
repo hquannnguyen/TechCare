@@ -1,0 +1,222 @@
+{
+  "base": "http://localhost:8081",
+  "time": "14/12/2026 00:27",
+  "results": [
+    {
+      "tc": "TC-01",
+      "group": "Đăng ký",
+      "scenario": "Gửi kèm trường role = TECHNICIAN",
+      "expected": "400, không tạo tài khoản quyền cao",
+      "status": 400,
+      "actual": "400, tài khoản không được tạo — “Dữ liệu không hợp lệ. Kiểm tra trường bắt buộc, kiểu dữ liệu và giá trị được phép.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-02",
+      "group": "Đăng ký",
+      "scenario": "Email đã tồn tại (khác hoa/thường)",
+      "expected": "409, thông báo email đã dùng",
+      "status": 409,
+      "actual": "409 — “Email 'khach1@gmail.com' đã được sử dụng trong hệ thống.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-03",
+      "group": "Đăng nhập",
+      "scenario": "Sai mật khẩu",
+      "expected": "401, thông báo chung",
+      "status": 401,
+      "actual": "401 — “Email hoặc mật khẩu không chính xác”",
+      "pass": true
+    },
+    {
+      "tc": "TC-04",
+      "group": "Đăng xuất",
+      "scenario": "Dùng lại token sau khi đăng xuất",
+      "expected": "401",
+      "status": 401,
+      "actual": "401 — “Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-05",
+      "group": "Danh mục",
+      "scenario": "Khách hàng gọi API thêm hãng",
+      "expected": "403",
+      "status": 403,
+      "actual": "403 — “Bạn không có quyền thực hiện thao tác này”",
+      "pass": true
+    },
+    {
+      "tc": "TC-06",
+      "group": "Danh mục",
+      "scenario": "Thêm hãng trùng tên (khác hoa/thường)",
+      "expected": "409",
+      "status": 409,
+      "actual": "409 — “Hãng sản xuất 'aPPLE' đã tồn tại.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-07",
+      "group": "Thiết bị",
+      "scenario": "Serial trùng sau chuẩn hóa",
+      "expected": "409, không lộ chủ thiết bị",
+      "status": 409,
+      "actual": "409 — “Số serial 'W06-1214002755-A' đã được đăng ký cho một thiết bị khác trong hệ thống.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-08",
+      "group": "Thiết bị",
+      "scenario": "Ngày hết hạn trước ngày mua",
+      "expected": "400",
+      "status": 400,
+      "actual": "400 — “Ngày hết hạn bảo hành không được nhỏ hơn ngày mua thiết bị.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-09",
+      "group": "Thiết bị",
+      "scenario": "Khách A sửa/xóa thiết bị khách B",
+      "expected": "403",
+      "status": 403,
+      "actual": "403, PUT và DELETE đều bị chặn — “Bạn không có quyền chỉnh sửa thiết bị của khách hàng khác.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-10",
+      "group": "Gửi yêu cầu",
+      "scenario": "Tạo phiếu cho thiết bị người khác",
+      "expected": "403",
+      "status": 403,
+      "actual": "403 — “Bạn chỉ có thể gửi yêu cầu sửa chữa cho thiết bị thuộc sở hữu của mình.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-11",
+      "group": "Gửi yêu cầu",
+      "scenario": "Phiếu thứ hai khi đang có phiếu mở",
+      "expected": "409",
+      "status": 409,
+      "actual": "409 — “Thiết bị đang có yêu cầu chưa kết thúc.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-12",
+      "group": "Gửi yêu cầu",
+      "scenario": "Tạo phiếu hợp lệ",
+      "expected": "201, mã REQ-YYYYMM-NNNN, PENDING",
+      "status": 201,
+      "actual": "201, mã REQ-202612-10006, PENDING",
+      "pass": true
+    },
+    {
+      "tc": "TC-13",
+      "group": "Báo giá",
+      "scenario": "Chi phí âm",
+      "expected": "400",
+      "status": 400,
+      "actual": "400 — “Chi phí dự kiến phải lớn hơn hoặc bằng 0 estimatedCost: Chi phí dự kiến phải lớn hơn hoặc bằng 0”",
+      "pass": true
+    },
+    {
+      "tc": "TC-14",
+      "group": "Báo giá",
+      "scenario": "Thiết bị hết hạn nhưng chọn IN_WARRANTY",
+      "expected": "400",
+      "status": 400,
+      "actual": "400 — “Thiết bị đã hết thời hạn bảo hành. Vui lòng kiểm tra lại báo giá.”",
+      "pass": true
+    },
+    {
+      "tc": "TC-15",
+      "group": "Báo giá",
+      "scenario": "Báo giá lại phiếu đã QUOTED",
+      "expected": "400",
+      "status": 400,
+      "actual": "400 — “Chỉ có thể tiếp nhận và lập báo giá cho phiếu đang ở trạng thái 'Chờ tiếp nhận' (PENDING).”",
+      "pass": true
+    },
+    {
+      "tc": "TC-16",
+      "group": "Phản hồi",
+      "scenario": "KTV hoặc khách khác phản hồi thay",
+      "expected": "403",
+      "status": 403,
+      "actual": "403, KTV và khách khác đều bị chặn — “Bạn không có quyền thực hiện thao tác này”",
+      "pass": true
+    },
+    {
+      "tc": "TC-17",
+      "group": "Phản hồi",
+      "scenario": "Chủ phiếu ACCEPT",
+      "expected": "200, IN_PROGRESS / ACCEPTED",
+      "status": 200,
+      "actual": "200, IN_PROGRESS / ACCEPTED",
+      "pass": true
+    },
+    {
+      "tc": "TC-18",
+      "group": "Tiến độ",
+      "scenario": "IN_PROGRESS → DELIVERED (bỏ bước)",
+      "expected": "400",
+      "status": 400,
+      "actual": "400 — “Không thể chuyển trạng thái từ 'IN_PROGRESS' sang 'DELIVERED'. Quy trình hợp lệ: Đang sửa (IN_PROGRESS) -> Đã sửa xong (COMPLETED) -> Đã bàn giao (DELIVERED).”",
+      "pass": true
+    },
+    {
+      "tc": "TC-19",
+      "group": "Tiến độ",
+      "scenario": "COMPLETED rồi DELIVERED",
+      "expected": "200; completedAt giữ nguyên; đủ 5 log",
+      "status": 200,
+      "actual": "200 rồi 200, completedAt giữ nguyên, 5 log (PENDING → QUOTED → IN_PROGRESS → COMPLETED → DELIVERED)",
+      "pass": true
+    },
+    {
+      "tc": "TC-20",
+      "group": "Tra cứu",
+      "scenario": "Kết hợp tên khách + trạng thái",
+      "expected": "Chỉ trả phiếu thỏa cả hai điều kiện",
+      "status": 200,
+      "actual": "200, 4 phiếu, tất cả đúng khách và DELIVERED",
+      "pass": true
+    },
+    {
+      "tc": "TC-21",
+      "group": "Thống kê",
+      "scenario": "Khách hàng gọi API thống kê",
+      "expected": "403",
+      "status": 403,
+      "actual": "403 — “Bạn không có quyền thực hiện thao tác này”",
+      "pass": true
+    },
+    {
+      "tc": "TC-22",
+      "group": "Thống kê",
+      "scenario": "So sánh chỉ tiêu với dữ liệu thực",
+      "expected": "Đúng công thức bốn chỉ tiêu",
+      "status": 200,
+      "actual": "API: 12 phiếu, 5 hoàn thành, 8.0 giờ TB, 4,770,000 đ; tự tính: 12, 5, 8.00, 4,770,000 đ",
+      "pass": true
+    },
+    {
+      "tc": "TC-23",
+      "group": "Phản hồi",
+      "scenario": "Chủ phiếu REJECT",
+      "expected": "200, CANCELLED / REJECTED",
+      "status": 200,
+      "actual": "200, CANCELLED / REJECTED",
+      "pass": true
+    },
+    {
+      "tc": "TC-24",
+      "group": "Phân quyền",
+      "scenario": "Khách B mở chi tiết phiếu của khách A",
+      "expected": "403",
+      "status": 403,
+      "actual": "403 — “Bạn không có quyền xem phiếu sửa chữa của khách hàng khác.”",
+      "pass": true
+    }
+  ]
+}
