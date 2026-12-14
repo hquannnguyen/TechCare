@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../api/axiosClient';
 import BrandLogo from './BrandLogo';
 import Modal from './Modal';
+import NotificationBell from './NotificationBell';
 import { ConfirmProvider } from './ConfirmProvider';
 
 export default function AppLayout() {
@@ -59,10 +60,13 @@ export default function AppLayout() {
       <button className="btn-primary" onClick={closeGuide}>Đã hiểu</button>
     </section></Modal>}
     <div className="app-body"><header className="app-topbar"><div className="topbar-path"><button ref={mobileMenuRef} className="icon-button mobile-menu" aria-label="Mở điều hướng" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={21}/></button><span className="breadcrumb-root">TechCare</span><ChevronRight className="breadcrumb-root" size={14}/><span className="truncate">{title}</span></div>
-      <NavLink to="/profile" aria-label={`Mở hồ sơ cá nhân của ${user?.fullName||'bạn'}`} className={({isActive})=>`topbar-account ${isActive?'is-active':''}`}>
-        <span className="topbar-account-copy"><strong>{user?.fullName}</strong><small>{isTech?'Kỹ thuật viên':'Khách hàng'}</small></span>
-        <span className="avatar" aria-hidden="true">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
-      </NavLink>
+      <div className="topbar-actions">
+        <NotificationBell />
+        <NavLink to="/profile" aria-label={`Mở hồ sơ cá nhân của ${user?.fullName||'bạn'}`} className={({isActive})=>`topbar-account ${isActive?'is-active':''}`}>
+          <span className="topbar-account-copy"><strong>{user?.fullName}</strong><small>{isTech?'Kỹ thuật viên':'Khách hàng'}</small></span>
+          <span className="avatar" aria-hidden="true">{user?.fullName?.charAt(0)?.toUpperCase()}</span>
+        </NavLink>
+      </div>
     </header>
     <main id="main-content" tabIndex={-1} className="page-shell">
       <ConfirmProvider key={location.pathname}><div className="route-stage"><Outlet/></div></ConfirmProvider>

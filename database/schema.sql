@@ -114,3 +114,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email_normalized ON users(lower(trim(
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devices_serial_normalized ON customer_devices(upper(trim(serial_number)));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_brands_name_normalized ON brands(lower(trim(name)));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_categories_name_normalized ON device_categories(lower(trim(name)));
+
+-- Thông báo In-App theo vòng đời phiếu sửa chữa
+CREATE TABLE IF NOT EXISTS notifications (
+    id           BIGSERIAL PRIMARY KEY,
+    recipient_id BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    request_id   BIGINT      REFERENCES repair_requests(id) ON DELETE CASCADE,
+    type         VARCHAR(40) NOT NULL
+                 CHECK (type IN ('NEW_REQUEST','QUOTE_SENT','QUOTE_ACCEPTED','QUOTE_REJECTED','REPAIR_COMPLETED','DEVICE_DELIVERED')),
+    title        VARCHAR(160) NOT NULL,
+    message      TEXT         NOT NULL,
+    is_read      BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created ON notifications(recipient_id, created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_recipient_unread ON notifications(recipient_id) WHERE is_read = FALSE;

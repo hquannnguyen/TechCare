@@ -47,3 +47,10 @@ export const statisticsApi = {
   getOverview: () => axiosClient.get('/statistics/overview'),
   getMonthly: (year) => axiosClient.get('/statistics/monthly', { params: { year } }),
 };
+
+export const notificationApi = {
+  getFeed: (params = {}) => axiosClient.get('/notifications', { params }),
+  getUnreadCount: () => axiosClient.get('/notifications/unread-count'),
+  markAsRead: (id) => axiosClient.patch(`/notifications/${id}/read`),
+  markAllAsRead: () => axiosClient.patch('/notifications/read-all'),
+};
