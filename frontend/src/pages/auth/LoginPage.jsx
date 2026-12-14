@@ -5,11 +5,13 @@ import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import AuthSwitchLink from '../../components/AuthSwitchLink';
 import MotionIcon from '../../components/MotionIcon';
 import { useAuth } from '../../context/AuthContext';
+import { useWorkspaceLoader } from '../../components/WorkspaceLoader';
 import { extractErrorMessage } from '../../api/axiosClient';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const scene = useWorkspaceLoader();
   const [params] = useSearchParams();
   const [error,setError] = useState(params.get('expired') ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' : '');
   const [visible,setVisible] = useState(false);
@@ -19,8 +21,15 @@ export default function LoginPage() {
     if (submitting.current) return;
     submitting.current = true;
     setError('');
-    try { const user=await login(data); navigate(user.role==='TECHNICIAN'?'/tech/dashboard':'/customer/devices',{replace:true}); }
-    catch(err) { setError(extractErrorMessage(err)); }
+    try {
+      const user=await login(data);
+      // Like a stage curtain: the request runs on the button, the scene plays once it succeeded.
+      scene.show();
+      await scene.complete();
+      navigate(user.role==='TECHNICIAN'?'/tech/dashboard':'/customer/devices',{replace:true});
+      scene.hide();
+    }
+    catch(err) { scene.hide(); setError(extractErrorMessage(err)); }
     finally { submitting.current = false; }
   }
   return <>
@@ -30,11 +39,6 @@ export default function LoginPage() {
       if (submitting.current) { event.preventDefault(); return; }
       handleSubmit(submit)(event);
     }} noValidate className="login-form login-loading-region" aria-busy={isSubmitting}>
-      {isSubmitting && <div className="login-loading-panel" role="status" aria-live="polite">
-        <img src="/brand/logo-compact.png" width="64" height="64" alt="" className="login-loading-mark" />
-        <strong>Đang đăng nhập…</strong><p>Vui lòng chờ trong giây lát.</p>
-        <span className="login-loading-track" aria-hidden="true"><span /></span>
-      </div>}
       <div><label htmlFor="email" className="field-label">Email</label>
         <input id="email" type="email" autoComplete="username" readOnly={isSubmitting} className="input-field" placeholder="ban@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email?'email-error':undefined}
           {...register('email',{setValueAs: value => value?.trim().toLowerCase(),required:'Vui lòng nhập email',pattern:{value:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,message:'Email không hợp lệ'}})}/>
@@ -46,7 +50,7 @@ export default function LoginPage() {
           <button type="button" disabled={isSubmitting} className="password-toggle" aria-label={visible?'Ẩn mật khẩu':'Hiện mật khẩu'} aria-pressed={visible} onClick={()=>setVisible(!visible)}><MotionIcon active={visible} first={<Eye size={18}/>} second={<EyeOff size={18}/>} /></button>
         </div>{errors.password&&<p id="password-error" className="field-error">{errors.password.message}</p>}
       </div>
-      <button className="btn-primary login-submit w-full" disabled={isSubmitting}>{isSubmitting&&<LoaderCircle className="loading-spin" size={18}/>} {isSubmitting?'Đang đăng nhập…':'Đăng nhập'}{!isSubmitting&&<ArrowRight className="login-submit-arrow" size={17} aria-hidden="true"/>}</button>
+      <button className="btn-primary login-submit w-full" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting&&<LoaderCircle className="loading-spin" size={18}/>} {isSubmitting?'Đang đăng nhập…':'Đăng nhập'}{!isSubmitting&&<ArrowRight className="login-submit-arrow" size={17} aria-hidden="true"/>}</button>
     </form>
     <p className="auth-switch">Chưa có tài khoản? <AuthSwitchLink to="/register" disabled={isSubmitting}>Tạo tài khoản</AuthSwitchLink></p>
   </>;

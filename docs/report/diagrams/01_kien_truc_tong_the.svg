@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6F7C86"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#FFFFFF" stroke="#6F7C86" stroke-width="1.2"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="30" y="16" width="1140" height="240" rx="14" fill="#F5F6F7" stroke="#C9D1D7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52" y="46" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#5E6B75">MÁY NGƯỜI DÙNG</text>
+<rect x="60" y="60" width="1080" height="180" rx="12" fill="#EEF3F8" stroke="#7C98B3" stroke-width="1.5"/>
+<text x="600" y="92" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#1F2A33">Trình duyệt web — React SPA (React 18 · Vite 5 · Tailwind CSS 3)</text>
+<rect x="85" y="112" width="245" height="104" rx="10" fill="#FFFFFF" stroke="#7C98B3" stroke-width="1.5"/>
+<text x="207.5" y="159.8" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">React Router 6</text>
+<text x="207.5" y="184.8" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">ProtectedRoute theo vai trò</text>
+<rect x="347" y="112" width="245" height="104" rx="10" fill="#FFFFFF" stroke="#7C98B3" stroke-width="1.5"/>
+<text x="469.5" y="159.8" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">AuthContext</text>
+<text x="469.5" y="184.8" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">token + user (localStorage)</text>
+<rect x="609" y="112" width="245" height="104" rx="10" fill="#FFFFFF" stroke="#7C98B3" stroke-width="1.5"/>
+<text x="731.5" y="159.8" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Axios client</text>
+<text x="731.5" y="184.8" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">gắn Bearer JWT · xử lý 401</text>
+<rect x="871" y="112" width="245" height="104" rx="10" fill="#FFFFFF" stroke="#7C98B3" stroke-width="1.5"/>
+<text x="993.5" y="159.8" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Giao diện nghiệp vụ</text>
+<text x="993.5" y="184.8" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">React Hook Form · Recharts</text>
+<path d="M600,256 L600,304" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="633.0" y="271.8" width="174.0" height="20.2" rx="4" fill="#FFFFFF"/>
+<text x="720" y="286" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">HTTP · JSON · /api/*</text>
+<rect x="380" y="304" width="440" height="72" rx="10" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="600.0" y="335.8" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Vite dev server :5173</text>
+<text x="600.0" y="360.8" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">Phục vụ SPA · proxy /api → back-end :8080</text>
+<path d="M600,376 L600,426" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="630.1" y="391.8" width="319.8" height="20.2" rx="4" fill="#FFFFFF"/>
+<text x="790" y="406" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">REST API · Authorization: Bearer &lt;JWT&gt;</text>
+<rect x="30" y="426" width="1140" height="290" rx="14" fill="#FBF3EA" stroke="#C9935F" stroke-width="1.5"/>
+<text x="52" y="458" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#B4532A">BACK-END — Spring Boot 3.3 (Java 17) · cổng 8080</text>
+<rect x="55" y="478" width="250" height="124" rx="10" fill="#FFFFFF" stroke="#C9935F" stroke-width="1.5"/>
+<text x="180.0" y="526.6999999999999" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Security Filter Chain</text>
+<text x="180.0" y="550.3" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">JwtAuthenticationFilter</text>
+<text x="180.0" y="569.9" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">kiểm tra token thu hồi</text>
+<path d="M305,540 L335,540" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="335" y="478" width="250" height="124" rx="10" fill="#FFFFFF" stroke="#C9935F" stroke-width="1.5"/>
+<text x="460.0" y="526.6999999999999" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Controller</text>
+<text x="460.0" y="550.3" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">@PreAuthorize theo vai trò</text>
+<text x="460.0" y="569.9" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">@Valid DTO request</text>
+<path d="M585,540 L615,540" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="615" y="478" width="250" height="124" rx="10" fill="#FFFFFF" stroke="#C9935F" stroke-width="1.5"/>
+<text x="740.0" y="526.6999999999999" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Service</text>
+<text x="740.0" y="550.3" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">Quy tắc nghiệp vụ</text>
+<text x="740.0" y="569.9" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">State machine · IDOR · @Transactional</text>
+<path d="M865,540 L895,540" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="895" y="478" width="250" height="124" rx="10" fill="#FFFFFF" stroke="#C9935F" stroke-width="1.5"/>
+<text x="1020.0" y="526.6999999999999" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1F2A33">Repository</text>
+<text x="1020.0" y="550.3" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">Spring Data JPA</text>
+<text x="1020.0" y="569.9" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75">Specification · SQL thống kê</text>
+<rect x="55" y="626" width="250" height="48" rx="8" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="180" y="656" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#5E6B75">GlobalExceptionHandler</text>
+<rect x="335" y="626" width="250" height="48" rx="8" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="460" y="656" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#5E6B75">DtoMapper (Entity → DTO)</text>
+<rect x="615" y="626" width="250" height="48" rx="8" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="740" y="656" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#5E6B75">BCryptPasswordEncoder</text>
+<rect x="895" y="626" width="250" height="48" rx="8" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="1020" y="656" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#5E6B75">OpenAPI / Swagger UI</text>
+<text x="600" y="702" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">Thành phần dùng chung cho mọi tầng</text>
+<path d="M440,716 L440,770" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="473.0" y="733.8" width="174.0" height="20.2" rx="4" fill="#FFFFFF"/>
+<text x="560" y="748" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">JDBC · Hibernate ORM</text>
+<path d="M1020,716 L1020,770" fill="none" stroke="#6F7C86" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1051.3" y="733.8" width="117.3" height="20.2" rx="4" fill="#FFFFFF"/>
+<text x="1110" y="748" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">Đọc / ghi tệp</text>
+<rect x="140" y="770" width="600" height="110" rx="12" fill="#EEF5EF" stroke="#76A07F" stroke-width="1.5"/>
+<text x="440" y="806" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#1F2A33">PostgreSQL 16 (Docker Compose) · cổng 5432</text>
+<text x="440" y="836" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">8 bảng · PK/FK · UNIQUE · CHECK · chỉ mục</text>
+<text x="440" y="858" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">sequence sinh mã phiếu · bảng revoked_tokens</text>
+<rect x="860" y="770" width="310" height="110" rx="12" fill="#F5F6F7" stroke="#C9D1D7" stroke-width="1.5"/>
+<text x="1015" y="812" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#1F2A33">Thư mục uploads/</text>
+<text x="1015" y="842" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75">Ảnh, video đính kèm phiếu</text></svg>

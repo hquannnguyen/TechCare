@@ -1,58 +1,53 @@
-import {useForm} from 'react-hook-form';
-import { useEffect, useState } from 'react';
-import { Laptop, Search, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Search, RotateCcw, X } from 'lucide-react';
+import { TableSkeleton } from '../../components/Skeleton';
 import { deviceApi, categoryApi } from '../../api/endpoints';
 import { extractErrorMessage } from '../../api/axiosClient';
 import { useToast } from '../../context/ToastContext';
 import { formatDate } from '../../utils/format';
 import { WarrantyBadge } from '../../components/StatusBadge';
 import { EmptyState, ErrorState } from '../../components/Feedback';
+import { useDebouncedValue, useLiveQuery } from '../../hooks/useLiveQuery';
 
-const emptyFilters = { serialNumber: '', customerId: '', categoryId: '' };
+const BLANK = { serialNumber: '', customerId: '', categoryId: '' };
 
 export default function TechDevicesPage() {
   const toast = useToast();
-  const [devices, setDevices] = useState([]), [categories, setCategories] = useState([]);
-  const [query, setQuery] = useState(emptyFilters);
-  const [loading, setLoading] = useState(true), [error, setError] = useState('');
-  const {register, handleSubmit, reset, formState:{errors}} = useForm({defaultValues: emptyFilters});
+  const [categories, setCategories] = useState([]);
+  const [filters, setFilters] = useState(BLANK);
 
   useEffect(() => {
     categoryApi.getAll().then(res => setCategories(res.data)).catch(err => toast.error(extractErrorMessage(err)));
   }, [toast]);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError('');
-    const params = {};
-    if (query.serialNumber.trim()) params.serialNumber = query.serialNumber.trim();
-    if (query.customerId !== '') params.customerId = String(query.customerId).trim();
-    if (query.categoryId) params.categoryId = query.categoryId;
-    deviceApi.searchAll(params).then((d) => {
-      if (!active) return;
-      setDevices(d.data);
-    }).catch(err => {
-      if (active) setError(extractErrorMessage(err));
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
-  }, [query]);
+  const serialNumber = useDebouncedValue(filters.serialNumber.trim(), 300);
+  const customerId = useDebouncedValue(filters.customerId.trim(), 300);
+  const customerIdError = customerId !== '' && !(/^\d+$/.test(customerId) && Number.isSafeInteger(Number(customerId)) && Number(customerId) > 0)
+    ? 'Mã khách hàng phải là số nguyên dương hợp lệ' : '';
+  const params = useMemo(() => Object.fromEntries(Object.entries({ serialNumber, customerId, categoryId: filters.categoryId }).filter(([, v]) => v !== '')),
+    [serialNumber, customerId, filters.categoryId]);
+  const { data: devices, error, initial, refreshing, retry } = useLiveQuery(p => deviceApi.searchAll(p).then(res => res.data), params, JSON.stringify(params), !customerIdError);
 
-  function clearFilters() {
-    reset(emptyFilters);
-    setQuery({...emptyFilters});
-  }
+  const typing = filters.serialNumber.trim() !== serialNumber || filters.customerId.trim() !== customerId;
+  const busy = typing || refreshing;
+  const active = Object.values(filters).some(Boolean);
+  const list = devices || [];
+  const update = (field, value) => setFilters(f => ({ ...f, [field]: value }));
+  const clearButton = field => filters[field] && <button type="button" className="live-clear" aria-label="Xóa nội dung ô này" onClick={() => update(field, '')}><X size={14} /></button>;
+
   return <div className="space-y-6">
     <div className="page-heading"><div><h1>Hồ sơ thiết bị</h1><p>Tra cứu thiết bị, chủ sở hữu và thời hạn bảo hành.</p></div></div>
-    <form className="card p-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 items-end" noValidate onSubmit={handleSubmit(values => setQuery({...values}))}>
-      <div><label className="field-label" htmlFor="serial-filter">Số serial</label><input id="serial-filter" className="input-field" placeholder="Tìm theo serial…" maxLength={100} {...register('serialNumber')} /></div>
-      <div><label className="field-label" htmlFor="customer-filter">Mã khách hàng</label><input id="customer-filter" type="number" min="1" className="input-field" placeholder="Ví dụ: 2" aria-invalid={!!errors.customerId} {...register('customerId',{validate:v=>v===''||(/^\d+$/.test(String(v).trim())&&Number.isSafeInteger(Number(v))&&Number(v)>0)||'Mã khách hàng phải là số nguyên dương hợp lệ'})} />{errors.customerId&&<p className="field-error">{errors.customerId.message}</p>}</div>
-      <div><label className="field-label" htmlFor="category-filter">Loại thiết bị</label><select id="category-filter" className="input-field" {...register('categoryId')}><option value="">Tất cả loại</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-      <div className="flex gap-2"><button disabled={loading} className="btn-primary flex-1"><Search size={18} />Tìm kiếm</button><button type="button" aria-label="Xóa bộ lọc" className="btn-secondary" onClick={clearFilters}><RotateCcw size={18} /></button></div>
+    <form role="search" aria-label="Tìm hồ sơ thiết bị" className="card filter-panel" noValidate onSubmit={e => e.preventDefault()}>
+      <div className="filter-grid filter-grid-3">
+        <div><label className="field-label" htmlFor="serial-filter">Số serial</label><div className="live-input"><Search size={16} aria-hidden="true" /><input id="serial-filter" type="search" className="input-field font-mono" placeholder="Tìm theo serial…" maxLength={100} autoComplete="off" value={filters.serialNumber} onChange={e => update('serialNumber', e.target.value)} />{clearButton('serialNumber')}</div></div>
+        <div><label className="field-label" htmlFor="customer-filter">Mã khách hàng</label><div className="live-input"><Search size={16} aria-hidden="true" /><input id="customer-filter" inputMode="numeric" className="input-field font-mono" placeholder="Ví dụ: 2" autoComplete="off" aria-invalid={!!customerIdError} aria-describedby={customerIdError ? 'customer-filter-error' : undefined} value={filters.customerId} onChange={e => update('customerId', e.target.value)} />{clearButton('customerId')}</div>{customerIdError && <p id="customer-filter-error" className="field-error">{customerIdError}</p>}</div>
+        <div><label className="field-label" htmlFor="category-filter">Loại thiết bị</label><select id="category-filter" className="input-field" value={filters.categoryId} onChange={e => update('categoryId', e.target.value)}><option value="">Tất cả loại</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+      </div>
+      <div className="filter-actions"><span className="live-status" aria-live="polite">{busy && !customerIdError ? <><span className="live-dot is-busy" aria-hidden="true" />Đang tìm…</> : <><span className="live-dot" aria-hidden="true" />Kết quả tự cập nhật khi bạn nhập hoặc chọn bộ lọc.</>}</span>
+        <button type="button" disabled={!active} className="btn-secondary" onClick={() => setFilters(BLANK)}><RotateCcw size={16} />Đặt lại</button></div>
     </form>
-    {error ? <ErrorState message={error} onRetry={() => setQuery({...query})} /> : loading ? <div className="card h-64 animate-pulse" aria-label="Đang tải thiết bị" /> : !devices.length ? <EmptyState title="Không tìm thấy thiết bị" description="Thử đổi serial, mã khách hàng hoặc loại thiết bị." /> :
-      <div className="card overflow-hidden"><div className="px-6 py-4 border-b font-semibold">{devices.length} thiết bị</div><div className="overflow-x-auto"><table className="data-table device-table"><thead><tr><th>Thiết bị</th><th>Serial</th><th>Khách hàng</th><th>Ngày mua</th><th>Bảo hành</th></tr></thead><tbody>{devices.map(d => <tr key={d.id}><td data-label="Thiết bị"><strong>{d.deviceName}</strong><div className="text-stone-500 text-sm">{d.brandName} · {d.categoryName} · {d.model}</div></td><td data-label="Serial" className="code-text">{d.serialNumber}</td><td data-label="Khách hàng">{d.customerName}<div className="text-sm text-stone-500">Mã KH: {d.customerId}</div></td><td data-label="Ngày mua" className="code-text">{formatDate(d.purchaseDate)}</td><td data-label="Bảo hành"><WarrantyBadge underWarranty={d.underWarranty} /><div className="code-text text-stone-500 mt-1">Đến {formatDate(d.warrantyEndDate)}</div></td></tr>)}</tbody></table></div></div>}
+    {error ? <ErrorState message={extractErrorMessage(error)} onRetry={retry} /> : initial ? <div className="card overflow-hidden"><TableSkeleton rows={4} columns={5} label="Đang tải thiết bị…" /></div>
+      : <div className={`live-results ${busy || customerIdError ? 'is-stale' : ''}`} aria-busy={busy}>{!list.length ? <EmptyState title="Không tìm thấy thiết bị" description="Thử đổi serial, mã khách hàng hoặc loại thiết bị." /> :
+        <div className="card overflow-hidden"><header className="section-header"><h2 className="section-title">Danh sách thiết bị</h2>{!busy && !customerIdError && <span className="text-sm text-stone-500"><strong className="font-mono text-ink-950">{list.length}</strong> thiết bị</span>}</header><div className="overflow-x-auto"><table className="data-table device-table"><thead><tr><th>Thiết bị</th><th>Serial</th><th>Khách hàng</th><th>Ngày mua</th><th>Bảo hành</th></tr></thead><tbody>{list.map(d => <tr key={d.id}><td data-label="Thiết bị"><strong>{d.deviceName}</strong><div className="text-stone-500 text-sm">{d.brandName} · {d.categoryName} · {d.model}</div></td><td data-label="Serial" className="code-text">{d.serialNumber}</td><td data-label="Khách hàng">{d.customerName}<div className="text-sm text-stone-500">Mã KH: {d.customerId}</div></td><td data-label="Ngày mua" className="code-text">{formatDate(d.purchaseDate)}</td><td data-label="Bảo hành"><WarrantyBadge underWarranty={d.underWarranty} /><div className="code-text text-stone-500 mt-1">Đến {formatDate(d.warrantyEndDate)}</div></td></tr>)}</tbody></table></div></div>}</div>}
   </div>;
 }

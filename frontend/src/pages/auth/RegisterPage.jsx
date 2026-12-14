@@ -51,7 +51,7 @@ export default function RegisterPage() {
         <div><label htmlFor="confirmPassword" className="field-label">Nhập lại mật khẩu <span>*</span></label><input id="confirmPassword" type="password" autoComplete="new-password" className="input-field" placeholder="Xác nhận mật khẩu" {...a11y('confirmPassword')} {...register('confirmPassword',{required:'Vui lòng xác nhận mật khẩu',validate:value=>value===watch('password')||'Mật khẩu xác nhận không khớp'})}/>{fieldError('confirmPassword')}</div>
       </div>
       <div><label htmlFor="address" className="field-label">Địa chỉ liên hệ <span className="optional-label">Không bắt buộc</span></label><textarea id="address" rows={2} autoComplete="street-address" className="input-field" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" {...a11y('address')} {...register('address',{maxLength:{value:500,message:'Địa chỉ tối đa 500 ký tự'}})}/>{fieldError('address')}</div>
-      <button disabled={isSubmitting} className="btn-primary w-full">{isSubmitting&&<LoaderCircle size={18} className="loading-spin"/>}{isSubmitting?'Đang tạo tài khoản…':'Tạo tài khoản'}</button>
+      <button disabled={isSubmitting} aria-busy={isSubmitting} className="btn-primary w-full">{isSubmitting&&<LoaderCircle size={18} className="loading-spin"/>}{isSubmitting?'Đang tạo tài khoản…':'Tạo tài khoản'}</button>
     </form><p className="auth-switch">Đã có tài khoản? <AuthSwitchLink to="/login">Đăng nhập</AuthSwitchLink></p>
   </>;
 }

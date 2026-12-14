@@ -1,4 +1,5 @@
 import { ErrorState } from '../../components/Feedback';
+import { ListSkeleton } from '../../components/Skeleton';
 import Modal from '../../components/Modal';
 import { useConfirm } from '../../components/ConfirmProvider';
 import React, { useEffect, useRef, useState } from 'react';
@@ -190,7 +191,7 @@ export default function TechCategoriesPage() {
       </div>
 
 
-      {loadError?<ErrorState message={loadError} onRetry={loadAll}/>:loading?<div className="card p-10 text-stone-500" role="status">Đang tải danh mục…</div>:
+      {loadError?<ErrorState message={loadError} onRetry={loadAll}/>:loading?<ListSkeleton/>:
        <section className="card catalog-list">{(tab==='categories'?categories:brands).length===0?<p className="p-8 text-stone-500">Chưa có danh mục. Thêm mục đầu tiên để bắt đầu.</p>:(tab==='categories'?categories:brands).map(item=><article key={item.id} className="catalog-row">
         <span className="catalog-icon" aria-hidden="true">{tab==='categories'?<Layers size={23} strokeWidth={1.5}/>:<Tag size={23} strokeWidth={1.5}/>}</span>
         <div className="catalog-copy"><h2>{item.name}</h2><p>{item.description||'Chưa có mô tả'}</p>{item.warrantyPolicyNote&&<p className="catalog-policy"><span>Chính sách:</span> {item.warrantyPolicyNote}</p>}</div>
@@ -291,11 +292,11 @@ export default function TechCategoriesPage() {
                   Hủy
                 </button>
                 {catalogChanged ? (
-                  <button type="button" disabled={reloading} onClick={reloadCatalogItem} className="btn-primary">
+                  <button type="button" disabled={reloading} aria-busy={reloading} onClick={reloadCatalogItem} className="btn-primary">
                     {reloading ? 'Đang tải…' : 'Tải dữ liệu mới nhất'}
                   </button>
                 ) : (
-                  <button type="submit" disabled={isSubmitting} className="btn-primary">
+                  <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="btn-primary">
                     {isSubmitting ? 'Đang lưu...' : 'Lưu thông tin'}
                   </button>
                 )}

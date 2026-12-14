@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import { TableSkeleton } from '../../components/Skeleton';
 import {Link} from 'react-router-dom';
 import {ArrowUpRight,CalendarDays} from 'lucide-react';
 import {ResponsiveContainer,BarChart,Bar,XAxis,YAxis,Tooltip,CartesianGrid,AreaChart,Area,Legend} from 'recharts';
@@ -59,11 +60,11 @@ export default function TechDashboardPage() {
   const tooltip={borderRadius:8,border:'1px solid var(--chart-grid)',fontSize:12};
   return <div className="space-y-7 content-reveal">
    <PageHeading title="Tổng quan dịch vụ" description="Theo dõi hoạt động tiếp nhận, sửa chữa và báo giá đã được chấp thuận."/>
-   <section aria-label="Chỉ số toàn hệ thống">
+   <section aria-label="Chỉ số toàn hệ thống" aria-busy={!overview && !overviewError} data-loading={(!overview && !overviewError) || undefined}>
     {overviewError ? <ErrorState message={overviewError} onRetry={() => {
       setOverviewError('');
       setOverviewAttempt(value => value + 1);
-    }} /> : !overview ? <p role="status" className="card p-6 text-stone-500">Đang tải chỉ số toàn hệ thống…</p>
+    }} /> : !overview ? <div className="metric-strip" role="status"><span className="sr-only">Đang tải chỉ số toàn hệ thống…</span>{kpis.map(k=><div key={k.label} className="metric-item"><p>{k.label}</p><strong className={k.money?'metric-money':''}>—</strong><span>{k.sub}</span></div>)}</div>
       : <div className="metric-strip">{kpis.map(k=><div key={k.label} className="metric-item"><p>{k.label}</p><strong className={k.money?'metric-money':''}>{k.value}</strong><span>{k.sub}</span></div>)}</div>}
    </section>
    <section className="card chart-section"><header className="section-header"><div><h2 className="section-title">Hoạt động theo tháng</h2><p className="section-caption">Thống kê theo năm gửi yêu cầu. Các chỉ số phía trên tính trên toàn bộ dữ liệu.</p></div><div className="year-filter"><CalendarDays size={17}/><label htmlFor="stats-year" className="sr-only">Năm thống kê</label><select id="stats-year" value={year} onChange={e=>setYear(Number(e.target.value))} className="input-field font-mono">{reportYears.map(y=><option key={y}>{y}</option>)}</select></div></header>
@@ -82,7 +83,7 @@ export default function TechDashboardPage() {
     {pendingError ? <ErrorState message={pendingError} onRetry={() => {
       setPendingError('');
       setPendingAttempt(value => value + 1);
-    }} /> : !pendingList ? <p className="p-8 text-stone-500" role="status">Đang tải phiếu chờ tiếp nhận…</p>
+    }} /> : !pendingList ? <TableSkeleton rows={3} columns={6} label="Đang tải phiếu chờ tiếp nhận…"/>
       : pendingList.length ? <RequestList requests={pendingList} technician/>
         : <p className="p-8 text-stone-500">Không có yêu cầu đang chờ tiếp nhận.</p>}
    </section>

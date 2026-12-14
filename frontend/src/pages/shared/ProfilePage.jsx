@@ -84,7 +84,7 @@ export default function ProfilePage() {
        ) : (
          <button type="button" className="btn-secondary w-full sm:w-auto" disabled={isSubmitting || (!isDirty && !serverError)} onClick={() => { reset(); setServerError(''); }}>Khôi phục thông tin đã lưu</button>
        )}
-       <button type="submit" className="btn-primary" disabled={isSubmitting || profileChanged}><Save size={17}/>{isSubmitting?'Đang lưu…':'Lưu thay đổi'}</button></div>
+       <button type="submit" className="btn-primary" disabled={isSubmitting || profileChanged} aria-busy={isSubmitting}><Save size={17}/>{isSubmitting?'Đang lưu…':'Lưu thay đổi'}</button></div>
     </form>
    </section>
   </div>

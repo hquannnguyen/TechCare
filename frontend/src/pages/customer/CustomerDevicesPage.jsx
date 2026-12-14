@@ -225,7 +225,7 @@ export default function CustomerDevicesPage() {
   
  return (<div className="space-y-6"><PageHeading title="Thiết bị của tôi" description="Lưu thông tin thiết bị, theo dõi bảo hành và gửi yêu cầu khi cần sửa chữa."><button onClick={openCreateModal} className="btn-primary"><Plus size={17}/>Đăng ký thiết bị</button></PageHeading>
   <div className="device-toolbar"><div className="relative"><label htmlFor="device-search" className="sr-only">Tìm thiết bị</label><Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500" size={17}/><input id="device-search" className="input-field pl-10" value={keyword} onChange={e=>setKeyword(e.target.value)} placeholder="Tên thiết bị, serial, hãng hoặc model"/></div><span><strong className="font-mono">{filtered.length}</strong> thiết bị</span></div>
-  {loadError?<ErrorState message={loadError} onRetry={loadData}/>:loading?<PageLoading label="Đang tải thiết bị…" />:filtered.length===0?<div className="card empty-panel"><Laptop size={32} strokeWidth={1.3}/><h2>{keyword?'Không tìm thấy thiết bị phù hợp':'Chưa có thiết bị nào'}</h2><p>{keyword?'Thử tìm bằng tên, hãng hoặc một phần số serial.':'Đăng ký thiết bị để quản lý bảo hành và gửi yêu cầu sửa chữa.'}</p>{keyword?<button className="btn-secondary" onClick={()=>setKeyword('')}>Xóa tìm kiếm</button>:<button className="btn-primary" onClick={openCreateModal}><Plus size={16}/>Đăng ký thiết bị đầu tiên</button>}</div>:
+  {loadError?<ErrorState message={loadError} onRetry={loadData}/>:loading?<PageLoading heading={false} label="Đang tải thiết bị…" />:filtered.length===0?<div className="card empty-panel"><Laptop size={32} strokeWidth={1.3}/><h2>{keyword?'Không tìm thấy thiết bị phù hợp':'Chưa có thiết bị nào'}</h2><p>{keyword?'Thử tìm bằng tên, hãng hoặc một phần số serial.':'Đăng ký thiết bị để quản lý bảo hành và gửi yêu cầu sửa chữa.'}</p>{keyword?<button className="btn-secondary" onClick={()=>setKeyword('')}>Xóa tìm kiếm</button>:<button className="btn-primary" onClick={openCreateModal}><Plus size={16}/>Đăng ký thiết bị đầu tiên</button>}</div>:
    <div className="device-grid content-reveal">{filtered.map(dev=><article key={dev.id} className="card device-card"><header><span className="device-symbol"><Laptop size={28} strokeWidth={1.3}/></span><WarrantyBadge underWarranty={dev.underWarranty}/></header><div className="device-name"><h2>{dev.deviceName}</h2><p>{dev.brandName} · {dev.categoryName}</p></div>
     <dl className="device-facts"><div><dt>Model</dt><dd className="code-text">{dev.model}</dd></div><div><dt>Số serial</dt><dd><button className="serial-copy code-text" onClick={()=>copySerial(dev.serialNumber)} aria-label={`Sao chép serial ${dev.serialNumber}`}>{dev.serialNumber}<Copy size={13}/></button></dd></div><div><dt>Ngày mua</dt><dd className="code-text">{formatDate(dev.purchaseDate)}</dd></div><div><dt>Hạn bảo hành</dt><dd className="code-text">{formatDate(dev.warrantyEndDate)}</dd></div></dl>
     {dev.hasRequests && <p className="text-xs text-stone-600">{dev.openRequestCode
@@ -370,11 +370,11 @@ export default function CustomerDevicesPage() {
                   Hủy bỏ
                 </button>
                 {refreshRequired ? (
-                  <button type="button" disabled={reloading} onClick={reloadEditedDevice} className="btn-primary">
+                  <button type="button" disabled={reloading} aria-busy={reloading} onClick={reloadEditedDevice} className="btn-primary">
                     {reloading ? 'Đang tải…' : 'Tải thông tin mới nhất'}
                   </button>
                 ) : (
-                  <button type="submit" disabled={isSubmitting} className="btn-primary">
+                  <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="btn-primary">
                     {isSubmitting ? 'Đang lưu...' : editing ? 'Lưu cập nhật' : 'Đăng ký thiết bị'}
                   </button>
                 )}
