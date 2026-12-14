@@ -1,789 +1,1029 @@
-# Đặc tả yêu cầu phần mềm quản lý bảo hành và sửa chữa thiết bị điện tử
+# Đặc tả yêu cầu phần mềm
+**TechCare — Quản lý bảo hành và sửa chữa thiết bị điện tử**
 
-**Tên dự án:** TechCare — Đề 16  
-**Mã tài liệu:** SRS-DE16  
-**Phiên bản:** 1.0 — ngày 29/11/2026  
-**Công nghệ đã chọn:** React, Java Spring Boot, PostgreSQL  
-**Đối tượng sử dụng:** Nhóm phát triển, người kiểm thử và giảng viên đánh giá.
-
-Tài liệu quy định hành vi của website từ đăng ký tài khoản, đăng ký thiết bị, gửi yêu cầu, kiểm tra và báo giá đến sửa chữa, bàn giao và thống kê. Đây là cơ sở triển khai và nghiệm thu; các tiêu chí kiểm thử trong tài liệu là kết quả mong đợi, không phải kết quả chạy thử đã đạt.
-
-## 1 Mục đích và phạm vi
-
-### 1.1 Mục tiêu
-
-- Khách hàng tự quản lý thông tin liên hệ, thiết bị và lịch sử sửa chữa của mình.
-- Nhân viên kỹ thuật quản lý hãng, loại thiết bị, yêu cầu tiếp nhận, kết quả kiểm tra, báo giá và tiến độ.
-- Chỉ thực hiện sửa chữa sau khi chủ yêu cầu chấp nhận báo giá.
-- Lưu người thực hiện, thời điểm và ghi chú cho mỗi sự kiện chuyển trạng thái.
-- Cung cấp tra cứu nhiều điều kiện và bốn chỉ tiêu thống kê đúng đề bài.
-- Kiểm tra xác thực, vai trò, quyền sở hữu dữ liệu và quy tắc nghiệp vụ tại máy chủ.
-
-### 1.2 Phạm vi bắt buộc theo đề bài
-
-| Mã nguồn | Nhóm yêu cầu | Kết quả cần cung cấp |
-|---|---|---|
-| SRC-01 | Tài khoản và hồ sơ | Đăng ký, đăng nhập, đăng xuất, thông tin liên hệ, lịch sử yêu cầu |
-| SRC-02 | Danh mục thiết bị | Thêm và sửa hãng; thêm và sửa loại có tên, mô tả, thông tin bảo hành tham khảo |
-| SRC-03 | Thiết bị khách hàng | Đăng ký tên, hãng, loại, model, serial duy nhất, ngày mua, thời hạn bảo hành |
-| SRC-04 | Yêu cầu sửa chữa | Chọn thiết bị, mô tả lỗi, mức độ ảnh hưởng; sinh mã, thời điểm, trạng thái Chờ tiếp nhận |
-| SRC-05 | Tiếp nhận và báo giá | Kết quả kiểm tra, nguyên nhân, chi phí, trạng thái bảo hành; khách đồng ý hoặc từ chối |
-| SRC-06 | Tiến độ | Đang sửa, Đã sửa xong, Đã bàn giao; lưu thời điểm và ghi chú; khách chỉ xem phiếu của mình |
-| SRC-07 | Tra cứu và thống kê | Tra cứu mã, khách hàng, loại, trạng thái; thống kê tháng, hoàn thành, thời gian trung bình, chi phí được chấp nhận |
-| SRC-08 | Yêu cầu chung | Full-stack, REST API, băm mật khẩu, duy trì và kết thúc đăng nhập, ít nhất hai vai trò, kiểm tra dữ liệu và lý do từ chối |
-
-### 1.3 Các quyết định nghiệp vụ đề xuất
-
-Đề bài chưa chốt các chi tiết sau. Phiên bản SRS này dùng các quyết định dưới đây làm cơ sở triển khai; nhóm có thể điều chỉnh và tăng phiên bản tài liệu khi thống nhất khác.
-
-| Mã | Quyết định áp dụng |
+| Thông tin | Giá trị |
 |---|---|
-| ASM-01 | Có đúng hai vai trò CUSTOMER và TECHNICIAN. Tài khoản nhân viên được khởi tạo bằng seed hoặc thao tác quản trị vận hành, không có đăng ký công khai cho nhân viên. |
-| ASM-02 | Dùng JWT và cơ chế thu hồi token phía máy chủ. Không bổ sung refresh token ở phạm vi cơ sở. Thời hạn token đề xuất 24 giờ. |
-| ASM-03 | Gộp tiếp nhận, kiểm tra và phát hành báo giá thành một lần lưu. Chưa có trạng thái riêng Đã tiếp nhận hoặc Đang kiểm tra. |
-| ASM-04 | Khách chấp nhận báo giá thì phiếu chuyển sang Đang sửa. Trạng thái này bao gồm việc đã được phép thực hiện sửa chữa; không khẳng định thao tác sửa vật lý bắt đầu ngay lúc khách bấm đồng ý. |
-| ASM-05 | Khách từ chối báo giá thì phiếu kết thúc ở CANCELLED, hiển thị Đã từ chối sửa chữa. Không mở lại hoặc báo giá lại trong phiên bản cơ sở. |
-| ASM-06 | Mỗi phiếu có một báo giá; báo giá đã phát hành không chỉnh sửa. Muốn hỗ trợ điều chỉnh báo giá cần mở rộng quản lý phiên bản và xin chấp thuận lại. |
-| ASM-07 | Một thiết bị chỉ có tối đa một phiếu chưa kết thúc; phải DELIVERED hoặc CANCELLED mới tạo phiếu tiếp theo. |
-| ASM-08 | Tiền tệ VND, không quản lý thanh toán. Chi phí được chấp nhận là giá trị báo giá khách đã đồng ý, không phải doanh thu đã thu tiền. |
-| ASM-09 | Ngày hết hạn bảo hành có hiệu lực đến hết ngày ghi nhận. Kiểm tra thời hạn tại thời điểm lập báo giá; nhân viên xác nhận phạm vi áp dụng theo tình trạng thực tế. |
-| ASM-10 | Tổng quan thống kê lấy toàn bộ dữ liệu; biểu đồ tháng lọc theo năm gửi yêu cầu. Thời gian xử lý tính từ gửi yêu cầu đến sửa xong, bao gồm thời gian khách chờ/duyệt báo giá. |
-| ASM-11 | Cho sửa hoặc xóa thiết bị khi chưa từng có phiếu; khóa thông tin định danh và bảo hành sau khi đã có phiếu để giữ lịch sử. Xóa danh mục chỉ khi chưa được sử dụng. |
-| ASM-12 | Thời gian nghiệp vụ dùng Asia/Ho_Chi_Minh (UTC+7); thời điểm hệ thống lưu thống nhất UTC, trả ISO 8601 có múi giờ. |
+| Đề tài | Đề 16 |
+| Mã tài liệu | SRS-DE16 |
+| Phiên bản | 2.2, ngày 13/12/2026 |
+| Phiên bản hệ thống đối chiếu | Nhánh develop, commit `8f59720` |
+| Công nghệ | React, Java Spring Boot, PostgreSQL |
+| Độc giả | Nhóm phát triển, người kiểm thử và giảng viên |
 
-### 1.4 Ngoài phạm vi cơ sở
+TechCare quản lý một lượt sửa chữa từ khi khách đăng ký thiết bị đến khi kỹ thuật viên bàn giao. Tài liệu quy định dữ liệu cần nhập, quyền truy cập, chuyển trạng thái, cách tính chỉ số và điều kiện nghiệm thu.
 
-Thanh toán trực tuyến, xuất hóa đơn, quản lý kho linh kiện, mua bán thiết bị, tích hợp bảo hành hãng, SMS/email, quên mật khẩu qua email, tải ảnh/tệp, nhiều chi nhánh, phân công nhân viên theo ca và vai trò quản trị riêng. Khách tự hủy phiếu trước báo giá, đánh giá dịch vụ, xuất Excel/PDF và bảo hành lại sau sửa là chức năng mở rộng, không phải điều kiện nghiệm thu đề bài.
+## Mục lục
 
-### 1.5 Ràng buộc học phần
-
-Nhóm tối đa ba sinh viên; phần lớn chức năng hoàn thành trước buổi thi. Mỗi thành viên cần hiểu luồng xuyên suốt React → API → xử lý nghiệp vụ → PostgreSQL và tham gia phần mở rộng trong 20 phút. Báo cáo học phần được soạn bằng Word, nộp PDF khoảng 20–25 trang, có thông tin thành viên, phân công, thiết kế, kỹ thuật, triển khai, kết quả và kiểm thử. SRS là đầu vào của báo cáo, không thay cho toàn bộ báo cáo kết quả.
-
-## 2 Tổng quan hệ thống
-
-### 2.1 Bối cảnh nghiệp vụ
-
-Hệ thống được xây dựng mới theo đề bài; chưa quy định quy trình thủ công hiện tại. Nhu cầu chính là kết nối thông tin thiết bị, chủ sở hữu và tiến độ sửa chữa, giúp khách biết kết quả kiểm tra và chủ động quyết định chi phí trước khi nhân viên sửa.
-
-### 2.2 Kiến trúc dự kiến
-
-```text
-Khách hàng hoặc nhân viên
-          |
-          v
-React SPA với biểu mẫu và giao diện theo vai trò
-          | REST API bằng JSON qua HTTPS
-          v
-Spring Boot
-  Security -> Controller/DTO -> Service nghiệp vụ -> Repository/JPA
-          |
-          v
-PostgreSQL với khóa ngoại, UNIQUE, CHECK và giao dịch
-```
-
-React chịu trách nhiệm hiển thị và kiểm tra sớm trên biểu mẫu. Spring Boot là nơi quyết định quyền truy cập, quyền sở hữu, tính hợp lệ của dữ liệu và chuyển trạng thái. PostgreSQL lưu dữ liệu bền vững và thực thi các ràng buộc toàn vẹn. Không cho trình duyệt kết nối trực tiếp cơ sở dữ liệu. Các quy tắc phải tập trung ở tầng Service để hỗ trợ bổ sung chức năng trong buổi thi.
-
-### 2.3 Tác nhân
-
-| Tác nhân | Mục tiêu | Phạm vi |
+| Mục | Nội dung | Trang Word |
 |---|---|---|
-| Khách chưa đăng nhập | Tạo tài khoản hoặc đăng nhập | Các API xác thực công khai |
-| CUSTOMER | Quản lý thông tin, đăng ký thiết bị, gửi yêu cầu, quyết định báo giá, theo dõi | Chỉ dữ liệu thuộc tài khoản hiện tại |
-| TECHNICIAN | Quản lý danh mục, kiểm tra, báo giá, cập nhật tiến độ, tra cứu và thống kê | Toàn bộ phiếu và thiết bị phục vụ nghiệp vụ |
-| Hệ thống | Sinh mã, thời điểm, bảo vệ dữ liệu, lưu nhật ký, tính thống kê | Tự động theo giao dịch hợp lệ |
-
-## 3 Phân quyền
-
-| Thao tác | Chưa đăng nhập | CUSTOMER | TECHNICIAN |
-|---|---|---|---|
-| Đăng ký tài khoản khách | Có | Không cần | Không cần |
-| Đăng nhập | Có | Có | Có |
-| Đăng xuất, xem và sửa hồ sơ | Không | Của mình | Của mình |
-| Xem hãng và loại | Không | Có | Có |
-| Thêm, sửa, xóa danh mục chưa dùng | Không | Không | Có |
-| Đăng ký, sửa, xóa thiết bị theo điều kiện | Không | Của mình | Không |
-| Tra cứu toàn bộ thiết bị | Không | Không | Có |
-| Tạo phiếu | Không | Cho thiết bị của mình | Không |
-| Xem danh sách, chi tiết, lịch sử phiếu | Không | Của mình | Tất cả |
-| Kiểm tra và phát hành báo giá | Không | Không | Có |
-| Chấp nhận hoặc từ chối báo giá | Không | Phiếu của mình | Không |
-| Cập nhật sửa xong, bàn giao | Không | Không | Có |
-| Xem thống kê toàn hệ thống | Không | Không | Có |
-| Đổi vai trò qua API hồ sơ/đăng ký | Không | Không | Không |
-
-**BR-01:** Vai trò, userId và customerId dùng kiểm tra quyền phải lấy từ danh tính đã được máy chủ xác thực. Không tin dữ liệu gửi từ React. Sai vai trò hoặc sai chủ sở hữu trả 403; phản hồi không tiết lộ nội dung tài nguyên bị từ chối.
-
-**BR-02:** Việc ẩn menu hoặc bảo vệ route React chỉ hỗ trợ trải nghiệm. Mọi API đọc/ghi đều phải tự kiểm tra quyền. Danh sách của khách không nhận customerId để đổi phạm vi xem.
-
-**BR-03:** Nhân viên được xem thông tin liên hệ cần thiết để xử lý phiếu; không được xem mật khẩu, passwordHash hoặc token của khách. Nhân viên không có quyền đồng ý báo giá thay khách.
-
-## 4 Quy trình và trạng thái nghiệp vụ
-
-### 4.1 Luồng tổng thể
-
-1. Khách đăng ký hoặc đăng nhập, hoàn thiện thông tin liên hệ.
-2. Khách chọn hãng và loại, đăng ký thiết bị với serial duy nhất.
-3. Khách chọn thiết bị, mô tả lỗi và mức độ ảnh hưởng rồi gửi yêu cầu.
-4. Máy chủ sinh mã, thời điểm gửi, PENDING và nhật ký đầu tiên.
-5. Nhân viên mở phiếu, kiểm tra thiết bị, ghi kết quả, nguyên nhân, trạng thái bảo hành và chi phí.
-6. Nhân viên phát hành báo giá; phiếu thành QUOTED, báo giá PENDING_APPROVAL.
-7. Khách đọc báo giá và quyết định. ACCEPT chuyển IN_PROGRESS; REJECT chuyển CANCELLED.
-8. Nhân viên ghi kết quả sửa và chuyển COMPLETED; máy chủ lưu thời điểm hoàn thành.
-9. Sau khi giao thiết bị cho khách, nhân viên chuyển DELIVERED và ghi chú bàn giao.
-10. Lịch sử được bảo toàn; các chỉ tiêu thống kê phản ánh dữ liệu đã ghi nhận thành công.
-
-### 4.2 Trạng thái phiếu
-
-| Giá trị | Hiển thị | Ý nghĩa | Kết thúc |
-|---|---|---|---|
-| PENDING | Chờ tiếp nhận | Đã gửi, chưa phát hành báo giá | Không |
-| QUOTED | Chờ duyệt báo giá | Đã có kết quả kiểm tra và báo giá | Không |
-| IN_PROGRESS | Đang sửa | Khách đã đồng ý và cho phép sửa chữa | Không |
-| COMPLETED | Đã sửa xong | Hoàn tất kỹ thuật, chờ bàn giao | Không |
-| DELIVERED | Đã bàn giao | Đã trả thiết bị cho khách | Có |
-| CANCELLED | Đã từ chối sửa chữa | Khách từ chối báo giá | Có |
-
-### 4.3 Ma trận chuyển trạng thái
-
-| Từ | Sự kiện và người thực hiện | Sang | Điều kiện và dữ liệu bắt buộc |
-|---|---|---|---|
-| Chưa tồn tại | Khách gửi yêu cầu | PENDING | Thiết bị của khách; dữ liệu hợp lệ; không có phiếu đang mở |
-| PENDING | Nhân viên phát hành báo giá | QUOTED | inspectionResult, rootCause, warrantyStatus, estimatedCost |
-| QUOTED | Chủ phiếu ACCEPT | IN_PROGRESS | quoteStatus=PENDING_APPROVAL; chuyển quoteStatus=ACCEPTED |
-| QUOTED | Chủ phiếu REJECT | CANCELLED | quoteStatus=PENDING_APPROVAL; chuyển quoteStatus=REJECTED |
-| IN_PROGRESS | Nhân viên xác nhận sửa xong | COMPLETED | Báo giá ACCEPTED; ghi chú kết quả sửa; lưu completedAt |
-| COMPLETED | Nhân viên xác nhận bàn giao | DELIVERED | Ghi chú bàn giao |
-
-**BR-04:** Không chuyển lùi, bỏ qua bước, chuyển sang chính trạng thái hiện tại hoặc sửa phiếu đã kết thúc. Không xóa phiếu. Sai bước trả 400 với lý do; xung đột do cập nhật đồng thời trả 409.
-
-**BR-05:** Mỗi lần chuyển lưu nhật ký cùng giao dịch với phiếu. Nếu ghi nhật ký thất bại, toàn bộ thay đổi bị rollback. Sự kiện chấp nhận/từ chối phải ghi đúng người thực hiện là khách.
-
-**BR-06:** Một thiết bị có thể có nhiều phiếu theo thời gian, nhưng không có hai phiếu thuộc PENDING, QUOTED, IN_PROGRESS hoặc COMPLETED cùng lúc.
-
-**BR-07:** Nhật ký chỉ được thêm, không có API sửa/xóa. Hiển thị tăng dần theo createdAt, rồi id để phân biệt sự kiện cùng thời điểm.
-
-### 4.4 Các enum khác
-
-| Trường | Giá trị | Hiển thị |
-|---|---|---|
-| role | CUSTOMER / TECHNICIAN | Khách hàng / Nhân viên kỹ thuật |
-| severity | LOW / MEDIUM / HIGH / CRITICAL | Nhẹ / Trung bình / Nặng / Nghiêm trọng |
-| quoteStatus | NOT_QUOTED / PENDING_APPROVAL / ACCEPTED / REJECTED | Chưa báo giá / Chờ phản hồi / Đã chấp nhận / Đã từ chối |
-| warrantyStatus | IN_WARRANTY / OUT_OF_WARRANTY | Thuộc bảo hành / Không thuộc bảo hành |
-
-LOW: chức năng phụ bị ảnh hưởng, vẫn dùng được. MEDIUM: sử dụng bị hạn chế. HIGH: chức năng chính không hoạt động. CRITICAL: không sử dụng được hoặc khách báo dấu hiệu nguy hiểm. Mức độ là thông tin khách khai báo để hỗ trợ ưu tiên, không tự động thay đổi trạng thái hoặc chi phí.
-
-Enum lưu và trả dưới dạng mã viết hoa. Giá trị không hợp lệ bị từ chối 400; giao diện không tự gán một trạng thái khác. warrantyStatus là null trước khi kiểm tra và phải có giá trị khi phát hành báo giá.
-
-## 5 Yêu cầu chức năng chi tiết
-
-Mọi chức năng dưới đây áp dụng ma trận quyền ở mục 3, dữ liệu ở mục 6 và hợp đồng API ở mục 9. Mức ưu tiên P0 là bắt buộc để nghiệm thu đề bài; P1 là hoàn thiện đề xuất.
-
-### FR-01 Đăng ký tài khoản khách hàng P0
-
-**Tác nhân:** Khách chưa đăng nhập. **Tiền điều kiện:** Email chưa được sử dụng.
-
-**Luồng chính:** Mở đăng ký → nhập họ tên, email, mật khẩu, xác nhận mật khẩu, điện thoại, địa chỉ → React kiểm tra → máy chủ chuẩn hóa email, kiểm tra trùng, băm mật khẩu → tạo CUSTOMER đang hoạt động → thông báo thành công. Có thể đăng nhập ngay bằng token trả về theo hợp đồng hiện có.
-
-**Hậu điều kiện:** Một tài khoản tồn tại, mật khẩu không lưu rõ. Mật khẩu xác nhận chỉ dùng tại giao diện, không lưu cơ sở dữ liệu.
-
-**Ngoại lệ:** Email trùng trả 409; thiếu/sai dữ liệu trả 400; mật khẩu xác nhận không khớp thì biểu mẫu không gửi. Body có role hoặc isActive không được làm thay đổi quyền; hợp đồng đích từ chối field ngoài danh sách cho phép.
-
-### FR-02 Đăng nhập P0
-
-**Tác nhân:** Khách hoặc nhân viên. **Tiền điều kiện:** Có tài khoản hoạt động.
-
-**Luồng chính:** Nhập email và mật khẩu → máy chủ xác minh hash → cấp token chứa định danh và thời điểm hết hạn → React tải hồ sơ và chuyển đến màn hình theo vai trò.
-
-**Hậu điều kiện:** Các API cần xác thực nhận token hợp lệ. **Ngoại lệ:** Sai email/mật khẩu trả chung “Email hoặc mật khẩu không đúng”; tài khoản không hoạt động không được đăng nhập. Token hết hạn hoặc bị sửa bị từ chối, người dùng cần đăng nhập lại. Không ghi mật khẩu hoặc token đầy đủ vào log.
-
-### FR-03 Đăng xuất P0
-
-**Tác nhân:** Người đã đăng nhập. **Luồng chính:** Chọn đăng xuất → máy chủ thu hồi token hiện tại đến thời điểm hết hạn → React xóa thông tin đăng nhập và dữ liệu cá nhân trong bộ nhớ → chuyển về đăng nhập.
-
-**Hậu điều kiện:** Dùng lại token đó để gọi API phải nhận 401, kể cả khi máy chủ khởi động lại. Token ở phiên đăng nhập khác không bị thu hồi trong phạm vi chức năng này.
-
-**Ngoại lệ:** Mất kết nối trước khi máy chủ xác nhận thì hiển thị “Chưa xác nhận đăng xuất với máy chủ, vui lòng thử lại”; không tuyên bố token đã bị vô hiệu hóa. Với token hết hạn/đã thu hồi, React xóa trạng thái và coi phiên đã kết thúc.
-
-### FR-04 Xem và cập nhật hồ sơ P0
-
-**Tác nhân:** Người đã đăng nhập. **Luồng chính:** Tải hồ sơ của danh tính hiện tại → sửa họ tên, điện thoại, địa chỉ → kiểm tra và lưu → hiển thị dữ liệu mới.
-
-**Hậu điều kiện:** Chỉ hồ sơ của người thực hiện thay đổi. Email và vai trò chỉ đọc ở phiên bản này. **Ngoại lệ:** Field không hợp lệ trả lỗi tại field; gửi userId, role, email hoặc passwordHash qua cập nhật hồ sơ bị từ chối. Thay đổi thông tin liên hệ không đổi chủ sở hữu phiếu.
-
-### FR-05 Quản lý hãng sản xuất P0
-
-**Tác nhân:** Nhân viên. **Tiền điều kiện:** Đã đăng nhập đúng vai trò.
-
-**Luồng chính:** Xem danh sách → chọn thêm hoặc sửa → nhập tên, mô tả → kiểm tra tên duy nhất → lưu → danh sách và lựa chọn hãng được cập nhật.
-
-**Ngoại lệ:** Tên rỗng/quá dài trả 400; trùng tên sau chuẩn hóa trả 409; sửa id không tồn tại trả 404. Xóa hãng chưa dùng là P1; hãng đã có thiết bị tham chiếu không được xóa, trả 409. Khách chỉ được đọc.
-
-### FR-06 Quản lý loại thiết bị P0
-
-**Tác nhân:** Nhân viên. **Luồng chính:** Xem danh sách → thêm/sửa tên, mô tả, số tháng bảo hành tham khảo và ghi chú chính sách → lưu.
-
-**Quy tắc:** Số tháng từ 0 đến 120. Thông tin tham khảo dùng gợi ý khi đăng ký thiết bị, không ghi đè bảo hành của thiết bị đã tồn tại và không tự quyết định miễn phí sửa chữa.
-
-**Ngoại lệ:** Trùng tên 409; số tháng âm hoặc quá 120 trả 400. Xóa loại chưa dùng là P1; có thiết bị tham chiếu thì từ chối 409.
-
-### FR-07 Đăng ký thiết bị P0
-
-**Tác nhân:** Khách hàng. **Tiền điều kiện:** Hãng và loại tồn tại.
-
-**Luồng chính:** Nhập tên, hãng, loại, model, serial, ngày mua, ngày hết hạn bảo hành → kiểm tra → máy chủ gán customerId từ token → chuẩn hóa serial → lưu → hiển thị trong Thiết bị của tôi.
-
-**BR-08:** Serial được trim và chuyển chữ hoa trước khi so sánh/lưu; tính duy nhất toàn hệ thống. “ sn-001 ” và “SN-001” là một serial. Trùng serial không tiết lộ thông tin chủ thiết bị đang có.
-
-**BR-09:** Ngày mua không sau ngày hiện tại; ngày hết hạn không trước ngày mua. Nếu chọn bảo hành 0 tháng thì ngày hết hạn bằng ngày mua. Ngày hết hạn là dữ liệu lưu chính; số tháng tham khảo chỉ dùng tính gợi ý theo lịch, ngày vượt cuối tháng được chặn về ngày cuối tháng đích.
-
-**Ngoại lệ:** Hãng/loại không tồn tại trả 404; serial trùng trả 409; ngày sai trả 400. Khi hai khách cùng gửi một serial, chỉ một giao dịch được tạo thành công.
-
-### FR-08 Quản lý danh sách thiết bị P0 và sửa xóa P1
-
-**Tác nhân:** Khách xem thiết bị của mình; nhân viên tra cứu toàn hệ thống.
-
-**Luồng chính:** Tải danh sách đúng phạm vi → xem thông tin thiết bị → khách chọn tạo yêu cầu; nhân viên lọc theo serial, khách hàng, loại thiết bị.
-
-**Sửa/xóa đề xuất:** Chỉ chủ sở hữu được thao tác và chỉ khi thiết bị chưa có bất kỳ phiếu nào. Không chuyển thiết bị sang tài khoản khác. Sau khi có lịch sử, mọi field định danh/bảo hành khóa để lịch sử không bị thay đổi gián tiếp.
-
-**Ngoại lệ:** Sai chủ sở hữu 403; không tồn tại 404; đã có phiếu 409. Danh sách trống phải hiển thị lời giải thích và nút đăng ký thiết bị cho khách.
-
-### FR-09 Gửi yêu cầu sửa chữa P0
-
-**Tác nhân:** Khách. **Tiền điều kiện:** Thiết bị thuộc khách và không có phiếu chưa kết thúc.
-
-**Luồng chính:** Chọn thiết bị → mô tả lỗi → chọn mức độ → gửi → máy chủ sinh requestCode và createdAt → tạo PENDING, NOT_QUOTED → tạo log gửi yêu cầu → trả mã cho khách.
-
-**BR-10:** Mã dạng REQ-YYYYMM-NNNN, phần số tối thiểu bốn chữ số và được phép dài hơn. Mã duy nhất, không tái sử dụng; không dùng COUNT+1 thiếu khóa để sinh mã. Mọi thời điểm do server tạo, không lấy từ trình duyệt.
-
-**Ngoại lệ:** Thiết bị người khác 403; mô tả rỗng 400; phiếu đang mở 409. Bấm nhiều lần hoặc gửi đồng thời không tạo hai phiếu đang mở. Không cho khách gửi estimatedCost, technicianId, quoteStatus hoặc status để đặt giá trị ban đầu.
-
-### FR-10 Xem chi tiết và lịch sử P0
-
-**Tác nhân:** Chủ phiếu hoặc nhân viên. **Luồng chính:** Mở phiếu → máy chủ kiểm tra quyền → trả thông tin thiết bị, lỗi, báo giá, quyết định, trạng thái, thông tin liên hệ cần thiết và timeline.
-
-**Hậu điều kiện:** Không thay đổi dữ liệu. **Ngoại lệ:** Sai chủ 403; phiếu không tồn tại 404. Báo giá chưa có hiển thị “Chưa có báo giá”, không hiển thị 0 đồng như đã báo giá. Ghi chú nghiệp vụ trong timeline được khách xem; không ghi nội dung riêng tư nội bộ vào field này.
-
-### FR-11 Tiếp nhận kiểm tra và báo giá P0
-
-**Tác nhân:** Nhân viên. **Tiền điều kiện:** Phiếu PENDING.
-
-**Luồng chính:** Mở phiếu → kiểm tra thiết bị → nhập kết quả và nguyên nhân → xác nhận trạng thái bảo hành → nhập chi phí dự kiến, ghi chú → xem lại → phát hành → lưu technicianId của người báo giá, dữ liệu kiểm tra, QUOTED và PENDING_APPROVAL → thêm log.
-
-**BR-11:** Ngày bảo hành trên hồ sơ là căn cứ tham khảo; nhân viên xác nhận khả năng áp dụng. Nếu còn thời hạn nhưng không thuộc phạm vi bảo hành, chọn OUT_OF_WARRANTY và giải thích trong kết quả kiểm tra. Không xác nhận IN_WARRANTY khi đã hết hạn theo hồ sơ; muốn hỗ trợ ngoại lệ cần bổ sung quy trình xác minh riêng.
-
-**BR-12:** Chi phí là tổng số tiền khách cần chấp nhận, lớn hơn hoặc bằng 0. Thuộc bảo hành có thể có chi phí 0; không tự động ép mọi trường hợp còn hạn về 0. Nếu có khoản không được bảo hành, giải thích rõ trong báo giá. Chi phí 0 vẫn cần khách đồng ý.
-
-**Ngoại lệ:** Thiếu thông tin, chi phí âm, hết hạn nhưng xác nhận còn bảo hành trả 400. Phiếu đã báo giá không được ghi đè. Hai nhân viên cùng báo giá thì chỉ một giao dịch thành công, giao dịch còn lại nhận 409 và tải lại chi tiết.
-
-### FR-12 Đồng ý hoặc từ chối báo giá P0
-
-**Tác nhân:** Chủ phiếu. **Tiền điều kiện:** QUOTED và PENDING_APPROVAL.
-
-**Luồng chính:** Đọc kết quả kiểm tra, bảo hành, tổng chi phí → chọn Đồng ý hoặc Từ chối → hộp xác nhận hiển thị mã phiếu và số tiền → gửi ACCEPT/REJECT → máy chủ kiểm tra quyền và trạng thái → lưu quyết định, chuyển trạng thái theo mục 4 và thêm log.
-
-**Hậu điều kiện:** Chỉ một quyết định được ghi nhận. Ghi chú tùy chọn; hệ thống tự bổ sung nội dung sự kiện nếu bỏ trống. Không cho thay đổi quyết định hoặc số tiền sau phản hồi trong phạm vi cơ sở.
-
-**Ngoại lệ:** Nhân viên trả lời thay khách 403; chủ phiếu trả lời khi chưa có báo giá 400; hai phản hồi đồng thời trái nhau chỉ một được chấp nhận. Báo giá từ chối không được đưa vào tổng chi phí chấp nhận.
-
-### FR-13 Cập nhật hoàn thành và bàn giao P0
-
-**Tác nhân:** Nhân viên. **Luồng chính:** Mở phiếu → chọn bước hợp lệ tiếp theo → nhập ghi chú → xác nhận → máy chủ chuyển trạng thái và thêm log.
-
-Khi IN_PROGRESS → COMPLETED, ghi chú mô tả xử lý và kết quả kiểm tra sau sửa; completedAt được gán một lần bởi máy chủ. Khi COMPLETED → DELIVERED, ghi chú xác nhận đã trả thiết bị; thời điểm bàn giao lấy từ log DELIVERED. Nhân viên khác người báo giá vẫn được cập nhật, nhưng phải lưu đúng người thao tác.
-
-**Ngoại lệ:** Chưa được khách chấp nhận, chuyển vượt bước, ghi chú trống hoặc sửa trạng thái đã kết thúc đều bị từ chối. Bàn giao không thay đổi completedAt. Phiếu bị từ chối cần trả thiết bị thực tế nếu đã nhận, nhưng theo dõi việc trả thiết bị không sửa nằm ngoài trạng thái cơ sở của phiên bản này.
-
-### FR-14 Tra cứu phiếu P0
-
-**Tác nhân:** Nhân viên; khách có danh sách riêng lọc theo trạng thái.
-
-**Luồng chính:** Nhập mã phiếu, tên khách, chọn loại và trạng thái → tìm → nhận kết quả phân trang → mở chi tiết.
-
-**BR-13:** Các bộ lọc kết hợp bằng AND. code và customerName tìm chứa chuỗi, không phân biệt hoa/thường, vẫn phân biệt dấu tiếng Việt. Chuỗi được trim; rỗng tương đương không lọc. categoryId và status so sánh chính xác. Không diễn giải ký tự % hoặc _ do người dùng nhập thành wildcard.
-
-**BR-14:** Mặc định page=0, size=10, size tối đa 100; sắp xếp createdAt giảm dần rồi id giảm dần. Trang ngoài phạm vi trả danh sách rỗng, giữ totalElements. Bộ lọc thay đổi phải đưa page về 0. Không có kết quả là 200, không phải lỗi.
-
-### FR-15 Thống kê P0
-
-**Tác nhân:** Nhân viên. **Luồng chính:** Mở dashboard → tải tổng quan → chọn năm cho biểu đồ tháng → nhận đủ 12 tháng theo mục 7.
-
-**Hậu điều kiện:** Không thay đổi dữ liệu. **Ngoại lệ:** Khách gọi trực tiếp trả 403; năm không hợp lệ 400; chưa có dữ liệu vẫn hiển thị số lượng và tổng tiền 0, thời gian trung bình “Chưa có dữ liệu”. Không lấy chỉ tiêu trên trang phân trang hiện tại để đại diện toàn hệ thống.
-
-### FR-16 Bảo vệ giao dịch và lịch sử P0
-
-**Tác nhân:** Hệ thống, phát sinh trong FR-09 đến FR-13.
-
-Kiểm tra quyền, đọc trạng thái hiện tại, kiểm tra điều kiện, cập nhật và ghi log phải thuộc cùng một giao dịch. Sử dụng khóa dòng hoặc cơ chế kiểm soát phiên bản để một quyết định không bị ghi đè bởi request đồng thời. Lỗi giữa giao dịch phải giữ nguyên dữ liệu trước thao tác. Chỉ trả thành công sau khi commit.
-
-## 6 Quy tắc dữ liệu và kiểm tra đầu vào
-
-### 6.1 Quy ước chung
-
-Các giới hạn dưới đây là hợp đồng đích đề xuất. Kiểm tra tại React và lặp lại tại server. Chuỗi bắt buộc không được chỉ chứa khoảng trắng. Trim chuỗi thông thường; không trim hoặc biến đổi mật khẩu. Từ chối ký tự điều khiển, trừ xuống dòng/tab trong văn bản mô tả. Không cho gửi HTML để thực thi; nội dung được hiển thị như văn bản.
-
-Body tạo/cập nhật chỉ nhận các field đã liệt kê. Field bắt buộc không được thiếu hoặc null. Field tùy chọn có thể thiếu/null, lưu null nếu trống sau trim. PUT là thay toàn bộ field cho phép, field tùy chọn bỏ qua được xóa về null; PATCH ở đây là thao tác nghiệp vụ với các field được quy định, không phải cập nhật tùy ý entity.
-
-### 6.2 Ma trận field đầu vào
-
-| Nhóm | Field | Kiểu và bắt buộc | Quy tắc | Ví dụ hợp lệ / không hợp lệ |
-|---|---|---|---|---|
-| Đăng ký, hồ sơ | fullName | string, có | 2–100 ký tự sau trim | Nguyễn Văn An / chuỗi rỗng |
-| Đăng ký, đăng nhập | email | string, có | Đúng email, tối đa 150; trim và lowercase; duy nhất khi đăng ký | an@example.com / an@ |
-| Đăng ký | password | string, có | Đề xuất tối thiểu 8 ký tự và tối đa 72 byte UTF-8 để phù hợp BCrypt; không cắt ngầm | Chuỗi hợp lệ / 7 ký tự |
-| Đăng nhập | password | string, có | Không rỗng, không biến đổi; không áp quy tắc độ dài mới để chặn tài khoản cũ | Mật khẩu đã đăng ký / rỗng |
-| Đăng ký, hồ sơ | phone | string, có | Bỏ khoảng trắng và dấu gạch; cho một dấu + đầu chuỗi; còn 9–15 chữ số | +84901234567 / abc123 |
-| Đăng ký, hồ sơ | address | string, không | Tối đa 500 ký tự | 12 Nguyễn Trãi / trên 500 ký tự |
-| Hãng, loại | name | string, có | 1–100 ký tự; duy nhất theo trim và không phân biệt hoa/thường trong từng bảng | Samsung / khoảng trắng |
-| Hãng, loại | description | string, không | Tối đa 2.000 ký tự | Mô tả danh mục / vượt giới hạn |
-| Loại | defaultWarrantyMonths | integer, có | 0–120, không nhận số thập phân | 12 / -1 |
-| Loại | warrantyPolicyNote | string, không | Tối đa 2.000 ký tự | Theo chính sách hãng / vượt giới hạn |
-| Thiết bị | brandId, categoryId | integer, có | Số nguyên dương, FK tồn tại | 1 / 0 |
-| Thiết bị | deviceName | string, có | 1–150 ký tự | Điện thoại cá nhân / rỗng |
-| Thiết bị | model | string, có | 1–100 ký tự | Galaxy A55 / rỗng |
-| Thiết bị | serialNumber | string, có | 1–100; trim, uppercase; duy nhất toàn hệ thống | SN-001 / serial trùng |
-| Thiết bị | purchaseDate | date, có | YYYY-MM-DD; không sau hôm nay | 2026-01-15 / 2026-02-30 |
-| Thiết bị | warrantyEndDate | date, có | YYYY-MM-DD; >= purchaseDate | 2027-01-15 / trước ngày mua |
-| Tạo phiếu | deviceId | integer, có | Dương, thuộc khách, không có phiếu đang mở | 12 / thiết bị người khác |
-| Tạo phiếu | issueDescription | string, có | 10–5.000 ký tự | Thiết bị không lên nguồn / quá ngắn |
-| Tạo phiếu | severity | enum, có | LOW, MEDIUM, HIGH, CRITICAL | HIGH / URGENT |
-| Báo giá | inspectionResult | string, có | 10–5.000 ký tự | Mô tả kiểm tra / rỗng |
-| Báo giá | rootCause | string, có | 3–2.000 ký tự | Hỏng bộ nguồn / rỗng |
-| Báo giá | warrantyStatus | enum, có | IN_WARRANTY hoặc OUT_OF_WARRANTY; áp BR-11 | OUT_OF_WARRANTY / UNKNOWN |
-| Báo giá | estimatedCost | decimal, có | 0–9.999.999.999,99; tối đa 2 chữ số thập phân, không tự làm tròn đầu vào | 350000 / -1 |
-| Báo giá, phản hồi | note | string, không | Tối đa 2.000 ký tự | Đồng ý sửa theo báo giá / quá dài |
-| Phản hồi | action | enum, có | ACCEPT hoặc REJECT | ACCEPT / CANCEL |
-| Tiến độ | status | enum, có | COMPLETED hoặc DELIVERED, phải đúng bước | COMPLETED / PENDING |
-| Tiến độ | note | string, có | 3–2.000 ký tự | Đã thay nguồn và kiểm tra / rỗng |
-| Tìm phiếu | code, customerName | string, không | Tối đa 100 ký tự, trim, rỗng không lọc | REQ-202611 / trên 100 |
-| Tìm thiết bị | serialNumber | string, không | Tối đa 100; tìm chứa, không phân biệt hoa/thường | SN- / trên 100 |
-| Tìm kiếm | customerId, categoryId | integer, không | Dương; id không có bản ghi khớp trả kết quả rỗng | 1 / -1 |
-| Tìm phiếu | status | enum, không | Một trong sáu trạng thái mục 4 | QUOTED / INVALID |
-| Phân trang | page, size | integer, không | page>=0, mặc định 0; size 1–100, mặc định 10 | 0,10 / -1,0 |
-| Biểu đồ | year | integer, không | 2000–2100; mặc định năm nghiệp vụ hiện tại | 2026 / abc |
-| Mọi URL có id | id | integer, có | Số nguyên dương, phù hợp BIGINT | 15 / -2 |
-
-Mã lỗi field chung là VALIDATION_ERROR kèm tên field và thông báo cụ thể. Ví dụ: “Ngày hết hạn bảo hành không được trước ngày mua”, “Chi phí dự kiến không được âm”, “Số serial đã được đăng ký”.
-
-### 6.3 Bất biến dữ liệu
-
-- request.customerId phải bằng device.customerId; khách không thể thay chủ thiết bị.
-- PENDING luôn đi với NOT_QUOTED; QUOTED với PENDING_APPROVAL; IN_PROGRESS/COMPLETED/DELIVERED với ACCEPTED; CANCELLED với REJECTED.
-- estimatedCost và thông tin kiểm tra null trước báo giá; có đầy đủ sau báo giá. Giá trị 0 khác null.
-- completedAt null trước khi sửa xong; không null ở COMPLETED/DELIVERED và không trước createdAt.
-- Mọi log có người thực hiện hợp lệ. Không xóa người dùng có lịch sử; vô hiệu hóa tài khoản qua vận hành nếu cần.
-
-## 7 Đặc tả thống kê
-
-| Mã | Chỉ tiêu | Tập dữ liệu và công thức | Không có dữ liệu |
-|---|---|---|---|
-| KPI-01 | Số yêu cầu từng tháng | Đếm phiếu theo tháng của createdAt sau đổi sang UTC+7 trong năm được chọn; tính mọi trạng thái kể cả từ chối | Đủ 12 tháng, giá trị 0 |
-| KPI-02 | Số phiếu hoàn thành | COUNT các phiếu có status thuộc COMPLETED hoặc DELIVERED; một phiếu tính một lần | 0 |
-| KPI-03 | Thời gian xử lý trung bình | AVG((completedAt-createdAt) tính bằng giờ) trên phiếu có completedAt khác null | null; UI ghi Chưa có dữ liệu |
-| KPI-04 | Tổng chi phí được chấp nhận | SUM(estimatedCost) của phiếu quoteStatus=ACCEPTED; bao gồm đang sửa, sửa xong và bàn giao | 0 |
-
-Tổng quan có thêm totalRequests=COUNT tất cả phiếu. KPI-02 đến KPI-04 và totalRequests lấy toàn bộ thời gian trong phạm vi cơ sở; chọn năm chỉ tác động biểu đồ KPI-01, nhãn UI phải nói rõ. Các chỉ tiêu phải lấy từ cùng một snapshot đọc nhất quán. Tính thời gian bằng độ chính xác gốc, làm tròn hai chữ số ở kết quả hiển thị. Không lấy trung bình của các trung bình tháng.
-
-**Ví dụ nghiệm thu:** Có bốn phiếu: A DELIVERED, ACCEPTED, 200.000 đồng, xử lý 24 giờ; B COMPLETED, ACCEPTED, 300.000 đồng, xử lý 48 giờ; C IN_PROGRESS, ACCEPTED, 100.000 đồng; D CANCELLED, REJECTED, báo giá 400.000 đồng. Kết quả: tổng phiếu 4, hoàn thành 2, trung bình 36 giờ, chi phí chấp nhận 600.000 đồng. Nếu cả bốn được tạo trong tháng 11/2026 thì tháng 11 là 4, các tháng còn lại 0.
-
-**Biên thời gian:** Phiếu tạo 2026-10-31T17:30:00Z thuộc tháng 11 tại UTC+7. Tháng là khoảng nửa mở từ đầu tháng đến trước đầu tháng sau. Khoảng năm cũng áp dụng nguyên tắc này.
-
-## 8 Mô hình dữ liệu
-
-### 8.1 Quan hệ
-
-```text
-users 1 ---- N customer_devices
-brands 1 ---- N customer_devices
-device_categories 1 ---- N customer_devices
-customer_devices 1 ---- N repair_requests
-users 1 ---- N repair_requests       qua customer_id
-users 1 ---- N repair_requests       qua technician_id, có thể null
-repair_requests 1 ---- N repair_status_logs
-users 1 ---- N repair_status_logs    qua updated_by
-```
-
-Thiết kế sử dụng khóa ngoại thật trong PostgreSQL. Sáu bảng dưới đây là dữ liệu nghiệp vụ; kho thu hồi token là dữ liệu bảo mật bổ sung. Ký hiệu NN là NOT NULL; các cột không ghi NN cho phép null.
-
-### 8.2 Từ điển dữ liệu
-
-| Bảng | Cột và kiểu | Ràng buộc và ý nghĩa |
-|---|---|---|
-| users | id BIGINT | PK tự sinh |
-| users | full_name VARCHAR(100), email VARCHAR(150), password_hash VARCHAR(255), phone VARCHAR(20) | NN; email chuẩn hóa duy nhất; hash không trả qua API |
-| users | address VARCHAR(500) | Địa chỉ liên hệ tùy chọn |
-| users | role VARCHAR(20), is_active BOOLEAN | NN; CUSTOMER mặc định, active=true; CHECK role |
-| users | created_at, updated_at TIMESTAMPTZ | NN; server sinh và cập nhật |
-| brands | id BIGINT, name VARCHAR(100), description TEXT | id PK; name NN, duy nhất không phân biệt hoa/thường |
-| brands | created_at TIMESTAMPTZ | NN, mặc định thời điểm tạo |
-| device_categories | id BIGINT, name VARCHAR(100), description TEXT | id PK; name NN, duy nhất không phân biệt hoa/thường |
-| device_categories | default_warranty_months INTEGER, warranty_policy_note TEXT | Số tháng NN, CHECK 0–120; ghi chú tùy chọn |
-| device_categories | created_at TIMESTAMPTZ | NN |
-| customer_devices | id BIGINT, customer_id BIGINT, brand_id BIGINT, category_id BIGINT | PK; các FK NN, ON DELETE RESTRICT |
-| customer_devices | device_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(100) | NN; serial chuẩn hóa UNIQUE |
-| customer_devices | purchase_date DATE, warranty_end_date DATE | NN; CHECK ngày hết hạn >= ngày mua |
-| customer_devices | created_at TIMESTAMPTZ | NN |
-| repair_requests | id BIGINT, request_code VARCHAR(30) | PK; request_code NN UNIQUE |
-| repair_requests | customer_id BIGINT, device_id BIGINT, technician_id BIGINT | Hai cột đầu NN; FK RESTRICT; technician null trước báo giá |
-| repair_requests | issue_description TEXT, severity VARCHAR(20) | NN; enum severity có CHECK |
-| repair_requests | inspection_result TEXT, root_cause TEXT, warranty_status VARCHAR(20), estimated_cost NUMERIC(12,2) | Null trước báo giá; cost CHECK >=0, trạng thái CHECK theo enum |
-| repair_requests | quote_status VARCHAR(20), status VARCHAR(30) | NN; mặc định NOT_QUOTED và PENDING; CHECK enum và tổ hợp hợp lệ |
-| repair_requests | created_at, updated_at TIMESTAMPTZ; completed_at TIMESTAMPTZ | Hai cột đầu NN, completed_at null trước hoàn thành |
-| repair_status_logs | id BIGINT, request_id BIGINT, updated_by BIGINT | PK và FK NN; giữ tham chiếu lịch sử |
-| repair_status_logs | status VARCHAR(30), note TEXT, created_at TIMESTAMPTZ | NN; ghi chú tự sinh nếu sự kiện không có ghi chú nhập tay |
-| revoked_tokens | token_hash CHAR(64), expires_at TIMESTAMPTZ | Kho bền vững đề xuất; token_hash PK, expires_at NN; không lưu token rõ |
-
-Quy tắc độ dài TEXT được kiểm tra tại server. updated_by trỏ đến users.id. Nhật ký đầu tiên là PENDING, trạng thái trước đó có thể suy ra từ log trước; chưa bổ sung old_status ở phiên bản cơ sở.
-
-### 8.3 Chỉ mục và toàn vẹn
-
-- UNIQUE email đã chuẩn hóa; UNIQUE LOWER(TRIM(name)) cho từng bảng danh mục; UNIQUE serial_number sau chuẩn hóa; UNIQUE request_code.
-- Index customer_devices(customer_id), customer_devices(category_id), repair_requests(customer_id, created_at), repair_requests(status, created_at), repair_status_logs(request_id, created_at, id).
-- Partial unique index trên repair_requests(device_id) WHERE status IN ('PENDING','QUOTED','IN_PROGRESS','COMPLETED') để ngăn phiếu mở trùng khi đồng thời.
-- Dùng khóa dòng phiếu trong giao dịch báo giá/phản hồi/chuyển trạng thái. Không chỉ kiểm tra trước rồi ghi bằng hai thao tác rời rạc.
-- Không cascade xóa hồ sơ nghiệp vụ; không có API xóa phiếu/log. Token bị thu hồi chỉ được dọn sau expiresAt.
-
-### 8.4 Lưu trữ và lịch sử
-
-Giữ toàn bộ dữ liệu nghiệp vụ trong thời gian phát triển và đánh giá học phần, không có tác vụ tự xóa. Không đặt thời hạn lưu trữ pháp lý trong phạm vi đồ án. Trước khi triển khai ngoài học phần phải thống nhất chính sách lưu trữ riêng. Sửa tên danh mục có thể thay nhãn hiển thị trên phiếu cũ nhưng không thay đổi liên kết, báo giá hoặc quyết định đã lưu.
-
-## 9 Đặc tả giao tiếp REST API
-
-### 9.1 Hợp đồng chung
-
-Base path `/api`, JSON UTF-8. API bảo vệ dùng `Authorization: Bearer <token>`. Chỉ `/auth/register` và `/auth/login` công khai. Mọi request body tối đa 64 KiB; body sai JSON trả 400, quá lớn 413, Content-Type khác JSON với request có body trả 415. Các GET không có body.
-
-Path id và mọi field tuân theo mục 6. Các field không có giá trị mặc định tại mục 6 không được tự đoán. Field ngoài DTO trả 400 UNKNOWN_FIELD. Dùng DTO giới hạn field, không bind trực tiếp entity; truy vấn tham số hóa và escape wildcard tìm kiếm. Phản hồi không chứa hash mật khẩu, token người khác, stack trace hoặc câu SQL.
-
-POST tạo mới trả 201; đọc/cập nhật hợp lệ trả 200; xóa danh mục/thiết bị và logout trả 200 với message. Phản hồi thành công trả DTO trực tiếp, không bắt buộc envelope. Bảng endpoint dưới đây xác định actor, đầu vào, đầu ra và side effect; quy tắc chung ở phần này áp dụng cho từng endpoint.
-
-**Giao dịch:** Các ghi nghiệp vụ là nguyên tử. Xung đột UNIQUE trả 409; lỗi giữa giao dịch rollback. GET không thay đổi dữ liệu. PUT dữ liệu thông thường gửi lặp cùng nội dung không tạo bản ghi mới. Endpoint hành động không tự retry: nếu lần đầu thành công và gửi lại, server từ chối do trạng thái hiện tại; không phát sinh log thứ hai. Client phải GET lại khi không biết request trước đã commit hay chưa.
-
-**Giới hạn vận hành đề xuất:** Login/register tối đa 10 lần/phút/IP; API khác tối đa 120 lần/phút/danh tính; vượt ngưỡng 429 với Retry-After. Timeout phía client 15 giây; hết thời gian chờ không chứng minh server đã rollback. GET có thể thử lại một lần; không tự thử lại mutation.
-
-### 9.2 Danh mục endpoint
-
-| Mã | Method và endpoint | Actor và điều kiện | Input | Thành công và tác động | Lỗi nghiệp vụ chính |
-|---|---|---|---|---|---|
-| API-01 | POST /auth/register | Công khai, email mới | Register | 201 Auth; INSERT users | 400 validation; 409 EMAIL_EXISTS |
-| API-02 | POST /auth/login | Công khai, tài khoản hoạt động | Login | 200 Auth; phát token | 401 INVALID_CREDENTIALS |
-| API-03 | POST /auth/logout | Người đăng nhập | Không body | 200 Message; INSERT thu hồi token | 401 UNAUTHENTICATED |
-| API-04 | GET /users/me | Đã đăng nhập | Không | 200 User; SELECT users | 401 UNAUTHENTICATED |
-| API-05 | PUT /users/me | Đã đăng nhập | Profile | 200 User; UPDATE chính users | 400 validation/UNKNOWN_FIELD |
-| API-06 | GET /brands | Đã đăng nhập | Không | 200 Brand[]; SELECT brands | 401 UNAUTHENTICATED |
-| API-07 | POST /brands | Nhân viên | BrandInput | 201 Brand; INSERT brands | 409 NAME_EXISTS |
-| API-08 | PUT /brands/{id} | Nhân viên, hãng tồn tại | id, BrandInput | 200 Brand; UPDATE brands | 404 NOT_FOUND; 409 NAME_EXISTS |
-| API-09 | DELETE /brands/{id} | Nhân viên, hãng chưa dùng | id | 200 Message; DELETE brands | 404 NOT_FOUND; 409 RESOURCE_IN_USE |
-| API-10 | GET /categories | Đã đăng nhập | Không | 200 Category[]; SELECT categories | 401 UNAUTHENTICATED |
-| API-11 | POST /categories | Nhân viên | CategoryInput | 201 Category; INSERT categories | 409 NAME_EXISTS |
-| API-12 | PUT /categories/{id} | Nhân viên, loại tồn tại | id, CategoryInput | 200 Category; UPDATE categories | 404 NOT_FOUND; 409 NAME_EXISTS |
-| API-13 | DELETE /categories/{id} | Nhân viên, loại chưa dùng | id | 200 Message; DELETE categories | 404 NOT_FOUND; 409 RESOURCE_IN_USE |
-| API-14 | GET /devices/my | Khách | Không | 200 Device[] thuộc mình | 403 FORBIDDEN |
-| API-15 | POST /devices | Khách, hãng/loại hợp lệ | DeviceInput | 201 Device; INSERT customer_devices | 404 NOT_FOUND; 409 SERIAL_EXISTS |
-| API-16 | PUT /devices/{id} | Chủ thiết bị, chưa có phiếu | id, DeviceInput | 200 Device; UPDATE customer_devices | 403 FORBIDDEN; 409 DEVICE_HAS_HISTORY/SERIAL_EXISTS |
-| API-17 | DELETE /devices/{id} | Chủ thiết bị, chưa có phiếu | id | 200 Message; DELETE customer_devices | 403 FORBIDDEN; 409 DEVICE_HAS_HISTORY |
-| API-18 | GET /devices | Nhân viên | serialNumber, customerId, categoryId tùy chọn | 200 Device[] khớp bộ lọc AND | 400 validation; 403 FORBIDDEN |
-| API-19 | POST /repair-requests | Khách, thiết bị của mình, không phiếu mở | CreateRequest | 201 Repair; INSERT repair_requests và logs | 403 FORBIDDEN; 409 OPEN_REQUEST_EXISTS |
-| API-20 | GET /repair-requests/my | Khách | status tùy chọn | 200 Repair[] thuộc mình, mới nhất trước | 400 validation; 403 FORBIDDEN |
-| API-21 | GET /repair-requests | Nhân viên | code, customerName, categoryId, status, page, size | 200 RepairPage; SELECT có filter | 400 validation; 403 FORBIDDEN |
-| API-22 | GET /repair-requests/{id} | Chủ phiếu hoặc nhân viên | id | 200 Repair gồm statusLogs | 403 FORBIDDEN; 404 NOT_FOUND |
-| API-23 | PUT /repair-requests/{id}/quote | Nhân viên, PENDING | id, QuoteInput | 200 Repair; UPDATE phiếu, INSERT log | 400 INVALID_STATE; 409 CONCURRENT_UPDATE |
-| API-24 | PATCH /repair-requests/{id}/quote-response | Chủ phiếu, QUOTED/PENDING_APPROVAL | id, QuoteDecision | 200 Repair; UPDATE quyết định/trạng thái, INSERT log | 403 FORBIDDEN; 400 INVALID_STATE; 409 CONCURRENT_UPDATE |
-| API-25 | PATCH /repair-requests/{id}/status | Nhân viên, đúng bước | id, ProgressInput | 200 Repair; UPDATE trạng thái/completedAt, INSERT log | 400 INVALID_STATE; 409 CONCURRENT_UPDATE |
-| API-26 | GET /statistics/overview | Nhân viên | Không | 200 Overview; SELECT tổng hợp | 403 FORBIDDEN |
-| API-27 | GET /statistics/monthly | Nhân viên | year tùy chọn | 200 Monthly[12]; SELECT tổng hợp theo năm | 400 validation; 403 FORBIDDEN |
-
-Tất cả endpoint bảo vệ còn có thể trả 401 khi token không hợp lệ, 403 khi sai vai trò, 400 khi sai kiểu/field, 429 khi giới hạn truy cập và 500/503 khi lỗi máy chủ. Với endpoint có id, id hợp lệ nhưng không tồn tại trả 404. Các mutation có body áp dụng thêm 413/415. DELETE là phần P1 theo FR tương ứng.
-
-### 9.3 Schema request
-
-Tên field dùng camelCase, kiểu/bắt buộc/null/trim/giới hạn theo ma trận mục 6. Không có giá trị mặc định ngầm cho các body sau.
-
-| Schema | Các field |
+| 1–3 | Mục tiêu, phạm vi, tác nhân, quyền truy cập và vòng đời phiếu | 3–5 |
+| 4–5 | Tài khoản, hồ sơ và danh mục | 6–7 |
+| 6–7 | Thiết bị, yêu cầu sửa chữa, ảnh và video | 8–9 |
+| 8–9 | Báo giá, quyết định của khách và tiến độ | 10–11 |
+| 10–11 | Tra cứu, phân trang và thống kê | 12–13 |
+| 12–13 | Mô hình dữ liệu và quy tắc toàn vẹn | 14–15 |
+| 14–16 | Hợp đồng REST API, phản hồi và mã lỗi | 16–18 |
+| 17 | Giao diện và yêu cầu phi chức năng | 19 |
+| 18–19 | Nghiệm thu, truy vết và nguồn đối chiếu | 20–21 |
+| 20–21 | UC-01–06 · Tài khoản, hồ sơ và danh mục | 22–27 |
+| 22–23 | UC-07–10 · Thiết bị, gửi yêu cầu và tệp đính kèm | 28–31 |
+| 24–25 | UC-11–15 · Chi tiết phiếu, báo giá, phản hồi và bàn giao | 32–36 |
+| 26–27 | UC-16–18 · Tra cứu, thống kê và ví dụ đối soát | 37–40 |
+| 28–30 | Ví dụ API, từ điển phiếu và truy vết | 41–43 |
+| 31 | Kịch bản nghiệm thu AC-14 đến AC-45 theo nghiệp vụ | 44–47 |
+
+**Quy ước.** FR là yêu cầu chức năng, BR là quy tắc nghiệp vụ, NFR là yêu cầu phi chức năng và AC là tiêu chí nghiệm thu. KH là khách hàng (`CUSTOMER`). KTV là kỹ thuật viên (`TECHNICIAN`). Trong bảng API, “đã xác thực” bao gồm cả hai vai trò.
+
+Trong từng use case (UC), đọc luồng chính theo số bước. Tại bước được dẫn, A là lựa chọn khác của tác nhân, E là ngoại lệ. Cột cuối nêu phản hồi và điểm quay lại hoặc điều kiện kết thúc. Mã FR và AC liên kết use case với yêu cầu và tiêu chí nghiệm thu.
+
+Các trạng thái, mã lỗi, tên trường và đường dẫn API dùng định danh của hệ thống. Các kịch bản AC mô tả kết quả cần đạt. Tài liệu kiểm thử trong kho mã lưu bằng chứng của từng đợt chạy.
+
+## 1. Mục tiêu và phạm vi
+
+### 1.1 Mục tiêu nghiệp vụ
+
+- KH có nơi quản lý hồ sơ liên hệ và thiết bị, gửi yêu cầu kèm bằng chứng, xem chẩn đoán và quyết định trước khi sửa.
+- KTV có hàng đợi phiếu chờ, công cụ tra cứu, danh mục tham khảo, biểu mẫu báo giá và lịch sử cập nhật để theo dõi đến bàn giao.
+- Đơn vị sửa chữa biết số phiếu, lượng hoàn thành, thời gian xử lý và chi phí dự kiến đã được khách chấp thuận.
+
+### 1.2 Phạm vi đề bài và phần đã triển khai thêm
+
+| Nhóm | Kết quả người dùng nhận được |
 |---|---|
-| Register | fullName, email, password, phone bắt buộc; address tùy chọn |
-| Login | email, password bắt buộc |
-| Profile | fullName, phone bắt buộc; address tùy chọn |
-| BrandInput | name bắt buộc; description tùy chọn |
-| CategoryInput | name, defaultWarrantyMonths bắt buộc; description, warrantyPolicyNote tùy chọn |
-| DeviceInput | brandId, categoryId, deviceName, model, serialNumber, purchaseDate, warrantyEndDate đều bắt buộc |
-| CreateRequest | deviceId, issueDescription, severity đều bắt buộc |
-| QuoteInput | inspectionResult, rootCause, warrantyStatus, estimatedCost bắt buộc; note tùy chọn |
-| QuoteDecision | action bắt buộc; note tùy chọn |
-| ProgressInput | status, note đều bắt buộc |
+| Tài khoản và phân quyền | Đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ và giới hạn dữ liệu theo vai trò, quyền sở hữu. |
+| Danh mục và thiết bị | KTV quản lý hãng và loại. KH quản lý thiết bị của mình, bảo toàn serial duy nhất và thông tin bảo hành. |
+| Yêu cầu và báo giá | KH gửi phiếu. KTV ghi chẩn đoán, quyết định bảo hành và chi phí. KH đồng ý hoặc từ chối. |
+| Tiến độ | KTV đánh dấu sửa xong và bàn giao. KH xem lịch sử và thời điểm xử lý. |
+| Tra cứu và thống kê | KTV tra cứu thiết bị, phiếu và xem các chỉ số theo dữ liệu đã lưu. |
+| Bổ sung đã triển khai | Đính kèm ảnh/video khi tạo phiếu, chống ghi đè từ bản chỉnh sửa cũ và phục hồi từng vùng giao diện sau lỗi tải. |
 
-Ví dụ tạo phiếu:
+Ngoài phạm vi gồm thanh toán, hóa đơn, kho linh kiện, gửi email/SMS, khôi phục mật khẩu qua email, đồng bộ với hãng và điều phối kỹ thuật viên theo chi nhánh. Chi phí trong báo giá phục vụ quyết định của khách và thống kê chấp thuận.
 
-```json
-{"deviceId":12,"issueDescription":"Thiết bị không lên nguồn dù đã cắm sạc","severity":"HIGH"}
-```
+## 2. Tác nhân và phân quyền
 
-Ví dụ báo giá:
-
-```json
-{"inspectionResult":"Đã đo kiểm và xác định bộ nguồn không hoạt động","rootCause":"Hỏng bộ nguồn","warrantyStatus":"OUT_OF_WARRANTY","estimatedCost":350000,"note":"Chi phí bao gồm thay nguồn và công sửa"}
-```
-
-### 9.4 Schema response đích
-
-ID là integer dương; datetime là string ISO 8601 có múi giờ; date là string YYYY-MM-DD; enum là string mã mục 4. Cột “nullable” liệt kê đầy đủ field có thể null; các field khác phải có giá trị. Không trả entity JPA trực tiếp.
-
-| Schema | Field và kiểu | Nullable và nguồn |
-|---|---|---|
-| User | id:integer, fullName:string, email:string, phone:string, address:string, role:enum | address; lấy từ users, không có passwordHash |
-| Auth | token:string, tokenType:string, user:User | Không; token phát hành, tokenType=Bearer, user từ tài khoản xác thực |
-| Message | message:string | Không; thông báo kết quả từ server |
-| Brand | id:integer, name:string, description:string | description; brands |
-| Category | id:integer, name:string, description:string, defaultWarrantyMonths:integer, warrantyPolicyNote:string | description, warrantyPolicyNote; device_categories |
-| Device | id:integer, customerId:integer, brandId:integer, brandName:string, categoryId:integer, categoryName:string, deviceName:string, model:string, serialNumber:string, purchaseDate:date, warrantyEndDate:date | Không; thiết bị và join hãng/loại |
-| Repair | id:integer, requestCode:string, customer:User, device:Device, technicianId:integer, issueDescription:string, severity:enum, inspectionResult:string, rootCause:string, warrantyStatus:enum, estimatedCost:decimal, quoteStatus:enum, status:enum, createdAt:datetime, updatedAt:datetime, completedAt:datetime, statusLogs:Log[] | technicianId, inspectionResult, rootCause, warrantyStatus, estimatedCost trước báo giá; completedAt trước hoàn thành; lấy phiếu và liên kết |
-| Log | id:integer, status:enum, note:string, updatedBy:integer, updatedByName:string, createdAt:datetime | Không; repair_status_logs join người thực hiện |
-| RepairPage | content:Repair[], totalElements:integer, totalPages:integer, number:integer, size:integer | Không; number là page từ 0; số trang CEIL(totalElements/size), rỗng là 0 |
-| Overview | totalRequests:integer, completedRequests:integer, avgProcessingHours:decimal, totalAcceptedCost:decimal | avgProcessingHours null nếu chưa hoàn thành; công thức mục 7 |
-| Monthly | month:integer, requestCount:integer | Không; month 1–12; danh sách trả theo tháng tăng dần |
-
-Response danh sách Repair có thể dùng statusLogs=[] để tránh tải toàn bộ timeline; chi tiết API-22 phải trả đầy đủ. Không được hiểu mảng rỗng trong danh sách là phiếu không có lịch sử. Schema này là hợp đồng đích; việc đặt tên field khác trong DTO hiện có cần được đồng bộ khi triển khai, không mặc nhiên coi đã tương thích hoàn toàn.
-
-### 9.5 Phản hồi lỗi
-
-```json
-{
-  "timestamp":"2026-11-29T09:30:00+07:00",
-  "status":409,
-  "error":"SERIAL_EXISTS",
-  "message":"Số serial đã được đăng ký",
-  "fieldErrors":{"serialNumber":"Số serial đã được đăng ký"}
-}
-```
-
-timestamp:string do server tạo; status:integer HTTP; error:string mã ổn định; message:string tiếng Việt; fieldErrors:object ánh xạ field sang thông báo, rỗng nếu lỗi không gắn field. Không trả null cho các field cấp cao.
-
-| HTTP | Mã | Tình huống và thông báo |
-|---|---|---|
-| 400 | VALIDATION_ERROR | Field sai: trả cụ thể tại fieldErrors |
-| 400 | UNKNOWN_FIELD | Dữ liệu chứa trường không được phép cập nhật |
-| 400 | INVALID_STATE | Không thể thực hiện thao tác ở trạng thái hiện tại |
-| 401 | INVALID_CREDENTIALS | Email hoặc mật khẩu không đúng |
-| 401 | UNAUTHENTICATED | Phiên đăng nhập không hợp lệ hoặc đã hết hạn |
-| 403 | FORBIDDEN | Bạn không có quyền thực hiện thao tác này |
-| 404 | NOT_FOUND | Không tìm thấy dữ liệu yêu cầu |
-| 409 | EMAIL_EXISTS / SERIAL_EXISTS / NAME_EXISTS | Email / Số serial / Tên danh mục đã tồn tại |
-| 409 | RESOURCE_IN_USE / DEVICE_HAS_HISTORY | Dữ liệu đang được sử dụng hoặc thiết bị đã có lịch sử yêu cầu |
-| 409 | OPEN_REQUEST_EXISTS | Thiết bị đang có yêu cầu chưa kết thúc |
-| 409 | CONCURRENT_UPDATE | Dữ liệu vừa được cập nhật, vui lòng tải lại |
-| 413 | PAYLOAD_TOO_LARGE | Dữ liệu gửi vượt kích thước cho phép |
-| 415 | UNSUPPORTED_MEDIA_TYPE | Định dạng dữ liệu phải là JSON |
-| 429 | RATE_LIMITED | Quá nhiều yêu cầu, vui lòng thử lại sau |
-| 500 | INTERNAL_ERROR | Không thể xử lý yêu cầu, vui lòng thử lại |
-| 503 | SERVICE_UNAVAILABLE | Hệ thống tạm thời chưa sẵn sàng |
-
-Lỗi quyền được xử lý trước khi trả nội dung nghiệp vụ. Lỗi máy chủ được log bằng mã tương quan để tra cứu, không lộ cấu trúc nội bộ cho người dùng. API mất kết nối cơ sở dữ liệu không được trả thành công hoặc trả danh sách rỗng giả.
-
-## 10 Đặc tả giao diện
-
-### 10.1 Bố cục và hành vi chung
-
-Giao diện tiếng Việt gồm thanh điều hướng theo vai trò, vùng nội dung và menu hồ sơ/đăng xuất. Máy tính dùng bảng; trên màn hình hẹp cho cuộn bảng hoặc chuyển sang thẻ mà vẫn đọc đủ dữ liệu. Trường bắt buộc có nhãn, lỗi hiển thị gần trường; không chỉ dùng màu để báo trạng thái.
-
-Mỗi màn hình có loading, empty, error và success. Loading khóa nút gửi để tránh bấm lặp; error giữ nội dung biểu mẫu và cho thử lại; success hiện kết quả từ server. Khi 401, xóa dữ liệu riêng tư khỏi bộ nhớ và đưa về đăng nhập; 403 hiển thị không có quyền; 409 giữ dữ liệu nhập và yêu cầu tải bản mới trước khi xác nhận lại. Không hiển thị thành công chỉ vì người dùng đã bấm nút.
-
-### 10.2 Danh mục màn hình
-
-| Mã | Màn hình và bố cục | Thành phần chính | Tương tác và trạng thái riêng |
+| Thao tác | Khách chưa đăng nhập | KH | KTV |
 |---|---|---|---|
-| UI-01 | Đăng ký, form giữa trang | Họ tên, email, mật khẩu/xác nhận, điện thoại, địa chỉ | Lỗi dưới field; báo email trùng; giữ thông tin hợp lệ |
-| UI-02 | Đăng nhập, form giữa trang | Email, mật khẩu, nút đăng nhập, liên kết đăng ký | Thông báo sai đăng nhập chung; chuyển trang theo role |
-| UI-03 | Hồ sơ, form và thông tin tài khoản | Họ tên, điện thoại, địa chỉ; email/role chỉ đọc | Lưu, khôi phục dữ liệu chưa lưu; lỗi validation |
-| UI-04 | Thiết bị của tôi, bảng và form thêm/sửa | Tên, hãng, loại, model, serial, ngày mua, hạn bảo hành; nút tạo phiếu | Danh mục lấy từ API; empty có nút đăng ký; khóa sửa/xóa khi có lịch sử |
-| UI-05 | Gửi yêu cầu, form kèm tóm tắt thiết bị | Select thiết bị, mô tả lỗi, mức độ | Thiết bị có phiếu mở không chọn được; thành công mở phiếu mới |
-| UI-06 | Yêu cầu của tôi, bộ lọc và danh sách | Mã, thiết bị, ngày gửi, trạng thái, báo giá nếu có | Lọc trạng thái; mở chi tiết; empty giải thích chưa có yêu cầu |
-| UI-07 | Chi tiết khách, các khối thông tin và timeline | Thiết bị, lỗi, kiểm tra, bảo hành, giá, quyết định, lịch sử | Chỉ hiện Đồng ý/Từ chối khi QUOTED; hộp xác nhận mã và giá |
-| UI-08 | Hãng và loại, hai tab bảng/form | Hãng: tên/mô tả; loại: tên/mô tả/tháng/chính sách | Thêm, sửa; xác nhận xóa nếu hỗ trợ; lỗi trùng/đang dùng |
-| UI-09 | Tra cứu thiết bị nhân viên | Serial, customerId, loại; bảng thiết bị và chủ sở hữu | Nút tìm/xóa bộ lọc; kết hợp AND; không cho sửa chủ thiết bị |
-| UI-10 | Tra cứu phiếu nhân viên | Mã, tên khách, loại, trạng thái; bảng mã/khách/thiết bị/mức độ/ngày/trạng thái | Phân trang server; giữ bộ lọc khi quay về; đổi filter về trang đầu |
-| UI-11 | Chi tiết nhân viên | Hồ sơ khách, thiết bị, lỗi, form kiểm tra/báo giá, tiến độ, timeline | PENDING mới lập giá; QUOTED chờ khách; IN_PROGRESS/COMPLETED hiện bước tiếp theo |
-| UI-12 | Dashboard nhân viên | Thẻ tổng phiếu, hoàn thành, giờ trung bình, tổng chi phí; biểu đồ cột 12 tháng | Chọn năm chỉ đổi biểu đồ; 0 khác chưa có dữ liệu; nêu đơn vị giờ/VND |
-| UI-13 | Không có quyền hoặc không tìm thấy | Thông báo và nút về trang phù hợp | Không hiển thị thông tin tài nguyên bị chặn |
+| Đăng ký tài khoản, đăng nhập | Có | Có qua màn hình công khai | Có qua màn hình công khai |
+| Xem, sửa hồ sơ và đăng xuất | — | Tài khoản hiện tại | Tài khoản hiện tại |
+| Đọc danh mục hãng, loại | — | Có | Có |
+| Thêm, sửa, xóa hãng hoặc loại | — | — | Có |
+| Đăng ký, sửa, xóa thiết bị cá nhân | — | Thiết bị của mình | — |
+| Tra cứu hồ sơ thiết bị | — | — | Có |
+| Gửi yêu cầu sửa chữa | — | Thiết bị của mình | — |
+| Xem chi tiết, lịch sử và tệp của phiếu | — | Phiếu của mình | Có |
+| Lập báo giá và cập nhật tiến độ | — | — | Có |
+| Đồng ý hoặc từ chối báo giá | — | Phiếu của mình | — |
+| Tra cứu toàn bộ phiếu, xem thống kê | — | — | Có |
 
-Bảng phiếu sắp xếp cố định theo quy tắc FR-14; không cần sort tương tác ở phiên bản cơ sở. Danh mục và danh sách thiết bị có thể trả toàn bộ trong quy mô học phần; cần phân trang nếu mở rộng quy mô. Chưa có thiết kế tham chiếu bắt buộc; ưu tiên nhất quán nhãn, nút và trạng thái trong toàn hệ thống.
+**BR-01 — Danh tính.** Máy chủ lấy người thực hiện từ token hợp lệ và xác minh vai trò. Với dữ liệu cá nhân, máy chủ kiểm tra chủ sở hữu của thiết bị hoặc phiếu. Điều hướng giao diện hỗ trợ người dùng tìm chức năng đúng vai trò.
 
-## 11 Yêu cầu phi chức năng
+**BR-02 — Phạm vi dữ liệu.** Người dùng xem và chỉnh sửa hồ sơ của chính mình. KTV xem thông tin liên hệ cần thiết trong hồ sơ phiếu. Phản hồi tài khoản chỉ chứa các trường được định nghĩa ở mục 16.
 
-| Mã | Yêu cầu đo được | Cách nghiệm thu |
-|---|---|---|
-| NFR-01 | Mật khẩu dùng BCrypt; không lưu/ghi log/trả mật khẩu rõ hoặc hash | Kiểm tra DB, response, log và luồng xác thực |
-| NFR-02 | Token hết hạn/thu hồi bị chặn; thu hồi tồn tại qua restart đến hạn hết hiệu lực | Dùng lại token sau logout và sau restart đều nhận 401 |
-| NFR-03 | Kiểm tra quyền tại server trên cả danh sách, chi tiết và mutation | Gọi trực tiếp API bằng hai tài khoản khách và một nhân viên |
-| NFR-04 | Unique serial và giao dịch phiếu/log vẫn đúng khi đồng thời | Gửi ít nhất hai request cùng lúc và kiểm tra số bản ghi |
-| NFR-05 | Không nối chuỗi SQL từ input; mô tả không thực thi HTML/JS | Kiểm thử tìm kiếm đặc biệt và chuỗi script hiển thị như văn bản |
-| NFR-06 | HTTPS khi triển khai có truy cập mạng; CORS chỉ origin cho phép; secret qua biến môi trường | Kiểm tra cấu hình; không đưa secret thật vào Git |
-| NFR-07 | Mục tiêu P95 API thường <=2 giây, thống kê <=3 giây với 20 người dùng đồng thời và 10.000 phiếu | Đo trên môi trường kiểm thử ghi rõ cấu hình; chưa coi là số liệu đã đạt |
-| NFR-08 | Không mất phiếu/log sau restart; backup trước migration và demo quan trọng | Khôi phục một bản backup sang DB thử và đối chiếu dữ liệu |
-| NFR-09 | Hoạt động trên Chrome/Edge máy tính; màn hình 375 px không che nút chính | Kiểm tra đăng ký, tạo phiếu, duyệt báo giá và tra cứu |
-| NFR-10 | Biểu mẫu có label, thao tác bằng bàn phím, focus rõ, thông báo lỗi bằng chữ | Kiểm tra Tab/Enter và đọc lỗi từng field |
-| NFR-11 | Controller chỉ nhận/trả dữ liệu, nghiệp vụ tập trung Service; DTO không lộ entity nhạy cảm | Review mã nguồn và thử bổ sung một bộ lọc |
-| NFR-12 | Log có thời điểm, mức độ, requestId và người thao tác khi phù hợp, không có mật khẩu/token rõ | Đối chiếu một giao dịch và một lỗi từ log đến bản ghi |
+**BR-03 — Cấp vai trò.** Tài khoản tự đăng ký nhận vai trò KH. Tài khoản KTV do phía vận hành cấp, chẳng hạn qua dữ liệu khởi tạo dành cho demo.
 
-Mục tiêu hiệu năng là ngưỡng đề xuất, không phải cam kết vận hành thực tế. Không yêu cầu hệ thống phân tán hoặc SLA uptime cho bài học phần. Với JWT lưu ở trình duyệt, phải giới hạn lưu dữ liệu nhạy cảm và phòng XSS; thay đổi sang cookie HttpOnly cần thiết kế bổ sung CSRF tương ứng.
+## 3. Vòng đời phiếu sửa chữa
 
-## 12 Tiêu chí nghiệm thu và kịch bản kiểm thử
-
-Mỗi dòng là một kịch bản Given–When–Then. TC là mã kiểm thử truy vết, tất cả chưa có kết quả chạy. Các kịch bản có thể triển khai bằng kiểm thử tự động hoặc thực hiện qua UI/API và ghi minh chứng. Nhóm chức năng P0 phải đạt toàn bộ ca liên quan trước nghiệm thu; P1 áp dụng nếu triển khai sửa/xóa.
-
-| Mã | Given điều kiện | When hành động | Then kết quả mong đợi |
+| Trạng thái trước | Tác nhân và hành động | Trạng thái sau | Trạng thái báo giá |
 |---|---|---|---|
-| TC-01A | Email mới, thông tin hợp lệ | Đăng ký | 201; CUSTOMER; DB chỉ lưu hash |
-| TC-01B | Email đã có dưới chữ thường | Đăng ký email cùng nội dung khác hoa/thường | 409; không thêm tài khoản |
-| TC-01C | Người đăng ký gửi role=TECHNICIAN | Gọi API trực tiếp | 400 UNKNOWN_FIELD; không tạo nhân viên |
-| TC-02A | Tài khoản hoạt động, đúng mật khẩu | Đăng nhập | Token hợp lệ và giao diện đúng role |
-| TC-02B | Token hết hạn | Đọc /users/me | 401 và yêu cầu đăng nhập lại |
-| TC-02C | Email hoặc mật khẩu sai | Đăng nhập | 401, thông báo chung, không cấp token |
-| TC-03A | Token đang hợp lệ | Logout rồi dùng lại token | Logout thành công; request sau 401 |
-| TC-03B | Token đã logout, chưa hết hạn | Restart server rồi dùng token | Vẫn 401 |
-| TC-03C | Không kết nối được server | Bấm logout | Không tuyên bố đã thu hồi thành công; cho thử lại |
-| TC-04A | Khách đăng nhập | Sửa điện thoại hợp lệ | Hồ sơ mình cập nhật; hồ sơ khác không đổi |
-| TC-04B | Họ tên có 101 ký tự | Lưu hồ sơ | 400 tại fullName; dữ liệu cũ giữ nguyên |
-| TC-04C | Body hồ sơ có role | Lưu hồ sơ | 400; vai trò không đổi |
-| TC-05A | Nhân viên và tên hãng mới | Thêm rồi sửa mô tả hãng | Thành công; đọc lại đúng dữ liệu |
-| TC-05B | Đã có hãng Samsung | Thêm tên “ samsung ” | 409; không tạo trùng |
-| TC-05C | Khách hàng đăng nhập | Gọi API thêm hãng | 403 |
-| TC-06A | Nhân viên, loại mới | Tạo loại bảo hành 12 tháng | Thành công; có mô tả/chính sách |
-| TC-06B | Số tháng lần lượt 0, 120, 121 | Gửi ba yêu cầu | 0 và 120 hợp lệ; 121 bị 400 |
-| TC-06C | Loại đang có thiết bị sử dụng | Xóa loại | 409; thiết bị và loại còn nguyên |
-| TC-07A | Khách và serial mới | Đăng ký đầy đủ thiết bị | 201; chủ sở hữu từ token |
-| TC-07B | Hai khách gửi “ sn-001 ” và “SN-001” đồng thời | Tạo thiết bị | Chỉ một thành công; một 409 |
-| TC-07C | Ngày hết hạn trước ngày mua | Đăng ký thiết bị | 400 tại warrantyEndDate |
-| TC-08A | Khách có hai thiết bị | Tải /devices/my | Chỉ hai thiết bị của mình |
-| TC-08B | Thiết bị đã có phiếu kể cả kết thúc | Sửa thông tin định danh hoặc xóa | 409; lịch sử giữ nguyên |
-| TC-08C | Thiết bị của khách B | Khách A cập nhật id của B | 403; dữ liệu B không đổi |
-| TC-09A | Thiết bị của khách không có phiếu mở | Gửi yêu cầu | 201; mã duy nhất, PENDING, NOT_QUOTED, một log |
-| TC-09B | Hai thao tác đồng thời trên cùng thiết bị | Gửi hai phiếu | Chỉ một phiếu mở; request còn lại 409 |
-| TC-09C | deviceId thuộc người khác | Gửi yêu cầu | 403; không thêm phiếu/log |
-| TC-10A | Chủ phiếu hợp lệ | Xem chi tiết | Thấy thiết bị, báo giá nếu có, timeline đúng thứ tự |
-| TC-10B | Phiếu chưa báo giá | Xem chi tiết | “Chưa có báo giá”, không nhầm thành báo giá 0 |
-| TC-10C | Phiếu thuộc khách B | Khách A đoán id và mở | 403; không lộ nội dung |
-| TC-11A | PENDING, kiểm tra hợp lệ | Nhân viên phát hành báo giá | QUOTED/PENDING_APPROVAL, lưu nhân viên và log |
-| TC-11B | Bảo hành áp dụng, chi phí 0 | Phát hành báo giá | Hợp lệ; vẫn phải chờ khách đồng ý |
-| TC-11C | Phiếu đã QUOTED | Nhân viên gửi giá mới | Bị từ chối; giá đã phát hành không đổi |
-| TC-12A | QUOTED, chủ phiếu | ACCEPT | IN_PROGRESS/ACCEPTED; log đúng khách; KPI chi phí tăng |
-| TC-12B | QUOTED, hai quyết định đồng thời | ACCEPT và REJECT | Chỉ một commit; quyết định không bị ghi đè |
-| TC-12C | QUOTED, chủ phiếu | REJECT rồi nhân viên cố sửa | CANCELLED/REJECTED; cập nhật sửa bị chặn; không tính chi phí |
-| TC-13A | IN_PROGRESS | Ghi sửa xong rồi bàn giao đúng bước | COMPLETED rồi DELIVERED; completedAt giữ nguyên khi bàn giao |
-| TC-13B | Phiếu COMPLETED đã có completedAt | Gửi COMPLETED lần nữa | Bị từ chối; không ghi log lặp hoặc thay thời gian |
-| TC-13C | Phiếu QUOTED chưa duyệt | Chuyển COMPLETED | 400; không thay trạng thái |
-| TC-14A | Có phiếu khớp cả bốn filter | Tìm theo mã, khách, loại, trạng thái | Chỉ trả bản ghi khớp AND; phân trang đúng |
-| TC-14B | Không có bản ghi khớp | Tìm kiếm | 200, content rỗng, totalElements=0 |
-| TC-14C | page=-1 hoặc size=101 | Tra cứu | 400, không thực hiện truy vấn không giới hạn |
-| TC-15A | Bộ bốn phiếu ví dụ mục 7 | Xem tổng quan | 4 tổng, 2 hoàn thành, 36 giờ, 600.000 đồng |
-| TC-15B | Không có phiếu và chọn năm hợp lệ | Xem thống kê | Số đếm/tổng tiền 0, trung bình null, đủ 12 tháng 0 |
-| TC-15C | Khách đăng nhập | Gọi API thống kê | 403 |
-| TC-16A | Phiếu và log có thể lưu | Chuyển trạng thái hợp lệ | Cả phiếu và đúng một log cùng commit |
-| TC-16B | Hai nhân viên cùng lập báo giá | Gửi đồng thời | Một báo giá thắng; một 409; không có hai log phát hành |
-| TC-16C | Mô phỏng lỗi khi INSERT log | Cập nhật phiếu | Rollback cả thay đổi phiếu; không trả thành công |
+| Chưa có phiếu | KH gửi yêu cầu | PENDING — Chờ tiếp nhận | NOT_QUOTED |
+| PENDING | KTV kiểm tra và gửi báo giá | QUOTED — Chờ duyệt báo giá | PENDING_APPROVAL |
+| QUOTED | KH đồng ý | IN_PROGRESS — Đang sửa chữa | ACCEPTED |
+| QUOTED | KH từ chối | CANCELLED — Đã từ chối sửa chữa | REJECTED |
+| IN_PROGRESS | KTV xác nhận sửa xong | COMPLETED — Đã sửa xong | ACCEPTED |
+| COMPLETED | KTV xác nhận bàn giao | DELIVERED — Đã bàn giao | ACCEPTED |
 
-### 12.1 Ca kiểm thử bổ sung
+**BR-04 — Phiếu đang mở.** PENDING, QUOTED, IN_PROGRESS và COMPLETED đều tính là đang mở. Mỗi thiết bị được có tối đa một phiếu đang mở. DELIVERED và CANCELLED là trạng thái kết thúc, cho phép gửi phiếu mới trên cùng thiết bị.
 
-| Mã | Given và When | Then |
-|---|---|---|
-| TC-SEC-01 | Mô tả chứa script; mở lại chi tiết | Không thực thi mã; hiển thị văn bản an toàn |
-| TC-SEC-02 | Nhập dấu nháy, %, _ vào bộ lọc | Không lỗi SQL, không vượt phạm vi hoặc wildcard ngoài ý muốn |
-| TC-SEC-03 | Thu thập mọi response tài khoản/phiếu và log | Không lộ passwordHash, mật khẩu hoặc token người khác |
-| TC-API-01 | Body thiếu required, null, sai kiểu và có field lạ | 400, thông báo cụ thể, không ghi dữ liệu |
-| TC-API-02 | Body >64 KiB hoặc Content-Type sai | 413 hoặc 415 tương ứng |
-| TC-API-03 | Mutation bị timeout ở client | Client không tự gửi lại; GET đối chiếu kết quả trước thao tác tiếp |
-| TC-DATE-01 | Ngày báo giá đúng ngày hết bảo hành | Cho xác nhận IN_WARRANTY nếu đáp ứng phạm vi bảo hành |
-| TC-DATE-02 | Đã qua ngày hết bảo hành | Không cho xác nhận IN_WARRANTY |
-| TC-DATE-03 | createdAt=2026-10-31T17:30:00Z | Được đếm trong tháng 11/2026 |
-| TC-DATE-04 | Gợi ý ngày mua 31/01 cộng một tháng | Ngày gợi ý là ngày cuối tháng 2 tương ứng năm |
-| TC-PERF-01 | 10.000 phiếu, 20 người đồng thời, thực hiện API chính | P95 trong ngưỡng NFR-07, không sai dữ liệu |
-| TC-UI-01 | Màn hình 375 px, thao tác bằng bàn phím | Đọc được nội dung và thao tác nút chính, lỗi có nhãn rõ |
+**BR-05 — Nhật ký.** Tạo phiếu và mỗi chuyển trạng thái thành công ghi một mốc gồm trạng thái mới, người cập nhật, thời điểm và ghi chú. Lịch sử sắp tăng theo thời điểm, dùng ID để phân thứ tự khi thời điểm bằng nhau. Thao tác bị từ chối không tạo mốc.
 
-### 12.2 Điều kiện hoàn thành
+**BR-06 — Thời điểm hoàn thành.** Hệ thống đặt `completedAt` khi vào COMPLETED, giữ thời điểm này khi bàn giao. Thời gian chờ khách duyệt nằm trong khoảng đo từ lúc gửi đến lúc sửa xong.
 
-Hoàn thành các FR P0; đạt kiểm thử nghiệp vụ, quyền sở hữu, logout, ràng buộc serial, chuyển trạng thái và thống kê. Không còn lỗi làm sai tiền, mất lịch sử hoặc lộ dữ liệu khách khác. Tài liệu API, schema và UI phải đồng bộ với hợp đồng cuối cùng. Có dữ liệu mẫu, hướng dẫn chạy, minh chứng kết quả thực tế và bản phân công do nhóm điền; không dùng bảng kỳ vọng trên để thay cho biên bản kiểm thử.
+**Ví dụ.** KH gửi phiếu và từ chối báo giá. Phiếu kết thúc ở CANCELLED với ba mốc PENDING, QUOTED, CANCELLED. KH vẫn xem được lịch sử và có thể gửi phiếu khác cho thiết bị đó.
 
-## 13 Ma trận truy vết
+## 4. Tài khoản và hồ sơ
 
-| Nguồn đề | FR | API | UI | Bảng chính | Kiểm thử |
-|---|---|---|---|---|---|
-| SRC-01, SRC-08 | FR-01 đến FR-04 | API-01 đến API-05 | UI-01 đến UI-03 | users, revoked_tokens | TC-01A đến TC-04C |
-| SRC-02 | FR-05, FR-06 | API-06 đến API-13 | UI-08 | brands, device_categories | TC-05A đến TC-06C |
-| SRC-03 | FR-07, FR-08 | API-14 đến API-18 | UI-04, UI-09 | customer_devices | TC-07A đến TC-08C |
-| SRC-04 | FR-09 | API-19 | UI-05 | repair_requests, repair_status_logs | TC-09A đến TC-09C |
-| SRC-01, SRC-06 | FR-10 | API-20, API-22 | UI-06, UI-07, UI-11 | Phiếu, thiết bị, users, logs | TC-10A đến TC-10C |
-| SRC-05 | FR-11, FR-12 | API-23, API-24 | UI-07, UI-11 | repair_requests, repair_status_logs | TC-11A đến TC-12C |
-| SRC-06 | FR-13 | API-25 | UI-07, UI-11 | repair_requests, repair_status_logs | TC-13A đến TC-13C |
-| SRC-07 | FR-14, FR-15 | API-20, API-21, API-26, API-27 | UI-06, UI-10, UI-12 | Phiếu và liên kết | TC-14A đến TC-15C |
-| SRC-08 | FR-16, NFR | Mọi API ghi liên quan | Mọi UI liên quan | Phiếu, log, các ràng buộc DB | TC-16A đến TC-16C và ca bổ sung |
+### FR-01 Đăng ký tài khoản KH
 
-## 14 Tích hợp triển khai và dữ liệu thử
+**Đầu vào.** Họ tên 2–100 ký tự sau khi chuẩn hóa, email đúng định dạng và tối đa 150 ký tự, mật khẩu từ 8 ký tự và tối đa 72 byte UTF-8, số điện thoại 9–15 chữ số cho phép dấu + đầu chuỗi, địa chỉ tùy chọn tối đa 500 ký tự. Hệ thống bỏ dấu cách và dấu gạch nối trong điện thoại. Ô xác nhận mật khẩu thuộc form.
 
-### 14.1 Tích hợp nội bộ
+**Luồng.** KH nhập thông tin và xác nhận mật khẩu. Máy chủ chuẩn hóa email, kiểm tra duy nhất, băm mật khẩu bằng BCrypt, lưu vai trò KH và cấp token. Email đã dùng trả 409. Trường sai nhận lý do tại trường khi phản hồi có `fieldErrors`.
 
-React gọi Spring Boot theo REST/JSON, xử lý đồng bộ theo thao tác người dùng. Spring Boot truy cập PostgreSQL bằng JPA/JDBC. Không có tích hợp bên thứ ba trong phạm vi cơ sở; không có đồng bộ hai chiều, message queue hoặc tác vụ gửi thông báo ra ngoài. GET khi lỗi được thử lại có giới hạn; mutation phải kiểm tra kết quả trước khi gửi lại.
+### FR-02 Đăng nhập và phục hồi phiên
 
-### 14.2 Môi trường
+**Luồng.** Người dùng nhập email và mật khẩu. Xác thực thành công đưa KH đến danh sách thiết bị, KTV đến tổng quan. Thông tin đăng nhập sai nhận thông báo chung và HTTP 401. Khi tải hồ sơ phiên lỗi tạm thời, trang cần xác thực cho thử lại hoặc trở về đăng nhập. Hai form công khai vẫn mở được.
 
-Môi trường local dự kiến dùng frontend `http://localhost:5173`, API `http://localhost:8080/api`, PostgreSQL cổng 5432. Đây là cấu hình phát triển trong tài liệu dự án, không phải khẳng định các dịch vụ đang chạy. Phiên bản dependency cụ thể phải khóa trong package-lock và pom; chọn phiên bản tương thích đã kiểm thử, không tự nâng phiên bản trước buổi thi.
+### FR-03 Đăng xuất
 
-### 14.3 Migration
+**Luồng.** Máy chủ thu hồi token phiên hiện tại đến thời điểm hết hạn. Khi thành công, giao diện xóa phiên cục bộ và đồng bộ trạng thái giữa các tab. Token thiếu, hết hạn hoặc đã thu hồi không dùng được cho API cần xác thực.
 
-Schema đích cần migration có phiên bản: sáu bảng nghiệp vụ, constraints/index, kho thu hồi token, chuẩn hóa email/serial/tên danh mục, điều chỉnh kiểu thời điểm khi áp dụng UTC. Trước khi thêm UNIQUE phải kiểm tra dữ liệu trùng; không tự gộp hoặc xóa thiết bị/phiếu của khách. Trước khi đổi TIMESTAMP sang TIMESTAMPTZ phải xác định múi giờ của dữ liệu cũ để tránh dịch sai thời điểm.
+### FR-04 Xem và cập nhật hồ sơ
 
-Thử migration trên bản sao dữ liệu; backup trước khi chạy môi trường chính. Nếu migration lỗi thì rollback giao dịch khi khả thi; nếu đã commit thay đổi không tương thích, khôi phục bản backup và phiên bản ứng dụng tương ứng. Không dùng tự cập nhật schema như phương án duy nhất để bảo toàn dữ liệu có thật.
+Hồ sơ hiển thị email, vai trò, họ tên, điện thoại và địa chỉ. Người dùng sửa ba trường liên hệ theo giới hạn của FR-01. Form gửi `expectedUpdatedAt`. Bản cũ nhận `PROFILE_CHANGED`, giữ bản nháp đến khi người dùng chọn tải bản mới. Nút khôi phục đặt lại các giá trị đã lưu trên form.
 
-### 14.4 Dữ liệu kiểm thử
+## 5. Danh mục hãng và loại thiết bị
 
-Tạo tối thiểu hai khách, hai nhân viên, ba hãng, ba loại, thiết bị còn/hết bảo hành, các phiếu ở cả sáu trạng thái và bộ bốn phiếu chuẩn mục 7. Có serial/email trùng khác hoa/thường để kiểm tra chuẩn hóa; có thời điểm sát ranh giới tháng. Tài khoản và mật khẩu mẫu chỉ dùng môi trường demo; mật khẩu seed phải băm và không tái sử dụng làm secret triển khai.
+### FR-05 Quản lý hãng
 
-### 14.5 Chuẩn bị phần mở rộng tại phòng thi
+Hai vai trò được đọc danh sách hãng đã xác thực, sắp theo tên. KTV được tạo, sửa và xóa hãng. Tên bắt buộc, tối đa 100 ký tự và duy nhất sau khi bỏ khoảng trắng hai đầu, không phân biệt hoa thường. Mô tả tùy chọn, tối đa 2.000 ký tự.
 
-Các hướng mở rộng phù hợp: thêm lọc mức độ/ngày gửi, thêm thống kê theo hãng, thêm đánh giá sau bàn giao. Mỗi thay đổi cần cập nhật đồng bộ DTO, Service, API, UI, schema nếu có và ít nhất một ca đúng cùng một ca bị từ chối. Không làm mất kiểm tra quyền sở hữu hoặc quy tắc chuyển trạng thái để rút ngắn thời gian.
+### FR-06 Quản lý loại thiết bị
 
-## 15 Đối chiếu với dự án hiện có
+KTV quản lý tên loại, mô tả, số tháng bảo hành tham khảo và ghi chú chính sách. Tên tuân theo quy tắc của FR-05 trong danh mục loại. Số tháng là số nguyên 0–120. Mô tả và ghi chú chính sách đều tùy chọn, mỗi trường tối đa 2.000 ký tự. Form thêm loại gợi ý 12 tháng.
 
-SRS quy định yêu cầu đích; việc đọc mã nguồn/tài liệu không thay cho kiểm thử chạy ứng dụng. Dự án hiện có đã có React, Spring Boot, PostgreSQL, sáu bảng nghiệp vụ và các nhóm endpoint tương ứng. Các tài liệu tham chiếu nội bộ là README.md, ARCHITECTURE.md, AGENT.md, database/schema.sql và controller/DTO trong backend.
+### Quy tắc lưu và phục hồi
 
-| Hạng mục | Kết quả đối chiếu tài liệu | Việc cần xử lý khi triển khai SRS |
-|---|---|---|
-| Phạm vi endpoint | Controller hiện có bao phủ 27 tổ hợp method/path trong danh mục này | Đối chiếu thêm schema response, validation và mã lỗi; không chỉ đếm endpoint |
-| Trạng thái | Sáu trạng thái và luồng khách ACCEPT → IN_PROGRESS phù hợp tài liệu dự án | Giữ nhất quán nhãn hiển thị, điều kiện và nhật ký |
-| Cơ sở dữ liệu | schema.sql hiện có sáu bảng, TIMESTAMP và một số cascade delete | SRS đích dùng thời điểm có múi giờ và hạn chế xóa lịch sử; cần migration nếu áp dụng |
-| Chính sách mật khẩu | DTO hiện có đặt giới hạn 6–100 ký tự | SRS đề xuất 8 ký tự và giới hạn byte BCrypt cho đăng ký mới; cần đồng bộ UI/server |
-| Ràng buộc đồng thời | Schema được đọc chưa có partial unique index cho phiếu mở | Bổ sung ràng buộc và khóa giao dịch, kiểm thử cạnh tranh |
-| Thu hồi JWT | TokenBlacklistService hiện lưu danh sách thu hồi bằng ConcurrentHashMap trong bộ nhớ | Danh sách mất khi restart; cần kho thu hồi bền vững để đạt NFR-02 |
-| DTO và lỗi | DTO hiện có là điểm khởi đầu | Các response schema đích và error code mục 9 cần đồng bộ, chưa tuyên bố đã đạt |
-| Tài liệu liên quan | Không tìm thấy elicitation_notes, user_stories hoặc OpenAPI dạng tệp trong phạm vi đã kiểm tra | Không có nguồn đã phê duyệt khác để ghi đè đề bài; chưa thực hiện sync với OpenAPI runtime |
-
-Không thay đổi mã nguồn hoặc cơ sở dữ liệu trong quá trình viết SRS này. Những bổ sung về giới hạn field, chống cạnh tranh, thu hồi bền vững và lịch sử là yêu cầu triển khai đề xuất, không phải tuyên bố về tính năng đã có.
-
-## 16 Phụ lục
-
-### 16.1 Thuật ngữ
-
-| Thuật ngữ | Ý nghĩa |
+| Điều kiện | Kết quả |
 |---|---|
-| SRS | Đặc tả yêu cầu phần mềm |
-| FR | Yêu cầu chức năng |
-| NFR | Yêu cầu phi chức năng |
-| BR | Quy tắc nghiệp vụ |
-| AC | Tiêu chí chấp nhận, thể hiện bằng Given–When–Then tại mục 12 |
-| Phiếu hoặc yêu cầu sửa chữa | Một lần khách yêu cầu xử lý lỗi cho một thiết bị |
-| Báo giá | Kết quả kiểm tra kèm số tiền cần khách chấp nhận |
-| Serial | Số định danh thiết bị, duy nhất toàn hệ thống |
-| JWT | Token dùng xác thực phiên truy cập API |
-| RBAC | Phân quyền dựa trên vai trò |
-| IDOR | Truy cập trái phép tài nguyên bằng cách thay hoặc đoán id |
-| Transaction | Giao dịch ghi dữ liệu toàn bộ thành công hoặc toàn bộ rollback |
-| P95 | Mức thời gian mà 95% request trong mẫu đo không vượt quá |
+| Tên đã tồn tại trong cùng danh mục | `409 NAME_EXISTS`. Người dùng sửa tên trước khi gửi lại. |
+| Đang có thiết bị dùng hãng hoặc loại | `409 RESOURCE_IN_USE` khi xóa. Các liên kết được giữ nguyên. |
+| Bản đang sửa cũ hơn bản đã lưu | `409 CATALOG_CHANGED` hoặc `CONCURRENT_UPDATE` nếu hai lần ghi giao nhau. |
+| Tải lại sau xung đột | Form hiển thị dữ liệu mới. Người dùng được báo trước là tải lại sẽ bỏ chỉnh sửa chưa lưu. |
+| Mục đã bị xóa | API trả 404. Tải lại đồng bộ danh sách và đóng form sửa mục đã mất. |
 
-### 16.2 Nguồn yêu cầu
+**BR-07 — Hiệu lực tham khảo.** Đổi số tháng của một loại làm thay đổi giá trị gợi ý ở form đăng ký thiết bị, còn hạn bảo hành lưu trên thiết bị hiện có được giữ nguyên. Đổi tên danh mục cập nhật nhãn hiển thị theo liên kết hiện hành.
 
-Nguồn chính là nội dung yêu cầu chung và Đề 16 do người dùng cung cấp trong cuộc trao đổi, cùng quyết định sử dụng React + Java Spring Boot + PostgreSQL. Các ASM và giới hạn kỹ thuật cụ thể được đánh dấu là đề xuất trong tài liệu. Không có yêu cầu về tiêu chuẩn SRS chính thức hoặc chứng nhận tuân thủ tiêu chuẩn bên ngoài.
+## 6. Thiết bị của khách hàng
 
-### 16.3 Lịch sử phiên bản
+### FR-07 Đăng ký thiết bị
 
-| Phiên bản | Ngày | Nội dung |
+| Trường | Điều kiện |
+|---|---|
+| `brandId`, `categoryId` | Bắt buộc, tham chiếu hãng và loại tồn tại. |
+| `deviceName`, `model` | Bắt buộc. Giới hạn lần lượt 150 và 100 ký tự. |
+| `serialNumber` | Bắt buộc, tối đa 100 ký tự. Chuẩn hóa bỏ khoảng trắng hai đầu và chuyển chữ hoa. Duy nhất toàn hệ thống. |
+| `purchaseDate` | Bắt buộc, dạng YYYY-MM-DD. Không sau ngày hiện tại theo giờ Việt Nam. |
+| `warrantyEndDate` | Bắt buộc, dạng YYYY-MM-DD. Bằng hoặc sau ngày mua. |
+
+Hạn gợi ý bằng ngày mua cộng số tháng của loại thiết bị. Nếu tháng đích có ít ngày hơn, lấy ngày cuối tháng. Thời hạn 0 tháng cho kết quả bằng ngày mua. Hạn tự cập nhật khi khách đổi ngày mua hoặc loại trong chế độ gợi ý. Khách có thể nhập hạn thực tế.
+
+### FR-08 Xem, sửa, xóa thiết bị cá nhân
+
+KH xem danh sách của mình, tìm theo tên, serial, model hoặc hãng và xem tình trạng bảo hành. Khi sửa thiết bị hiện có, form lấy hạn đã lưu. Khi gửi sửa, form kèm `expectedVersion`. Xung đột trả `DEVICE_CHANGED` và cho tải lại. Nếu tải lại thất bại, bản nháp còn trong form.
+
+**BR-08 — Khóa lịch sử.** Thiết bị đã từng có phiếu giữ nguyên thông tin đăng ký và không được xóa. API trả `DEVICE_HAS_HISTORY`; giao diện khóa nút sửa, xóa sau khi cập nhật danh sách. Nếu thiết bị bị xóa ở nơi khác, tải lại loại mục đó khỏi danh sách.
+
+## 7. Yêu cầu sửa chữa và tệp đính kèm
+
+### FR-09 Gửi yêu cầu sửa chữa
+
+KH chọn thiết bị của mình, nhập mô tả lỗi 10–5.000 ký tự sau khi bỏ khoảng trắng hai đầu và chọn một mức độ `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Mức mặc định trên form là `MEDIUM`. Máy chủ xác minh thiết bị hợp lệ và chưa có phiếu đang mở.
+
+Khi tạo thành công, máy chủ sinh mã `REQ-YYYYMM-NNNN` với năm/tháng tại Việt Nam và số thứ tự tối thiểu bốn chữ số, ghi `createdAt`, trạng thái PENDING, báo giá NOT_QUOTED và mốc nhật ký đầu tiên. Nếu tab khác đã gửi phiếu, API trả 409. Form tải lại thiết bị và phiếu, giữ nội dung nhập để khách chủ động chọn lại.
+
+### FR-10 Xem lịch sử và chi tiết
+
+KH xem danh sách phiếu của mình, lọc theo trạng thái và mở chi tiết để xem thiết bị, mô tả lỗi, chẩn đoán, báo giá, kết luận bảo hành và tiến độ. KTV mở chi tiết từ danh sách toàn hệ thống. Phiếu chưa có báo giá hiển thị trạng thái chờ kiểm tra.
+
+### FR-17 Đính kèm ảnh và video
+
+Ảnh và video là tùy chọn khi tạo phiếu. Tối đa 5 tệp, tổng tối đa 50 MiB. JPG/JPEG, PNG, WebP tối đa 5 MiB mỗi ảnh. MP4, WebM tối đa 20 MiB mỗi video. Máy chủ kiểm tra định dạng và nội dung theo kiểu tệp, kiểm tra cấu trúc và dữ liệu của video. Tên hiển thị giới hạn 200 ký tự và giữ phần mở rộng được hỗ trợ.
+
+Nếu tải lên hoặc ghi tệp thất bại, hệ thống hoàn tác tạo phiếu và metadata, đồng thời dọn tệp đã ghi trong giao dịch. KH chủ phiếu và KTV được xem hoặc tải xuống. Khi xem trước lỗi, người dùng có thể thử tải lại hoặc tải xuống khi nội dung đã tải được. Khả năng phát video phụ thuộc codec của trình duyệt.
+
+## 8. Tiếp nhận và báo giá
+
+### FR-11 Kiểm tra, lập và xem lại báo giá
+
+**Tiền điều kiện.** KTV đã xác thực và phiếu ở PENDING. Lập báo giá đồng thời ghi KTV phụ trách và chuyển phiếu sang QUOTED.
+
+| Trường | Quy tắc |
+|---|---|
+| `inspectionResult` | Bắt buộc, 10–5.000 ký tự sau khi chuẩn hóa. |
+| `rootCause` | Bắt buộc, 3–2.000 ký tự sau khi chuẩn hóa. |
+| `warrantyStatus` | Bắt buộc, IN_WARRANTY hoặc OUT_OF_WARRANTY. |
+| `estimatedCost` | Bắt buộc, số VNĐ từ 0 đến 9.999.999.999,99, tối đa 2 chữ số thập phân. |
+| `note` | Tùy chọn, tối đa 2.000 ký tự. Nhật ký dùng ghi chú lập báo giá mặc định khi bỏ trống. |
+
+**BR-09 — Bảo hành.** Hạn của thiết bị có hiệu lực đến hết ngày được lưu, tính theo Việt Nam tại thời điểm lập báo giá. Máy chủ từ chối IN_WARRANTY nếu đã hết hạn. Thiết bị còn hạn có thể nhận OUT_OF_WARRANTY theo kết quả kiểm tra. KTV nhập chi phí, kể cả 0. Đổi quyết định bảo hành trên form giữ nguyên chi phí đã nhập.
+
+**BR-10 — Công bố báo giá.** Hai KTV gửi đồng thời chỉ có một báo giá được lưu. Phiếu không còn PENDING thì không lập báo giá mới. Chi tiết phiếu hiển thị riêng thời hạn thiết bị và kết luận áp dụng cho lần sửa, cùng nguyên nhân lỗi, chi phí và tình trạng phản hồi.
+
+## 9. Phản hồi báo giá và theo dõi tiến độ
+
+### FR-12 Đồng ý hoặc từ chối báo giá
+
+KH chủ phiếu xem kết quả kiểm tra, nguyên nhân, quyết định bảo hành và chi phí ở phiếu QUOTED. Giao diện xác nhận với mã phiếu và chi phí. KH gửi `action` là ACCEPT hoặc REJECT, kèm ghi chú tùy chọn tối đa 2.000 ký tự.
+
+- ACCEPT chuyển sang IN_PROGRESS và giữ chi phí đã công bố để tính vào thống kê chấp thuận.
+- REJECT chuyển sang CANCELLED, giữ báo giá và lý do đã ghi trong lịch sử.
+- Nếu phiếu đã được phản hồi, máy chủ từ chối thao tác tiếp theo. Giao diện tải lại trạng thái hiện tại.
+
+### FR-13 Xác nhận sửa xong và bàn giao
+
+KTV xác nhận COMPLETED khi phiếu IN_PROGRESS, sau đó xác nhận DELIVERED khi phiếu COMPLETED. Giao diện và API đều yêu cầu ghi chú từ 3 đến 2.000 ký tự sau khi bỏ khoảng trắng. Hệ thống ghi thời điểm và người thao tác. Form bàn giao bắt đầu với ghi chú trống.
+
+### FR-16 Bảo toàn giao dịch và lịch sử
+
+API kiểm tra trạng thái hiện hành trong giao dịch. Mỗi yêu cầu thành công cập nhật phiếu và ghi một nhật ký. Hệ thống lấy lại dữ liệu khi gặp thao tác đã xử lý ở tab khác. Báo giá đã công bố, phản hồi của khách và thời điểm sửa xong được lưu để xem lại sau bàn giao.
+
+**Điểm phân biệt khi nghiệm thu.** Một thiết bị có phiếu COMPLETED vẫn đang trong quy trình. Chỉ khi bàn giao hoặc từ chối sửa chữa mới mở được yêu cầu mới trên thiết bị đó.
+
+## 10. Tra cứu và phân trang
+
+### FR-14 Tra cứu phiếu cho KTV
+
+| Bộ lọc | Hành vi |
+|---|---|
+| Mã phiếu | Tìm chứa chuỗi, không phân biệt hoa thường, tối đa 100 ký tự. |
+| Khách hàng | Một từ khóa tối đa 100 ký tự khớp tên, điện thoại hoặc serial. |
+| Loại thiết bị | ID nguyên dương của loại thiết bị. |
+| Trạng thái | Một giá trị trạng thái hợp lệ trong mục 3. |
+| Phân trang | `page` từ 0, mặc định 0. `size` từ 1–100, mặc định 10. Sắp ngày tạo giảm dần rồi ID giảm dần. |
+
+Các nhóm điều kiện được kết hợp đồng thời. Ký tự `%` và `_` được tìm theo nghĩa văn bản. Bộ lọc mới về trang đầu. Nếu trang đang xem vượt phạm vi vì dữ liệu thay đổi, giao diện lấy lại trang hợp lệ. Khi đang tải hoặc lỗi, kết quả và phân trang của truy vấn trước được ẩn.
+
+### FR-18 Tra cứu hồ sơ thiết bị cho KTV
+
+KTV tìm theo serial chứa chuỗi, mã KH và loại thiết bị. Serial tối đa 100 ký tự. ID khách hàng và loại phải là số nguyên dương nếu được nhập. Bảng hiển thị thiết bị, hãng, loại, model, chủ sở hữu, ngày mua và hạn bảo hành. Giao diện có trạng thái đang tải, trống, lỗi và thử lại.
+
+**Ví dụ.** KTV lọc mã phiếu chứa `REQ-202612` và trạng thái DELIVERED. Kết quả chỉ gồm phiếu có mã khớp và đã bàn giao. Từ khóa `_` không tự khớp với mọi mã.
+
+## 11. Thống kê cho kỹ thuật viên
+
+### FR-15 Tổng quan và biểu đồ tháng
+
+| Chỉ số | Cách tính |
+|---|---|
+| Tổng yêu cầu | Đếm tất cả phiếu. |
+| Phiếu hoàn thành | Đếm COMPLETED và DELIVERED. |
+| Phiếu chờ và đang sửa | Đếm riêng PENDING và IN_PROGRESS. |
+| Thời gian xử lý trung bình | Trung bình số giờ từ `createdAt` đến `completedAt` trên các phiếu có mốc hoàn thành. Làm tròn 2 chữ số, null nếu chưa có mốc. |
+| Tổng chi phí được chấp nhận | Tổng `estimatedCost` của phiếu có `quoteStatus = ACCEPTED`, đơn vị VNĐ. |
+
+KPI tổng quan tính trên toàn bộ dữ liệu. Biểu đồ trả đúng 12 tháng theo năm từ 2000 đến 2100, mặc định năm hiện tại ở Việt Nam. Mỗi tháng nhóm theo **tháng tạo phiếu** tại Việt Nam và hiển thị tổng phiếu, số phiếu hiện đã hoàn thành và tổng chi phí được chấp nhận. Giá trị đếm và chi phí của tháng trống bằng 0.
+
+Tổng quan, biểu đồ tháng và danh sách chờ tiếp nhận có trạng thái tải và thử lại riêng. Đổi năm cập nhật biểu đồ và bảng tháng. KTV có thể mở bảng dữ liệu thay cho việc đọc giá trị trực tiếp trên biểu đồ.
+
+**Ví dụ tính.** Một phiếu bàn giao giá 200.000 ₫ mất 24 giờ, một phiếu sửa xong giá 300.000 ₫ mất 48 giờ, một phiếu đang sửa được duyệt giá 100.000 ₫ và một phiếu từ chối giá 400.000 ₫. Tổng phiếu là 4, hoàn thành 2, thời gian trung bình 36 giờ và chi phí chấp thuận 600.000 ₫.
+
+## 12. Mô hình dữ liệu
+
+| Thực thể | Dữ liệu chính và ràng buộc |
+|---|---|
+| `users` | ID, họ tên, email duy nhất, băm mật khẩu, điện thoại, địa chỉ, vai trò, cờ hoạt động, thời điểm tạo và cập nhật. |
+| `brands` | ID, tên duy nhất, mô tả, phiên bản và thời điểm tạo. |
+| `device_categories` | ID, tên duy nhất, mô tả, số tháng tham khảo, ghi chú chính sách, phiên bản và thời điểm tạo. |
+| `customer_devices` | ID, FK chủ sở hữu, hãng và loại, tên thiết bị, model, serial duy nhất, ngày mua, hạn bảo hành, phiên bản và thời điểm tạo. |
+| `repair_requests` | ID, mã phiếu duy nhất, FK thiết bị, KH, KTV phụ trách tùy chọn, mô tả, mức độ, chẩn đoán, nguyên nhân, bảo hành, chi phí, hai trạng thái và thời điểm. |
+| `repair_status_logs` | ID, FK phiếu và người cập nhật, trạng thái, ghi chú và thời điểm. |
+| `repair_attachments` | ID, FK phiếu, tên hiển thị, khóa lưu trữ duy nhất, MIME, dung lượng byte và thời điểm tạo. |
+| `revoked_tokens` | Giá trị băm của token bị thu hồi và thời điểm hết hạn. |
+
+### Quan hệ chính
+
+- Một KH sở hữu nhiều thiết bị và gửi nhiều phiếu. Mỗi thiết bị thuộc một hãng và một loại.
+- Một thiết bị có thể có nhiều phiếu theo thời gian. Phiếu gắn một KH và có thể gắn một KTV phụ trách sau báo giá.
+- Một phiếu có nhiều mốc lịch sử và từ 0 đến 5 tệp. Mỗi mốc liên kết đúng một người thực hiện.
+- Nội dung tệp được lưu trong thư mục máy chủ. PostgreSQL giữ metadata và liên kết với phiếu.
+
+Sơ đồ ERD đầy đủ và sơ đồ tuần tự được duy trì trong [Thiết kế hệ thống](SYSTEM_DESIGN.md).
+
+## 13. Toàn vẹn dữ liệu và cập nhật đồng thời
+
+| Mã | Quy tắc và tác động |
+|---|---|
+| BR-11 | Email, serial, tên hãng và tên loại dùng ràng buộc duy nhất trong phạm vi tương ứng. Validation và PostgreSQL cùng bảo vệ dữ liệu khi yêu cầu đến đồng thời. |
+| BR-12 | Khóa ngoại bảo vệ liên kết giữa phiếu, thiết bị, danh mục, người sử dụng và nhật ký. Ngày hết hạn bằng hoặc sau ngày mua. |
+| BR-13 | Tạo phiếu và sửa hoặc xóa thiết bị kiểm tra dưới khóa thiết bị. Ràng buộc một phiếu mở được thực thi ở cơ sở dữ liệu. |
+| BR-14 | Form sửa hãng, loại và thiết bị gửi phiên bản đã đọc. Form sửa hồ sơ gửi thời điểm cập nhật đã đọc. Khi có xung đột, dữ liệu mới hơn được giữ. |
+| BR-15 | API PUT cũ vẫn chấp nhận body thiếu `expectedVersion` hoặc `expectedUpdatedAt` để tương thích. Kiểm tra bản đã đọc áp dụng khi client gửi trường tương ứng. |
+| BR-16 | Phiếu, nhật ký và dữ liệu tệp được quản lý theo giao dịch tạo phiếu. Tệp chứa nội dung được dọn khi giao dịch hoàn tác sau ghi. |
+| BR-17 | Kết quả báo giá và nhật ký được bảo toàn khi khách từ chối. Phiếu kết thúc vẫn tham gia lịch sử và tổng số phiếu. |
+
+Thời điểm nghiệp vụ truyền qua API theo ISO 8601 có độ lệch múi giờ. Ngày mua và hạn bảo hành là ngày lịch. Tạo mã phiếu, xác định hôm nay và nhóm thống kê tháng dùng `Asia/Ho_Chi_Minh`.
+
+Cột `version` của hãng, loại và thiết bị mặc định 0 cho dữ liệu trước bản cập nhật. Cấu hình phát triển cho phép Hibernate bổ sung cột trong PostgreSQL. Script [schema.sql](../database/schema.sql) mô tả cấu trúc cài mới.
+
+## 14. REST API tài khoản, danh mục và thiết bị
+
+Tiền tố chung `/api`. Các đường dẫn bên dưới được viết tương đối với tiền tố. Body dùng JSON, trừ biến thể tải tệp ở mục 15.
+
+| Phương thức và đường dẫn | Quyền | Đầu vào và phản hồi thành công |
 |---|---|---|
-| 1.0 | 29/11/2026 | Đặc tả phạm vi đề 16, 16 nhóm chức năng, 27 endpoint, 13 màn hình, dữ liệu, quy tắc, thống kê và tiêu chí nghiệm thu |
+| POST `/auth/register` | Công khai | FR-01. Trả 201, token và tài khoản. |
+| POST `/auth/login` | Công khai | `email`, `password`. Trả 200, token và tài khoản. |
+| POST `/auth/logout` | Đã xác thực | Token hiện tại. Trả 200, thông báo. |
+| GET `/users/me` | Đã xác thực | Trả 200, hồ sơ người gọi. |
+| PUT `/users/me` | Đã xác thực | `fullName`, `phone`, `address`, mốc `expectedUpdatedAt` tùy chọn. Trả 200, hồ sơ đã lưu. |
+| GET `/brands` | Đã xác thực | Trả 200, mảng hãng. |
+| POST `/brands` | KTV | `name`, `description`. Trả 201, hãng mới. |
+| PUT `/brands/{id}` | KTV | Dữ liệu hãng và `expectedVersion` tùy chọn. Trả 200. |
+| DELETE `/brands/{id}` | KTV | Trả 200, thông báo xóa. |
+| GET `/categories` | Đã xác thực | Trả 200, mảng loại. |
+| POST `/categories` | KTV | `name`, `description`, `defaultWarrantyMonths`, `warrantyPolicyNote`. Trả 201. |
+| PUT `/categories/{id}` | KTV | Dữ liệu loại và `expectedVersion` tùy chọn. Trả 200. |
+| DELETE `/categories/{id}` | KTV | Trả 200, thông báo xóa. |
+| GET `/devices/my` | KH | Trả 200, mảng thiết bị của mình cùng dấu hiệu lịch sử. |
+| POST `/devices` | KH | Trường theo FR-07. Trả 201, thiết bị mới. |
+| PUT `/devices/{id}` | KH sở hữu | Dữ liệu thiết bị và `expectedVersion` tùy chọn. Trả 200. |
+| DELETE `/devices/{id}` | KH sở hữu | Trả 200, thông báo xóa. |
+| GET `/devices` | KTV | `serialNumber`, `customerId`, `categoryId` tùy chọn. Trả 200, mảng thiết bị. |
+
+## 15. REST API phiếu, tệp và thống kê
+
+| Phương thức và đường dẫn | Quyền | Đầu vào và phản hồi thành công |
+|---|---|---|
+| POST `/repair-requests` | KH | `deviceId`, `issueDescription`, `severity`. JSON hoặc multipart. Trả 201, phiếu mới. |
+| GET `/repair-requests/my` | KH | `status` tùy chọn. Trả 200, mảng phiếu của KH. |
+| GET `/repair-requests` | KTV | Bộ lọc và phân trang theo FR-14. Trả 200, trang kết quả. |
+| GET `/repair-requests/{id}` | KH chủ phiếu hoặc KTV | Trả 200, phiếu và toàn bộ nhật ký. |
+| GET `/repair-requests/{id}/attachments` | KH chủ phiếu hoặc KTV | Trả 200, mảng metadata. |
+| GET `/repair-requests/{id}/attachments/{attachmentId}/content` | KH chủ phiếu hoặc KTV | Trả nội dung nhị phân, MIME và tên tệp. ID tệp phải thuộc phiếu. |
+| PUT `/repair-requests/{id}/quote` | KTV | Body theo FR-11. Trả 200, phiếu sau báo giá. |
+| PATCH `/repair-requests/{id}/quote-response` | KH chủ phiếu | `action`, `note` tùy chọn. Trả 200, phiếu sau quyết định. |
+| PATCH `/repair-requests/{id}/status` | KTV | `status` là COMPLETED hoặc DELIVERED theo trạng thái trước, `note` bắt buộc. Trả 200. |
+| GET `/statistics/overview` | KTV | Trả 200, KPI toàn hệ thống. |
+| GET `/statistics/monthly` | KTV | `year` tùy chọn. Trả 200, mảng đúng 12 tháng. |
+
+**Multipart.** Dùng `multipart/form-data`, phần `request` mang JSON với `Content-Type: application/json`, lặp phần `files` cho mỗi tệp. Giới hạn nghiệp vụ ở FR-17. Giới hạn multipart máy chủ là 20 MB mỗi tệp và 51 MB mỗi request. Hai dạng tạo phiếu dùng chung phương thức, đường dẫn và quy tắc nghiệp vụ.
+
+**Tải tệp.** Phản hồi không lưu vào cache. Header tên tệp hỗ trợ UTF-8. Trình duyệt lấy nội dung theo quyền hiện tại và hiển thị hoặc tải xuống.
+
+## 16. Phản hồi API và mã lỗi
+
+| Nhóm | Các trường mà giao diện sử dụng |
+|---|---|
+| Xác thực và hồ sơ | `accessToken`, `tokenType`, `user`. Hồ sơ có `id`, `fullName`, `email`, `phone`, `address`, `role`, `isActive`, `createdAt`, `updatedAt`. |
+| Danh mục và thiết bị | ID và dữ liệu nghiệp vụ của mục tương ứng, `createdAt`, `version`. Thiết bị có thêm `underWarranty`. Danh sách cá nhân có `hasRequests` và `openRequestCode` nếu có phiếu mở. |
+| Phiếu | `id`, `requestCode`, khách, thiết bị, KTV, mô tả, mức độ, trường báo giá, `status`, `quoteStatus`, các mốc thời gian và `statusLogs`. Các trường chẩn đoán và báo giá có thể null trước khi tiếp nhận. |
+| Phân trang và tệp | Trang trả `content`, `number`, `size`, `totalElements`, `totalPages`. Metadata tệp có `id`, `originalName`, `contentType`, `sizeBytes`, `createdAt`. |
+| Thống kê | Tổng quan trả `totalRequests`, `completedRequests`, `pendingRequests`, `inProgressRequests`, `avgProcessingHours`, `totalAcceptedCost`. Mỗi tháng trả `month`, `totalRequests`, `completedRequests`, `acceptedRevenue`. |
+
+Lỗi API có `timestamp`, `status`, `error`, `message` và `fieldErrors`. Giao diện dùng thông báo máy chủ và đặt lỗi theo trường tại những biểu mẫu hỗ trợ.
+
+| HTTP | Nhóm lỗi |
+|---|---|
+| 400 | `VALIDATION_ERROR`, `UNKNOWN_FIELD`, `INVALID_STATE`. |
+| 401 / 403 | `INVALID_CREDENTIALS` hoặc `UNAUTHENTICATED` / `FORBIDDEN`. |
+| 404 / 405 | `NOT_FOUND` / `METHOD_NOT_ALLOWED`. |
+| 409 | `EMAIL_EXISTS`, `SERIAL_EXISTS`, `NAME_EXISTS`, `OPEN_REQUEST_EXISTS`, `DEVICE_HAS_HISTORY`, `RESOURCE_IN_USE`, `PROFILE_CHANGED`, `CATALOG_CHANGED`, `DEVICE_CHANGED`, `CONCURRENT_UPDATE`. |
+| 413 / 415 / 500 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` / `INTERNAL_ERROR`. |
+
+## 17. Giao diện và yêu cầu phi chức năng
+
+| Màn hình | Đường dẫn và chức năng |
+|---|---|
+| Tài khoản | `/login`, `/register`, `/profile`. Nhập dữ liệu, xem lỗi và cập nhật liên hệ. |
+| KH | `/customer/devices`, `/customer/requests`, `/customer/requests/{id}`. Quản lý thiết bị và phiếu của mình. |
+| KTV | `/tech/dashboard`, `/tech/devices`, `/tech/categories`, `/tech/requests`, `/tech/requests/{id}`. Thống kê, tra cứu, quản lý danh mục và xử lý phiếu. |
+
+| Mã | Yêu cầu đo được |
+|---|---|
+| NFR-01 | Bản triển khai dùng React cho giao diện, Spring Boot xử lý REST và nghiệp vụ, PostgreSQL lưu dữ liệu. Trình duyệt trao đổi với backend qua API. |
+| NFR-02 | Server áp dụng vai trò và quyền sở hữu trên từng thao tác. Mật khẩu được băm, phản hồi tài khoản loại bỏ hash, lỗi máy chủ không trả stack trace. |
+| NFR-03 | JWT mặc định hết hạn sau 24 giờ và có thể cấu hình. Đăng xuất thu hồi token hiện tại. Sau khi khởi động lại, token đã thu hồi vẫn bị từ chối. |
+| NFR-04 | Màn hình tải, trống, lỗi và thành công có phản hồi phân biệt. Đảm bảo thao tác chính, trường lỗi, điều hướng và hộp xác nhận dùng được trên 1440 × 900 và 390 × 844. |
+| NFR-05 | Hộp thoại hỗ trợ bàn phím, khóa cuộn nền khi mở và hạn chế hiệu ứng theo thiết lập giảm chuyển động của người dùng. |
+| NFR-06 | Đầu vào sai bị từ chối kèm lý do. Dữ liệu cũ do chuyển trang hoặc đổi bộ lọc không ghi đè kết quả truy vấn hiện hành. |
+| NFR-07 | Phiếu, nhật ký, metadata và tệp phải còn truy cập đúng quyền sau khởi động lại với cùng cơ sở dữ liệu và thư mục lưu. |
+
+## 18. Tiêu chí nghiệm thu
+
+| Mã | Cho trước | Khi | Kết quả cần đạt |
+|---|---|---|---|
+| AC-01 | Email chưa tồn tại | Đăng ký hợp lệ, sau đó đăng ký lại cùng email | Lần đầu 201 với vai trò KH. Lần hai 409. |
+| AC-02 | Phiên đang hoạt động | Đăng xuất rồi gọi API hồ sơ bằng token cũ | Đăng xuất 200. API cần xác thực trả 401. |
+| AC-03 | Hai tab cùng đọc hồ sơ hoặc danh mục | Một tab lưu trước, tab còn lại gửi bản đã đọc cũ | Bản sau 409. Người dùng tải lại và thấy bản vừa lưu. |
+| AC-04 | Thiết bị chưa có phiếu | Thay ngày mua ở chế độ gợi ý rồi thử serial đã dùng | Hạn gợi ý đúng tháng. Serial trùng trả 409. |
+| AC-05 | Hai tab sửa một thiết bị | Tab A đổi model, tab B gửi tên từ bản cũ | Tab B nhận 409. Sau tải lại và lưu tên, model mới vẫn giữ. |
+| AC-06 | Thiết bị thuộc KH và chưa có phiếu mở | Gửi hai yêu cầu đồng thời | Tạo đúng một phiếu PENDING và một mốc khởi tạo. |
+| AC-07 | Một ảnh PNG hợp lệ tên dài và một video thiếu dữ liệu | Gửi riêng hai lượt | Ảnh được lưu với đuôi đúng. Video trả lỗi, lượt đó không tạo phiếu. |
+| AC-08 | Phiếu PENDING, thiết bị đã hết hạn | Chọn IN_WARRANTY rồi sửa về OUT_OF_WARRANTY và gửi báo giá hợp lệ | Lần đầu bị từ chối. Sau sửa chuyển QUOTED và lưu đúng chi phí. |
+| AC-09 | Hai phiếu đã báo giá | KH đồng ý một phiếu và từ chối phiếu kia | Lần lượt IN_PROGRESS và CANCELLED. Chỉ chi phí phiếu đồng ý được cộng. |
+| AC-10 | Phiếu IN_PROGRESS | Gửi bàn giao ngay rồi thao tác đúng thứ tự | Bàn giao sớm bị từ chối. Sửa xong và bàn giao ghi đúng hai mốc. |
+| AC-11 | API thống kê tháng hoạt động, API phiếu chờ lỗi | KTV mở tổng quan rồi thử lại danh sách | Biểu đồ vẫn hiện. Thử lại chỉ tải phần phiếu chờ. |
+| AC-12 | Có hai KH và một KTV | Mỗi vai trò truy cập phiếu và tệp theo phạm vi của mình | Chủ phiếu và KTV mở được. KH khác nhận 403. |
+| AC-13 | Một truy vấn danh sách đang tải hoặc trả lỗi | Người dùng áp dụng bộ lọc khác | Không hiện tổng và phân trang cũ. Truy vấn hợp lệ hiển thị kết quả hiện hành. |
+
+## 19. Truy vết và nguồn đối chiếu
+
+| Yêu cầu đề 16 | Yêu cầu hệ thống | Nghiệm thu chính |
+|---|---|---|
+| Tài khoản, hồ sơ, phân quyền | FR-01–04, NFR-02–03 | AC-01–03, AC-12 |
+| Hãng, loại thiết bị và bảo hành tham khảo | FR-05–06, BR-07, BR-14 | AC-03–04 |
+| Đăng ký và quản lý thiết bị | FR-07–08, BR-08 | AC-04–06 |
+| Gửi yêu cầu và xem lịch sử | FR-09–10, FR-17 | AC-06–07, AC-12 |
+| Tiếp nhận, báo giá, quyết định của khách | FR-11–12 | AC-08–09 |
+| Theo dõi sửa chữa và bàn giao | FR-13, FR-16 | AC-09–10 |
+| Tra cứu và thống kê | FR-14–15, FR-18 | AC-11, AC-13 |
+
+### Nguồn đối chiếu
+
+- Đề 16 và tiêu chí thực hiện học phần do nhóm cung cấp. Cách trình bày sự kiện, điều kiện kích hoạt, tác động lên giao diện và dữ liệu, ngoại lệ và hướng xử lý tham khảo mục 3.1 trong tài liệu SRS-WEBSITE-RETUDY-01-TruyCap-TaiKhoan.
+- Mã nguồn tại commit `8f59720`. Controller và DTO xác định hợp đồng API. Service và repository xác định quy tắc ghi dữ liệu, quyền, thời điểm và thống kê.
+- [Thiết kế hệ thống](SYSTEM_DESIGN.md) mô tả ERD, kiến trúc và sequence diagram. [Ghi chú rà soát](REVIEW_FINDINGS.md) ghi các lỗi đã sửa. [Báo cáo API](api-verification.json) lưu kết quả từng ca của lần chạy tương ứng.
+
+### Hồ sơ nộp học phần
+
+Báo cáo học phần khoảng 20–25 trang soạn bằng Word và nộp PDF. Báo cáo ghi thông tin thành viên, phân công, thiết kế, triển khai, kết quả và kiểm thử. SRS cung cấp phần yêu cầu và nghiệm thu để nhóm sử dụng trong báo cáo và chuẩn bị mở rộng tại phòng thi.
+
+## 20.1. UC-01 · Đăng ký tài khoản khách hàng
+
+**Tác nhân, điều kiện bắt đầu.** Khách chưa có tài khoản mở /register để đăng ký thiết bị. Cần một email chưa được sử dụng.
+
+**Yêu cầu liên quan.** FR-01. **Nghiệm thu.** AC-01, AC-14–15.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở form đăng ký. | Hiển thị họ tên, email, điện thoại, địa chỉ, mật khẩu và ô xác nhận. Địa chỉ là tùy chọn. |
+| 2 | Điền thông tin và chọn tạo tài khoản. | Form kiểm tra dữ liệu và hai lần nhập mật khẩu. Gửi các trường nghiệp vụ đến POST /api/auth/register. |
+| 3 | Chờ kết quả. | Máy chủ chuẩn hóa email, kiểm tra trùng và giới hạn mật khẩu, băm bằng BCrypt, lưu users với vai trò CUSTOMER. |
+| 4 | Hoàn tất đăng ký. | API trả 201 kèm tài khoản và token. Trình duyệt nhận phiên và mở danh sách thiết bị. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Đã có tài khoản. | Chọn liên kết đăng nhập. Kết thúc UC này và chuyển sang UC-02. |
+| E1 | 2 | Xác nhận mật khẩu khác mật khẩu, thiếu họ tên hoặc sai định dạng điện thoại. | Form chỉ trường cần sửa. Chưa gửi yêu cầu. Quay lại bước 2. |
+| E2 | 3 | Email đã tồn tại, kể cả khác hoa thường. | 409 EMAIL_EXISTS. Không tạo tài khoản mới. Đổi email ở bước 2 hoặc chuyển sang UC-02. |
+| E3 | 3 | Mật khẩu vượt 72 byte UTF-8 dù có thể đủ số ký tự trên form. | Form báo lỗi độ dài theo byte. Nếu gửi trực tiếp, API trả 400 ở password. Nhập mật khẩu ngắn hơn rồi thực hiện lại bước 2. |
+
+**Hậu điều kiện.** Tài khoản mới có thể dùng ngay. Email và vai trò trong hồ sơ là dữ liệu do máy chủ trả về.
+
+## 20.2. UC-02 · Đăng nhập và khôi phục phiên
+
+**Tác nhân, điều kiện bắt đầu.** KH hoặc KTV có tài khoản đang hoạt động. Bắt đầu tại /login hoặc khi mở lại trang yêu cầu đăng nhập.
+
+**Yêu cầu liên quan.** FR-02. **Nghiệm thu.** AC-17.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Nhập email và mật khẩu. | Form chuẩn hóa email. Nút hiện/ẩn mật khẩu chỉ đổi cách hiển thị trên màn hình. |
+| 2 | Chọn Đăng nhập. | Form hiển thị trạng thái đang xử lý và chặn gửi lặp. POST /api/auth/login xác thực tài khoản. |
+| 3 | Nhận phiên. | API trả 200, Bearer token và hồ sơ. Ứng dụng lưu phiên đang sử dụng. |
+| 4 | Vào khu vực làm việc. | KH đến /customer/devices. KTV đến /tech/dashboard. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Mở lại trang và còn token. | Gọi GET /api/users/me. Nếu hợp lệ, dùng hồ sơ máy chủ và tiếp tục trên trang được phép. Kết thúc việc khôi phục. |
+| E1 | 2 | Email sai định dạng hoặc bỏ trống mật khẩu. | Hiển thị lỗi cạnh trường tương ứng. Quay lại bước 1. |
+| E2 | 2 | Sai thông tin đăng nhập. | 401 INVALID_CREDENTIALS. Form hiện lý do chung, mở lại nút gửi. Nhập lại ở bước 1. |
+| E3 | 1 | Khôi phục ở A1 nhận 401 hoặc lỗi mạng. | Với 401, kết thúc phiên cũ và đăng nhập lại từ bước 1. Với lỗi mạng, trang bảo vệ cho thử đọc lại hồ sơ hoặc về đăng nhập. |
+
+**Hậu điều kiện.** Phiên hợp lệ mở đúng chức năng theo vai trò. Mỗi API bảo vệ vẫn kiểm tra danh tính người gọi.
+
+## 20.3. UC-03 · Đăng xuất
+
+**Tác nhân, điều kiện bắt đầu.** KH hoặc KTV đang dùng ứng dụng chọn Đăng xuất ở thanh điều hướng.
+
+**Yêu cầu liên quan.** FR-03. **Nghiệm thu.** AC-02, AC-16.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Chọn Đăng xuất. | Nút chuyển sang trạng thái đang xử lý. Ứng dụng gửi POST /api/auth/logout kèm token của phiên hiện hành. |
+| 2 | Chờ máy chủ xác nhận. | Máy chủ đưa dấu băm token vào revoked_tokens cùng thời điểm hết hạn. Các yêu cầu bảo vệ sau đó từ token này bị từ chối. |
+| 3 | Nhận phản hồi. | Nếu vẫn là phiên vừa yêu cầu đăng xuất, trình duyệt xóa token và hồ sơ cục bộ. Giao diện quay về /login. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 3 | Có tab khác cùng trình duyệt đang dùng phiên này. | Tab nhận sự kiện thay đổi vùng lưu trữ và trở về đăng nhập. Kết thúc trên cả hai tab. |
+| E1 | 2 | Token đã hết hạn hoặc đã bị thu hồi. | 401. Trình duyệt xử lý phiên cũ là đã hết hiệu lực. Người dùng đăng nhập lại ở UC-02. |
+| E2 | 2 | Mất kết nối trước khi nhận được xác nhận. | Hiển thị lỗi kết nối và mở lại nút. Thử lại từ bước 1. Nếu máy chủ đã thu hồi token, áp dụng E1. |
+
+**Hậu điều kiện.** Token cũ không còn dùng được cho dữ liệu cá nhân sau khi thu hồi. Người dùng có thể bắt đầu phiên mới.
+
+## 21.1. UC-04 · Xem và cập nhật hồ sơ liên hệ
+
+**Tác nhân, điều kiện bắt đầu.** KH hoặc KTV đã đăng nhập mở /profile để thay đổi thông tin liên hệ của chính mình.
+
+**Yêu cầu liên quan.** FR-04. **Nghiệm thu.** AC-03, AC-18.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở hồ sơ. | Hiển thị email, vai trò, họ tên, điện thoại, địa chỉ và thời điểm tạo. Form dùng updatedAt của bản đã đọc. |
+| 2 | Sửa thông tin liên hệ. | Cho sửa họ tên, số điện thoại và địa chỉ. Kiểm tra họ tên 2–100 ký tự, điện thoại 9–15 chữ số và địa chỉ tối đa 500 ký tự. |
+| 3 | Chọn lưu. | PUT /api/users/me gửi ba trường liên hệ và expectedUpdatedAt. Máy chủ xác định tài khoản theo phiên và so mốc cập nhật. |
+| 4 | Nhận hồ sơ đã lưu. | Giao diện dùng dữ liệu trả về để cập nhật hồ sơ trong phiên, hiển thị xác nhận và dùng mốc mới cho lần sửa sau. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Muốn bỏ chỉnh sửa trước khi lưu. | Chọn khôi phục để đưa form về bản đang lưu trong phiên. Trở lại bước 2. |
+| E1 | 2 | Họ tên trống hoặc điện thoại sai. | Hiển thị lỗi tại trường, người dùng sửa ngay ở bước 2. |
+| E2 | 3 | Một tab khác vừa lưu hồ sơ. | 409 PROFILE_CHANGED. Giữ bản nháp và chặn lưu tiếp. Chọn tải bản mới nhất, đọc thay đổi rồi nhập lại từ bước 2. |
+| E3 | 3 | Tải lại sau E2 thất bại. | Hiện lý do trên form. Bản nháp vẫn còn. Thử tải hồ sơ lại trước khi lưu. |
+
+**Hậu điều kiện.** Thông tin người dùng ở bảng users và hồ sơ hiển thị phản ánh lần lưu thành công gần nhất.
+
+## 21.2. UC-05 · Quản lý hãng sản xuất
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở /tech/categories và chọn danh mục hãng để bổ sung hoặc duy trì tên hãng cho khách đăng ký thiết bị.
+
+**Yêu cầu liên quan.** FR-05. **Nghiệm thu.** AC-03, AC-19.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Xem danh sách và chọn thêm hãng. | Giao diện tải danh mục và mở form tên hãng, mô tả. |
+| 2 | Nhập tên và mô tả rồi lưu. | POST /api/brands kiểm tra tên bắt buộc, tối đa 100 ký tự và duy nhất sau khi chuẩn hóa. Mô tả tùy chọn, tối đa 2.000 ký tự. |
+| 3 | Nhận kết quả. | API trả 201. Form đóng, danh sách tải lại và hiển thị hãng đã lưu. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Chọn sửa một hãng. | Mở bản hiện tại, sửa tên hoặc mô tả. PUT /api/brands/{id} gửi expectedVersion. Thành công trả 200 và tiếp tục bước 3. |
+| A2 | 1 | Chọn xóa hãng. | Hiển thị tên hãng để xác nhận. Hủy thì dừng. Đồng ý gửi DELETE theo ID. Nếu chưa có thiết bị liên kết, xóa và tải lại danh sách. |
+| E1 | 2 | Tên trùng với hãng khác khi tạo hoặc sửa. | 409 NAME_EXISTS. Giữ form để KTV đổi tên ở bước 2. |
+| E2 | 1 | Bản sửa ở A1 đã cũ hoặc hãng vừa bị xóa. | 409 CATALOG_CHANGED/CONCURRENT_UPDATE hoặc 404. Chọn tải lại. Nếu còn hãng, sửa trên bản mới. Nếu đã mất, đóng form và về danh sách. |
+| E3 | 1 | Xóa ở A2 khi có thiết bị dùng hãng. | 409 RESOURCE_IN_USE. Hiển thị lý do, giữ hãng cùng liên kết. Kết thúc thao tác xóa. |
+
+**Hậu điều kiện.** Hãng được cập nhật theo đúng ID. Các thiết bị đang liên kết đọc tên hãng hiện hành.
+
+## 21.3. UC-06 · Quản lý loại và chính sách bảo hành tham khảo
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở danh mục loại thiết bị để cung cấp thời hạn gợi ý cho lần đăng ký thiết bị tiếp theo.
+
+**Yêu cầu liên quan.** FR-06. **Nghiệm thu.** AC-03, AC-20–21.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Chọn thêm loại. | Form hiển thị tên, mô tả, số tháng tham khảo và ghi chú chính sách. Số tháng ban đầu là 12. |
+| 2 | Điền thông tin rồi lưu. | POST /api/categories kiểm tra tên, số tháng nguyên từ 0 đến 120 và độ dài mô tả, ghi chú. Máy chủ lưu device_categories. |
+| 3 | Nhận kết quả. | Form đóng, danh sách được tải lại. Khi KH chọn loại này trên form thiết bị, hệ thống dùng số tháng đã lưu để tính hạn gợi ý. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Sửa chính sách của loại đang có. | Chọn loại, sửa số tháng hoặc ghi chú. PUT theo ID và expectedVersion. Nếu thành công, tiếp tục bước 3. Các hạn đã lưu trên thiết bị vẫn có hiệu lực. |
+| A2 | 1 | Xóa loại chưa sử dụng. | Xác nhận theo tên. Hủy để quay lại danh sách hoặc đồng ý để DELETE loại và tải lại danh sách. |
+| E1 | 2 | Số tháng là 121 hoặc tên đã trùng. | Số tháng ngoài giới hạn bị từ chối. Tên trùng nhận 409 NAME_EXISTS. Chỉnh trường tương ứng rồi gửi lại ở bước 2. |
+| E2 | 1 | Có cập nhật đồng thời hoặc bản ghi A1 đã mất. | Thông báo xung đột hoặc 404. Tải lại trước khi sửa tiếp. Nếu loại đã mất, đóng form và quay lại bước 1. |
+| E3 | 1 | Loại ở A2 đang được thiết bị sử dụng. | 409 RESOURCE_IN_USE. Máy chủ giữ liên kết. KTV quay lại danh sách. |
+
+**Hậu điều kiện.** Danh mục cung cấp gợi ý cho KH. Kết luận bảo hành của từng lần sửa do KTV xác định ở UC-12.
+
+## 22.1. UC-07 · Đăng ký thiết bị của khách hàng
+
+**Tác nhân, điều kiện bắt đầu.** KH đã đăng nhập, có hãng và loại để lựa chọn. Bắt đầu từ Thiết bị của tôi.
+
+**Yêu cầu liên quan.** FR-07. **Nghiệm thu.** AC-04, AC-22–24.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở form thêm thiết bị. | Hiển thị hãng, loại, tên thiết bị, model, serial, ngày mua và ngày hết hạn. Ngày mua ban đầu là ngày hiện tại theo giờ Việt Nam. |
+| 2 | Chọn loại và ngày mua. | Form cộng số tháng tham khảo. Nếu thiếu ngày tương ứng trong tháng đích thì lấy ngày cuối tháng. Loại 0 tháng giữ nguyên ngày mua. |
+| 3 | Nhập tên, model, serial và lưu. | POST /api/devices xác định chủ sở hữu từ phiên. Máy chủ kiểm tra danh mục, ngày và serial chuẩn hóa viết hoa trên toàn hệ thống. |
+| 4 | Nhận kết quả. | API trả 201. Danh sách cá nhân hiển thị thiết bị, serial và hạn đã lưu. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Giấy bảo hành ghi hạn khác gợi ý. | KH nhập ngày thực tế, tiếp tục bước 3. Có thể chọn lại chức năng gợi ý nếu muốn dùng thời hạn của loại. |
+| E1 | 3 | Ngày mua sau hôm nay hoặc ngày hết hạn trước ngày mua. | Hiển thị lý do. Quay về bước 2 để sửa ngày, chưa tạo thiết bị. |
+| E2 | 3 | Serial đã được một KH khác đăng ký. | 409 SERIAL_EXISTS. Giữ nguyên chủ sở hữu thiết bị hiện có. Đối chiếu serial và sửa tại bước 3. |
+| E3 | 3 | Hãng hoặc loại đã bị xóa sau khi mở form. | Máy chủ trả 404. Tải lại danh mục, chọn mục còn hiệu lực rồi tiếp tục từ bước 2. |
+
+**Hậu điều kiện.** Thiết bị được gắn với một KH, một hãng và một loại. Thiết bị chưa có phiếu sẵn sàng cho UC-09.
+
+## 22.2. UC-08 · Tra cứu, sửa hoặc xóa thiết bị cá nhân
+
+**Tác nhân, điều kiện bắt đầu.** KH muốn sửa thông tin đăng ký hoặc xóa thiết bị của mình. Thiết bị chỉ được thay đổi khi chưa từng có phiếu.
+
+**Yêu cầu liên quan.** FR-08. **Nghiệm thu.** AC-05, AC-25.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở Thiết bị của tôi. | GET /api/devices/my trả các thiết bị của KH, hasRequests và mã phiếu mở nếu có. KH tìm theo tên, model, serial hoặc hãng. |
+| 2 | Chọn sửa và điều chỉnh thông tin. | Form dùng ngày hết hạn đã lưu. Khi lưu, PUT /api/devices/{id} gửi dữ liệu hiện tại cùng expectedVersion. |
+| 3 | Nhận kết quả. | Máy chủ kiểm tra chủ sở hữu, lịch sử và phiên bản. Nếu hợp lệ, cập nhật thiết bị và tải lại danh sách. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Muốn xóa một thiết bị chưa có lịch sử. | Chọn xóa, đối chiếu tên và serial. Hủy để về danh sách hoặc xác nhận DELETE. Thành công thì mục biến mất. |
+| A2 | 1 | Chọn gửi sửa chữa từ thẻ thiết bị. | Nếu chưa có phiếu mở, chuyển sang UC-09 với thiết bị tương ứng. Có phiếu mở thì thẻ hiển thị mã và khóa thao tác gửi. |
+| E1 | 3 | Phiếu đầu tiên vừa được tạo ở tab khác. | 409 DEVICE_HAS_HISTORY cho sửa hoặc xóa. Tải lại danh sách. Thiết bị chuyển sang chỉ xem. |
+| E2 | 3 | Phiên bản cũ hoặc ID vừa bị xóa. | 409 DEVICE_CHANGED/CONCURRENT_UPDATE hoặc 404. Tải bản mới trước khi sửa tiếp. Bản đã mất đóng form. Tải lỗi thì giữ bản nháp để thử lại. |
+| E3 | 3 | ID thuộc về KH khác hoặc serial sửa bị trùng. | Sai chủ trả 403, dừng thao tác. Serial trùng trả 409 SERIAL_EXISTS, quay lại bước 2 để sửa. |
+
+**Hậu điều kiện.** Thiết bị đã có phiếu kết thúc vẫn giữ lịch sử đăng ký. KH có thể mở lượt sửa mới khi không còn phiếu đang mở.
+
+## 23.1. UC-09 · Gửi yêu cầu sửa chữa kèm bằng chứng
+
+**Tác nhân, điều kiện bắt đầu.** KH có thiết bị của mình đang đủ điều kiện gửi yêu cầu. Bắt đầu từ danh sách phiếu hoặc từ thẻ thiết bị.
+
+**Yêu cầu liên quan.** FR-09, FR-16, FR-17. **Nghiệm thu.** AC-06–07, AC-26–28.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Chọn Gửi yêu cầu mới và chọn thiết bị. | Form cho thấy thiết bị nào đã có phiếu mở. Mức độ mặc định là MEDIUM. |
+| 2 | Mô tả lỗi, chọn mức độ và đính kèm nếu cần. | Kiểm tra mô tả 10–5.000 ký tự, mức độ hợp lệ và giới hạn tệp ở FR-17. Khi có tệp, giao diện hiển thị tiến độ tải lên. |
+| 3 | Gửi yêu cầu. | Máy chủ khóa thiết bị, kiểm tra chủ sở hữu và phiếu đang mở. Ghi phiếu, mốc PENDING đầu tiên, metadata và nội dung tệp trong quy trình tạo phiếu. |
+| 4 | Nhận mã phiếu. | API trả 201 với requestCode và trạng thái NOT_QUOTED của báo giá. Form đóng. Danh sách phiếu và thiết bị được cập nhật. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | KH chỉ nhập mô tả, không chọn tệp. | Gửi JSON. Nếu có tệp thì gửi multipart với phần request và các phần files. Cả hai tiếp tục bước 3. |
+| E1 | 3 | Thiết bị vừa có phiếu mở hoặc ID vừa bị xóa. | 409 OPEN_REQUEST_EXISTS hoặc 404. Form tải lại thiết bị và phiếu, hiển thị lý do. KH kiểm tra lựa chọn rồi quay lại bước 1. |
+| E2 | 2 | Tệp rỗng, sai định dạng, quá số lượng hoặc kích thước. | Loại tệp lỗi hoặc giảm dung lượng và gửi lại. Lỗi nghiệp vụ trả 400, vượt giới hạn multipart máy chủ có thể trả 413. Không tạo phiếu một phần. |
+| E3 | 3 | Sai chủ sở hữu hoặc việc ghi tệp thất bại. | Sai chủ nhận 403 và dừng. Nếu lỗi ghi, giao dịch tạo phiếu được hoàn tác, tệp đã ghi được dọn. Sau khi khắc phục, bắt đầu lại từ bước 1. |
+
+**Hậu điều kiện.** Thiết bị có một phiếu mở với mã duy nhất. KH có thể theo dõi lịch sử ở UC-11.
+
+## 23.2. UC-10 · Xem và tải ảnh, video của phiếu
+
+**Tác nhân, điều kiện bắt đầu.** KH chủ phiếu hoặc KTV mở chi tiết để xem hiện tượng hỏng qua tệp mà KH đã gửi.
+
+**Yêu cầu liên quan.** FR-10, FR-17. **Nghiệm thu.** AC-07, AC-12, AC-29.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở phần Ảnh & video đính kèm. | Ứng dụng yêu cầu danh sách metadata theo ID phiếu. Máy chủ kiểm tra người gọi trước khi trả tên, loại và kích thước. |
+| 2 | Xem tệp đã chọn. | Ảnh được tải để xem trước. Với video, người dùng chọn Xem video. API đọc nội dung theo cặp ID phiếu và ID tệp. |
+| 3 | Kiểm tra nội dung. | Giao diện cho phóng to ảnh hoặc phát video. Khi đã tải được nội dung, liên kết tải xuống dùng tên tệp của KH. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Danh sách tệp rỗng. | Hiển thị phiếu chưa có ảnh hoặc video. Người dùng tiếp tục đọc chẩn đoán ở UC-11. |
+| A2 | 3 | Muốn giữ bản sao tại máy. | Chọn Tải xuống. Kết thúc sau khi trình duyệt nhận tệp. |
+| E1 | 1 | Phiếu thuộc KH khác. | API từ chối 403. Không hiển thị danh sách hoặc nội dung. Quay lại danh sách phiếu cá nhân. |
+| E2 | 2 | ID tệp không thuộc phiếu hoặc nội dung đã mất trên máy chủ. | 404. Hiển thị lý do ở tệp đang xem. Người dùng có thể tải lại hoặc quay về chi tiết. |
+| E3 | 3 | Trình duyệt không phát được tệp đã tải. | Báo lỗi xem trước. Thử tải lại hoặc tải bản gốc để xem bằng ứng dụng phù hợp. |
+
+**Hậu điều kiện.** Quá trình xem hoặc tải tệp chỉ đọc dữ liệu. Tiến độ phiếu và nhật ký vẫn phản ánh lần xử lý nghiệp vụ gần nhất.
+
+## 24.1. UC-11 · Xem phiếu và lịch sử xử lý
+
+**Tác nhân, điều kiện bắt đầu.** KH muốn theo dõi một lần sửa của mình hoặc KTV cần thông tin trước khi tiếp nhận phiếu.
+
+**Yêu cầu liên quan.** FR-10, FR-16. **Nghiệm thu.** AC-12, AC-33, AC-41.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Chọn phiếu từ danh sách. | KH dùng danh sách cá nhân, có thể lọc trạng thái. KTV chọn phiếu từ hàng chờ hoặc danh sách tra cứu. Mã trên dòng dùng để đối chiếu. |
+| 2 | Mở chi tiết. | GET /api/repair-requests/{id} kiểm tra danh tính và quyền sở hữu đối với KH. Trang chờ dữ liệu của đúng ID đang mở. |
+| 3 | Đọc kết quả. | Hiển thị thiết bị, mô tả, mức độ, dữ liệu báo giá hiện có và các mốc kèm người thực hiện, ghi chú, thời điểm. |
+| 4 | Chọn hành động theo trạng thái. | KTV có thể lập báo giá, sửa xong hoặc bàn giao khi đủ điều kiện. KH được phản hồi khi phiếu đang chờ duyệt. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Bộ lọc cá nhân chưa có phiếu phù hợp. | Hiển thị danh sách trống. Đổi bộ lọc để tiếp tục bước 1. |
+| A2 | 3 | Phiếu còn PENDING hoặc người dùng chỉ muốn xem bằng chứng. | Phiếu PENDING hiển thị chờ kiểm tra. Mở phần tệp theo UC-10 hoặc kết thúc việc xem. |
+| E1 | 2 | ID không tồn tại hoặc KH mở phiếu của người khác. | 404 nếu không tìm thấy, 403 nếu sai chủ. Hiện lỗi và trở lại danh sách được phép. |
+| E2 | 2 | Chuyển từ phiếu A sang B khi dữ liệu A còn đang tải. | Trang B khởi tạo lại theo ID. Chỉ cho thao tác khi có chi tiết B. Tiếp tục bước 3 với mã B. |
+| E3 | 2 | Không tải được chi tiết. | Hiển thị lỗi tải. Mở lại đúng mã phiếu trước khi thực hiện báo giá hoặc phản hồi. |
+
+**Hậu điều kiện.** Lịch sử trên trang chi tiết được sắp theo thời gian, sau đó theo ID. Việc đọc phiếu không sinh thêm mốc.
+
+## 24.2. UC-12 · Tiếp nhận, kiểm tra và lập báo giá
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở đúng phiếu PENDING, kiểm tra model, serial và hiện tượng KH mô tả trước khi công bố chi phí.
+
+**Yêu cầu liên quan.** FR-11, FR-16. **Nghiệm thu.** AC-08, AC-30–33.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Đối chiếu thiết bị và hạn đã đăng ký. | Trang hiển thị tình trạng còn hạn theo ngày hiện tại ở Việt Nam và gợi ý kết luận ban đầu. |
+| 2 | Nhập kết quả kiểm tra, nguyên nhân, kết luận và chi phí. | Ghi chú là tùy chọn. Chi phí bắt buộc, có thể bằng 0. Thay đổi quyết định bảo hành giữ số tiền KTV đã nhập. |
+| 3 | Gửi báo giá. | PUT /api/repair-requests/{id}/quote khóa phiếu, xác nhận còn PENDING và kiểm tra hạn. Ghi KTV phụ trách, chẩn đoán, chi phí và kết luận. |
+| 4 | Đọc kết quả đã công bố. | Phiếu chuyển QUOTED, báo giá PENDING_APPROVAL. Nhật ký thêm một mốc. KH thấy báo giá và có thể thực hiện UC-13. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Thiết bị còn hạn nhưng nguyên nhân ngoài phạm vi bảo hành. | KTV chọn OUT_OF_WARRANTY, ghi rõ nguyên nhân và chi phí rồi tiếp tục bước 3. |
+| E1 | 2 | Thiếu kết quả, nguyên nhân, chi phí hoặc nhập số âm. | Form hoặc API báo trường cần sửa. Trở lại bước 2. Phiếu chưa được báo giá. |
+| E2 | 3 | Kết luận IN_WARRANTY khi ngày hết hạn đã qua. | 400 VALIDATION_ERROR ở warrantyStatus. Kiểm tra ngày và điều chỉnh kết luận tại bước 2. |
+| E3 | 3 | KTV khác đã gửi báo giá hoặc phiếu đã đi xa hơn. | Đang QUOTED trả 409 CONCURRENT_UPDATE. Trạng thái khác PENDING/QUOTED trả 400 INVALID_STATE. Tải lại chi tiết và dừng gửi báo giá. |
+
+**Hậu điều kiện.** Chỉ một báo giá được công bố cho lượt sửa. Thời hạn đăng ký và kết luận thực tế đều có thể đối chiếu trên phiếu.
+
+## 25.1. UC-13 · Đồng ý hoặc từ chối báo giá
+
+**Tác nhân, điều kiện bắt đầu.** KH chủ phiếu mở một phiếu QUOTED có báo giá PENDING_APPROVAL.
+
+**Yêu cầu liên quan.** FR-12, FR-16. **Nghiệm thu.** AC-09, AC-34–35.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Đọc báo giá. | Chi tiết hiển thị kết quả kiểm tra, nguyên nhân, kết luận bảo hành và số tiền. KH có thể ghi thêm lý do hoặc yêu cầu. |
+| 2 | Chọn đồng ý. | Hộp xác nhận hiển thị mã phiếu, chi phí và quyết định để KH đối chiếu. |
+| 3 | Xác nhận gửi quyết định. | PATCH /api/repair-requests/{id}/quote-response gửi ACCEPT và ghi chú. Máy chủ kiểm tra chủ phiếu cùng trạng thái hiện tại dưới khóa. |
+| 4 | Nhận kết quả. | Phiếu chuyển IN_PROGRESS và báo giá ACCEPTED. Ghi mốc cùng người thực hiện. Chi phí được cộng vào thống kê chấp thuận. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Chọn từ chối. | Hộp xác nhận ghi rõ từ chối. Nếu xác nhận, bước 3 gửi REJECT. Phiếu kết thúc ở CANCELLED, báo giá REJECTED. Giữ lịch sử và cho mở lượt mới. |
+| A2 | 2 | Đóng hộp xác nhận. | Quay về chi tiết ở bước 1. Không gửi quyết định, giữ nguyên báo giá chờ duyệt. |
+| E1 | 3 | Một tab đã gửi quyết định trước. | 400 INVALID_STATE. Tải lại chi tiết để xem quyết định đã lưu. Dừng thao tác, không tạo mốc thứ hai. |
+| E2 | 3 | Người gửi không phải chủ phiếu. | 403. Không lưu quyết định. Quay lại danh sách phiếu của tài khoản đang dùng. |
+| E3 | 3 | Ghi chú vượt 2.000 ký tự hoặc action không hợp lệ. | Dữ liệu bị từ chối. Rút ngắn ghi chú và chọn lại hành động hợp lệ từ bước 2. |
+
+**Hậu điều kiện.** Quyết định cuối cùng, chi phí đã báo và ghi chú còn được xem lại kể cả khi KH từ chối.
+
+## 25.2. UC-14 · Xác nhận sửa xong
+
+**Tác nhân, điều kiện bắt đầu.** KTV đã hoàn tất sửa chữa cho phiếu IN_PROGRESS có báo giá được khách chấp thuận.
+
+**Yêu cầu liên quan.** FR-13, FR-16. **Nghiệm thu.** AC-10, AC-36.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở đúng phiếu đang sửa. | Trang chi tiết hiển thị mã phiếu và thao tác xác nhận sửa xong. |
+| 2 | Nhập ghi chú kết quả. | KTV mô tả công việc đã làm hoặc kết quả kiểm tra. Form yêu cầu 3–2.000 ký tự sau khi bỏ khoảng trắng hai đầu. |
+| 3 | Xác nhận sửa xong. | PATCH /api/repair-requests/{id}/status gửi COMPLETED và ghi chú. Máy chủ kiểm tra trạng thái dưới khóa. |
+| 4 | Đọc mốc mới. | Máy chủ lưu COMPLETED, đặt completedAt và ghi nhật ký. Form trả về ghi chú trống cho bước bàn giao. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Chưa thể xác nhận kết quả. | Rời form trước khi gửi. Phiếu tiếp tục IN_PROGRESS. Khi sửa xong, mở lại ở bước 1. |
+| E1 | 2 | Ghi chú là khoảng trắng hoặc chỉ có hai ký tự. | Hiển thị lý do. Bổ sung ghi chú rồi thực hiện lại bước 2. |
+| E2 | 3 | Phiếu đã đổi trạng thái ở tab khác hoặc cố bỏ qua bước duyệt giá. | 400 INVALID_STATE. Tải lại và xem mốc hiện hành. Không ghi đè completedAt. |
+| E3 | 3 | KH gửi thao tác dành cho KTV. | 403. Phiếu và lịch sử giữ nguyên. KH quay lại chế độ xem. |
+
+**Hậu điều kiện.** Phiếu được tính vào số hoàn thành. Thiết bị vẫn có phiếu đang mở cho đến khi thực hiện UC-15.
+
+## 25.3. UC-15 · Bàn giao thiết bị
+
+**Tác nhân, điều kiện bắt đầu.** KTV đã trả máy cho KH và ghi nhận bàn giao trên phiếu COMPLETED.
+
+**Yêu cầu liên quan.** FR-13, FR-16. **Nghiệm thu.** AC-10, AC-25, AC-37.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Đối chiếu mã phiếu, thiết bị và mốc sửa xong. | Chi tiết cho thấy completedAt và thao tác bàn giao. Ô ghi chú dành cho lần bàn giao bắt đầu trống. |
+| 2 | Nhập ghi chú bàn giao. | KTV ghi kết quả giao nhận thực tế, từ 3 đến 2.000 ký tự. |
+| 3 | Xác nhận bàn giao. | PATCH /api/repair-requests/{id}/status gửi DELIVERED. Máy chủ kiểm tra phiếu đang COMPLETED rồi ghi trạng thái và mốc lịch sử. |
+| 4 | Đọc kết quả. | Chi tiết hiện đã bàn giao và tên người thực hiện. KH có thể mở phiếu mới trên cùng thiết bị. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 3 | KTV bàn giao khác người đã lập báo giá. | Ghi người thực hiện bàn giao ở nhật ký. Giữ KTV đã gán từ bước báo giá. Tiếp tục bước 4. |
+| E1 | 2 | Thiếu ghi chú hoặc ghi chú không đạt độ dài. | Báo lỗi note. Nhập lại ở bước 2 trước khi gửi. |
+| E2 | 3 | Phiếu vẫn IN_PROGRESS hoặc đã DELIVERED. | 400 INVALID_STATE. Tải lại. Nếu đang sửa, hoàn tất UC-14 trước. Nếu đã bàn giao, dừng để tránh ghi trùng. |
+
+**Hậu điều kiện.** Thời điểm bàn giao nằm trong nhật ký DELIVERED. completedAt vẫn là lúc sửa xong và không tăng số phiếu hoàn thành lần thứ hai.
+
+## 26.1. UC-16 · Tra cứu phiếu sửa chữa toàn hệ thống
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở /tech/requests để tìm phiếu theo biên nhận, thông tin khách hàng, loại thiết bị hoặc trạng thái.
+
+**Yêu cầu liên quan.** FR-14. **Nghiệm thu.** AC-13, AC-38–39.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Nhập bộ lọc và áp dụng. | Gửi code, customerName, categoryId, status khi có giá trị. Bộ lọc mới bắt đầu từ trang đầu. |
+| 2 | Đợi kết quả. | GET /api/repair-requests kết hợp các nhóm điều kiện. Từ khóa khách hàng tìm trong tên, điện thoại hoặc serial. Mã phiếu khớp một phần. |
+| 3 | Đọc và chuyển trang. | Hiển thị kết quả hiện tại, tổng và phân trang. Sắp ngày tạo giảm dần, tiếp theo ID giảm dần. |
+| 4 | Mở mã cần tra. | Đi đến UC-11 theo ID của dòng đã chọn. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Muốn xem tất cả phiếu hoặc không có dòng phù hợp. | Xóa bộ lọc để xem toàn hệ thống. Nếu kết quả rỗng, hiển thị trạng thái trống và cho đổi điều kiện ở bước 1. |
+| A2 | 3 | Trang hiện tại vượt phạm vi vì dữ liệu thay đổi. | Giao diện lấy lại trang hợp lệ rồi tiếp tục bước 3. |
+| E1 | 2 | Bộ lọc sai kiểu, page âm hoặc size ngoài 1–100. | API trả 400. Sửa tham số và quay về bước 1. Không dùng tổng của truy vấn cũ. |
+| E2 | 2 | Lỗi mạng hoặc truy vấn cũ trả về sau truy vấn mới. | Nếu lỗi, hiển thị lý do và cho thử lại. Chỉ hiển thị dữ liệu của truy vấn đang áp dụng rồi tiếp tục bước 3. |
+
+**Hậu điều kiện.** KTV có danh sách đúng theo bộ lọc. Thao tác tra cứu chỉ đọc phiếu.
+
+## 26.2. UC-17 · Tra cứu hồ sơ thiết bị cho kỹ thuật viên
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở /tech/devices để tìm máy và đối chiếu chủ sở hữu, kể cả thiết bị chưa từng có phiếu.
+
+**Yêu cầu liên quan.** FR-18. **Nghiệm thu.** AC-40.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Chọn tiêu chí. | Nhập một phần serial, mã KH hoặc chọn loại thiết bị. Bỏ trống tiêu chí nào thì bỏ qua tiêu chí đó. |
+| 2 | Chọn tra cứu. | GET /api/devices gửi serialNumber, customerId, categoryId. Máy chủ kết hợp điều kiện, so ID chính xác và tìm serial không phân biệt hoa thường. |
+| 3 | Đối chiếu kết quả. | Bảng hiển thị tên máy, hãng, loại, model, serial, chủ sở hữu, ngày mua và hạn bảo hành. Sắp theo ngày đăng ký gần nhất. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 1 | Muốn xem lại toàn bộ thiết bị. | Đặt lại bộ lọc. Tải danh sách và tiếp tục bước 3. |
+| A2 | 3 | Không có thiết bị khớp. | Hiển thị trạng thái trống. Sửa serial hoặc bỏ bớt tiêu chí ở bước 1. |
+| E1 | 2 | Mã KH hoặc loại không phải số nguyên dương, serial vượt 100 ký tự. | Từ chối dữ liệu. Sửa điều kiện ở bước 1 rồi tra lại. |
+| E2 | 2 | Tải danh sách lỗi. | Hiển thị lý do và nút thử lại. Giữ điều kiện đang tra, thực hiện lại bước 2. |
+| E3 | 2 | KH gọi chức năng tra cứu toàn hệ thống. | 403. Kết thúc tra cứu và dùng danh sách thiết bị của mình ở UC-08. |
+
+**Hậu điều kiện.** Tra cứu phản ánh hồ sơ đã đăng ký. Mã thiết bị trên kết quả tra cứu độc lập với mã phiếu sửa chữa.
+
+## 27.1. UC-18 · Xem tổng quan và báo cáo theo tháng
+
+**Tác nhân, điều kiện bắt đầu.** KTV mở /tech/dashboard để theo dõi hàng chờ, số phiếu hoàn thành, thời gian xử lý và chi phí được KH chấp thuận.
+
+**Yêu cầu liên quan.** FR-15. **Nghiệm thu.** AC-11, AC-42–45.
+
+### Luồng chính
+
+| Bước | Sự kiện của tác nhân | Xử lý hệ thống và kết quả |
+|---|---|---|
+| 1 | Mở trang Tổng quan. | Ứng dụng tải riêng tổng quan, danh sách tối đa 5 phiếu PENDING và báo cáo tháng của năm hiện tại ở Việt Nam. |
+| 2 | Đọc các chỉ số. | Tổng quan tính trên toàn bộ phiếu. Số hoàn thành gồm COMPLETED và DELIVERED. Thời gian trung bình lấy đến completedAt. Chi phí chỉ cộng báo giá ACCEPTED. |
+| 3 | Chọn năm báo cáo. | GET /api/statistics/monthly nhận year từ 2000 đến 2100. Nhóm theo tháng tạo phiếu tại Việt Nam và trả đủ 12 tháng. |
+| 4 | Đọc biểu đồ hoặc mở bảng. | Mỗi tháng có tổng yêu cầu, số hoàn thành và chi phí được duyệt. Mở một mã trong hàng chờ để chuyển sang UC-11. |
+
+### Luồng thay thế và ngoại lệ
+
+| Nhánh | Tại bước | Điều kiện kích hoạt | Phản hồi và bước tiếp theo |
+|---|---|---|---|
+| A1 | 2 | Chưa có phiếu nào sửa xong. | Thời gian trung bình chưa có giá trị. Các chỉ số đếm và chi phí vẫn tính từ dữ liệu hiện có. Tiếp tục bước 3. |
+| A2 | 3 | Năm được chọn không có phiếu. | Nhận đủ 12 dòng với các số đếm và chi phí bằng 0. Kết thúc hoặc đổi năm tại bước 3. |
+| E1 | 1 | Tải tổng quan, hàng chờ hoặc báo cáo tháng thất bại. | Vùng bị lỗi hiện lý do và cho thử lại riêng. Các vùng tải thành công vẫn đọc được. |
+| E2 | 3 | Năm gửi đến API ngoài khoảng hợp lệ. | 400 VALIDATION_ERROR ở year. Chọn năm hợp lệ rồi lặp lại bước 3. |
+| E3 | 3 | Đổi năm trong lúc dữ liệu năm trước đang tải. | Chỉ hiển thị biểu đồ và bảng khớp năm hiện tại. Tiếp tục bước 4 khi dữ liệu về. |
+
+**Hậu điều kiện.** Thống kê là kết quả đọc dữ liệu tại thời điểm truy vấn. Có thể đối soát các giá trị bằng bộ mẫu ở mục 27.2.
+
+## 27.2. Đối soát thống kê theo dữ liệu mẫu
+
+**Mục tiêu (FR-15).** KTV cần phân biệt số máy đã sửa xong, số máy đã được trả và phần chi phí khách đã đồng ý. Các con số dưới đây là bộ dữ liệu giả định để nghiệm thu. Mỗi dòng là một thiết bị riêng. Thời điểm tính theo giờ Việt Nam.
+
+| Phiếu | Ngày giờ tạo | Trạng thái tại thời điểm xem | Chi phí và thời điểm sửa xong |
+|---|---|---|---|
+| A | 31/01 lúc 23 giờ | DELIVERED, ACCEPTED | 300.000 ₫. Sửa xong 01/02 lúc 05 giờ, sau đó bàn giao. |
+| B | 01/02 lúc 08 giờ | COMPLETED, ACCEPTED | 200.000 ₫. Sửa xong 02/02 lúc 02 giờ. |
+| C | 02/02 lúc 09 giờ | IN_PROGRESS, ACCEPTED | 100.000 ₫. Chưa sửa xong. |
+| D | 03/02 lúc 09 giờ | CANCELLED, REJECTED | 400.000 ₫ đã bị từ chối. |
+| E | 04/02 lúc 09 giờ | PENDING, NOT_QUOTED | Chưa có báo giá. |
+
+**Đối chiếu tổng quan.** Có 5 phiếu, trong đó 2 hoàn thành, 1 chờ tiếp nhận và 1 đang sửa. Thời gian xử lý trung bình là (6 + 18) / 2 = 12 giờ. Tổng chi phí chấp thuận là 300.000 + 200.000 + 100.000 = 600.000 ₫. Khoản 100.000 ₫ của C đã được duyệt dù chưa sửa xong.
+
+**Đối chiếu tháng.** Tháng 1 có 1 phiếu, 1 hoàn thành, 300.000 ₫ được chấp thuận. Tháng 2 có 4 phiếu, 1 hoàn thành, 300.000 ₫ được chấp thuận. Khi A sửa xong vào tháng 2, chỉ số hoàn thành của nhóm phiếu tạo tháng 1 tăng. Các tháng còn lại có ba giá trị bằng 0.
+
+## 28. Ví dụ hợp đồng cho một lượt sửa
+
+Các ID và nội dung dưới đây minh họa một giao dịch. Giả sử KH đã sở hữu thiết bị 42, KTV và KH đều đang đăng nhập đúng vai trò. Khi chạy nghiệm thu, lấy ID được trả về ở bước tạo để dùng cho các bước sau.
+
+| Bước và phương thức | Body JSON minh họa | Kết quả cần đọc |
+|---|---|---|
+| 1. KH tạo phiếu, POST /api/repair-requests | {"deviceId":42,"issueDescription":"Máy mất nguồn khi rút sạc.","severity":"HIGH"} | 201. Lấy id và requestCode. status=PENDING, quoteStatus=NOT_QUOTED. |
+| 2. KTV lập báo giá, PUT /api/repair-requests/{id}/quote | {"inspectionResult":"Pin không giữ điện sau khi sạc.","rootCause":"Pin đã chai.","warrantyStatus":"OUT_OF_WARRANTY","estimatedCost":350000} | 200. Có technicianId và estimatedCost=350000. Phiếu chuyển QUOTED. |
+| 3. KH chấp thuận, PATCH /api/repair-requests/{id}/quote-response | {"action":"ACCEPT","note":"Đồng ý thay pin."} | 200. status=IN_PROGRESS, quoteStatus=ACCEPTED. |
+| 4. KTV sửa xong, PATCH /api/repair-requests/{id}/status | {"status":"COMPLETED","note":"Đã thay pin và chạy kiểm tra."} | 200. Có completedAt và mốc COMPLETED. |
+| 5. KTV bàn giao, PATCH /api/repair-requests/{id}/status | {"status":"DELIVERED","note":"Khách đã kiểm tra và nhận máy."} | 200. status=DELIVERED. Có đủ năm mốc tính từ khi tạo. |
+
+**Cách đọc lỗi.** Nếu ở bước 2 thiết bị đã hết hạn mà KTV gửi IN_WARRANTY, phản hồi có status bằng 400, error bằng VALIDATION_ERROR và fieldErrors có khóa warrantyStatus. Giao diện hiển thị message của máy chủ. Khi đọc lại, phiếu vẫn ở PENDING, sẵn sàng nhận báo giá đúng.
+
+**Biến thể từ chối.** Thay bước 3 bằng {"action":"REJECT","note":"Tôi xin nhận lại máy."}. Chi tiết phải cho thấy CANCELLED, REJECTED và ba mốc. KTV dừng quy trình tại đây. Tổng chi phí được chấp thuận từ lượt này bằng 0.
+
+## 29. Đọc dữ liệu trên phiếu và nhật ký
+
+| Trường hoặc nhóm trường | Nguồn và ý nghĩa | Cách diễn giải trên giao diện |
+|---|---|---|
+| id, requestCode | ID nội bộ định tuyến API. Mã REQ hiển thị cho người dùng, gồm năm tháng và số lấy từ sequence chung. | Dùng mã để đối chiếu với KH. Khoảng trống giữa các số thứ tự không xác định số phiếu bị mất. |
+| customerId, customerName, customerPhone, customerEmail | Chủ phiếu và thông tin liên hệ từ tài khoản liên kết. | Dùng liên hệ hiện hành khi trao đổi. Nếu KH sửa hồ sơ, lần đọc chi tiết sau có thể hiện thông tin mới. |
+| device | Thiết bị liên kết, gồm brandName, categoryName, model, serialNumber, purchaseDate, warrantyEndDate và underWarranty. | Dùng serial để phân biệt hai thiết bị cùng model. underWarranty là tình trạng theo ngày đang xét. |
+| technicianId, technicianName | KTV được gán khi lập báo giá. Có thể trống khi phiếu đang chờ tiếp nhận. | Xem người thao tác từng mốc ở nhật ký riêng. |
+| warrantyStatus, estimatedCost | Kết luận áp dụng cho lần sửa và số tiền KTV đã báo. Có thể trống trước khi lập báo giá. | Phân biệt giá bằng 0 với chưa báo giá. Giữ kết luận đã ghi dù thiết bị hết hạn sau đó. |
+| status, quoteStatus | Tiến độ phiếu và quyết định về báo giá. Các cặp hợp lệ ở mục 3. | Dựa vào cả trạng thái và vai trò để hiện thao tác tiếp theo. |
+| createdAt, completedAt, updatedAt | Mốc tạo, mốc sửa xong và mốc cập nhật của phiếu. | Lấy ngày bàn giao từ mốc DELIVERED. Tính thời gian xử lý đến completedAt. |
+| statusLogs[] | Mỗi mốc có id, status, note, updatedById, updatedByName, updatedByRole, createdAt. | Trang chi tiết trình bày theo thứ tự thời gian. Với cùng thời điểm, dùng ID mốc để xếp thứ tự. |
+| Metadata tệp | Gọi API attachments của phiếu để lấy id, originalName, contentType, sizeBytes, createdAt. | Ghép ID phiếu và ID tệp khi lấy nội dung. Tệp không nằm trong JSON chi tiết phiếu. |
+
+## 30. Truy vết nghiệm thu chi tiết
+
+Bắt đầu từ nghiệp vụ cần kiểm tra, tìm yêu cầu FR ở phần chính rồi thực hiện các tình huống tương ứng. Khi ghi kết quả, lưu mã phiếu hoặc ID dữ liệu mẫu, người thao tác theo vai trò, trạng thái trước và sau, phản hồi API và số mốc nhật ký khi có thay đổi trên phiếu.
+
+| Nhóm chức năng | Yêu cầu và tiêu chí | Nơi đối chiếu trong mã nguồn |
+|---|---|---|
+| Xác thực và phục hồi phiên | FR-01–03. AC-01–02, AC-14–17. | AuthService, TokenBlacklistService, AuthContext.jsx. |
+| Hồ sơ, hãng và loại | FR-04–06. AC-03, AC-18–21. | UserService, BrandService, DeviceCategoryService. |
+| Thiết bị và hạn bảo hành | FR-07–08. AC-04–05, AC-22–25. | CustomerDeviceService, CustomerDevicesPage.jsx. |
+| Phiếu mới và bằng chứng | FR-09, FR-17. AC-06–07, AC-12, AC-26–29. | RepairRequestService, RepairAttachmentService, CustomerRequestsPage.jsx. |
+| Chi tiết, kiểm tra và báo giá | FR-10–11. AC-08, AC-30–33, AC-41. | DtoMapper, RepairRequestService, TechRequestDetailPage.jsx. |
+| Duyệt giá, tiến độ và nhật ký | FR-12–13, FR-16. AC-09–10, AC-34–37. | RepairRequestService, CustomerRequestDetailPage.jsx, RepairStatusLogRepository. |
+| Tra cứu phiếu và thiết bị | FR-14, FR-18. AC-13, AC-38–41. | RepairRequestController, CustomerDeviceController, LiteralSearch. |
+| Thống kê | FR-15. AC-11, AC-42–45. | RepairRequestRepository, StatisticsService, TechDashboardPage.jsx. |
+
+**Phân biệt tiêu chí và bằng chứng.** AC-01 đến AC-45 mô tả kết quả mong đợi. Khi nghiệm thu, ghi kết quả quan sát của từng ca trên phiên bản đang chạy. Ví dụ ở mục 27 và 28 là dữ liệu thiết kế cho việc kiểm tra; kết quả các lần chạy đã ghi trong kho mã được dẫn ở mục 19.
+
+## 31.1. Nghiệm thu · Tài khoản, hồ sơ và danh mục
+
+### Đăng ký, đăng nhập và kết thúc phiên
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-14 | Email an@example.test đã được sử dụng. Đăng ký với AN@example.test. | HTTP 409, EMAIL_EXISTS gắn với email. Số tài khoản giữ nguyên. |
+| AC-15 | Các trường khác hợp lệ. So sánh mật khẩu 72 ký tự ASCII với mật khẩu 37 chữ “á” (74 byte UTF-8). Dùng hai email mới. | Mật khẩu đầu đạt giới hạn. Mật khẩu sau bị từ chối với lỗi ở password. |
+| AC-16 | Có hai tab dùng cùng phiên. Đăng xuất ở tab thứ nhất rồi tải lại hồ sơ ở tab thứ hai. | Tab thứ hai yêu cầu đăng nhập. API từ chối token cũ với 401. |
+| AC-17 | Người dùng có token, dịch vụ đọc hồ sơ tạm trả lỗi máy chủ. Mở trang được bảo vệ rồi mở /login. | Trang đầu cho thử tải hồ sơ. Biểu mẫu đăng nhập vẫn sử dụng được. |
+
+### Chỉnh sửa hồ sơ, hãng và loại thiết bị
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-18 | Hai tab cùng mở hồ sơ. A lưu số điện thoại mới, B lưu địa chỉ từ bản cũ. | B nhận 409. Tải lại hiển thị điện thoại của A. B có thể nhập lại địa chỉ trên bản mới. |
+| AC-19 | Đã có hãng “Aster”. KTV tạo hãng “ aster ”. | HTTP 409, NAME_EXISTS. Danh sách chỉ có một hãng tương ứng. |
+| AC-20 | KTV tạo loại thiết bị với số tháng lần lượt là 0, 120 và 121, dùng các tên khác nhau. | Hai giá trị biên đầu được chấp nhận. 121 bị từ chối ở defaultWarrantyMonths. |
+| AC-21 | Một thiết bị đang tham chiếu loại được chọn. KTV xác nhận xóa loại đó. | HTTP 409, RESOURCE_IN_USE. Tải lại thiết bị vẫn thấy loại đã liên kết. |
+
+## 31.2. Nghiệm thu · Thiết bị, gửi phiếu và bằng chứng
+
+### Đăng ký thiết bị và xác định hạn bảo hành
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-22 | Loại có 1 tháng bảo hành. Nhập ngày mua 31/01/2024, sau đó thử 31/01/2025 ở chế độ gợi ý. | Hạn lần lượt là 29/02/2024 và 28/02/2025. |
+| AC-23 | Loại có 0 tháng bảo hành, ngày mua 15/05/2025. Lưu theo gợi ý. | Ngày hết hạn là 15/05/2025. API chấp nhận hai ngày bằng nhau. |
+| AC-24 | KH A đã đăng ký serial TC-001. KH B đăng ký thiết bị khác với serial “ tc-001 ”. | HTTP 409, SERIAL_EXISTS. Thiết bị đầu vẫn thuộc A. |
+| AC-25 | Phiếu duy nhất của thiết bị vừa chuyển từ COMPLETED sang DELIVERED. KH thử mở phiếu mới và sửa model. | Mở phiếu mới được phép. Sửa model bị từ chối với DEVICE_HAS_HISTORY. |
+
+### Gửi phiếu và lưu bằng chứng
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-26 | Mô tả dài 9 rồi 10 ký tự sau khi bỏ khoảng trắng hai đầu, cùng thiết bị hợp lệ. | Lần đầu bị từ chối. Lần sau tạo đúng một phiếu với một mốc PENDING. |
+| AC-27 | Có sáu ảnh PNG nhỏ, hợp lệ. KH gửi cả sáu ảnh trong cùng một phiếu. | HTTP 400, lỗi attachments. Thiết bị vẫn có thể gửi lại yêu cầu hợp lệ. |
+| AC-28 | Ba video hợp lệ, mỗi video 17 MiB. Yêu cầu vượt tổng 50 MiB. | Lượt gửi bị từ chối. Không xuất hiện phiếu hay tệp nào của lượt đó trong lịch sử. |
+| AC-29 | Hai KH có hai phiếu khác nhau. Chủ phiếu A xem tệp trên A rồi chọn một ID tệp thực tế của B dưới đường dẫn A. | Tệp của A mở được. Cặp ID không khớp trả 404. |
+
+## 31.3. Nghiệm thu · Báo giá, quyết định và bàn giao
+
+### Kỹ thuật viên kiểm tra và lập báo giá
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-30 | Thiết bị hết hạn đúng hôm nay. KTV lập báo giá trong bảo hành giá 0. | Phiếu chuyển QUOTED. Chi phí lưu là số 0, phân biệt được với chưa có báo giá. |
+| AC-31 | KTV nhập 350.000 đồng, đổi lựa chọn bảo hành rồi gửi với dữ liệu hợp lệ. | Giá hiển thị và giá đã lưu đều là 350.000 đồng. KH xem được kết luận cho lần sửa. |
+| AC-32 | Hai KTV cùng mở một phiếu PENDING. A gửi trước, B gửi khi phiếu đang QUOTED. | A thành công. B nhận 409, CONCURRENT_UPDATE. Chỉ có một mốc QUOTED. |
+| AC-33 | KTV đang nhập chẩn đoán ở phiếu A, chuyển sang phiếu B trước khi gửi. | Mã, thiết bị, chẩn đoán và thao tác lưu ở trang B đều thuộc B. Bản nháp của A không xuất hiện trên B. |
+
+### Khách duyệt báo giá và kỹ thuật viên bàn giao
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-34 | Chủ phiếu chọn từ chối nhưng đóng hộp xác nhận. | Chi tiết vẫn ở QUOTED và PENDING_APPROVAL, chưa phát sinh mốc mới. |
+| AC-35 | Hai tab mở cùng báo giá. A đồng ý rồi B gửi từ chối. | Lần sau nhận 400, INVALID_STATE. Phiếu vẫn IN_PROGRESS, có đúng một quyết định. |
+| AC-36 | KTV chuẩn bị xác nhận sửa xong. Nhập “ OK ” rồi nhập “Đã thay cổng sạc”. | Ghi chú đầu dài 2 ký tự sau khi cắt khoảng trắng nên bị từ chối. Ghi chú sau được lưu. |
+| AC-37 | KTV A lập báo giá. KTV B xác nhận bàn giao sau khi sửa xong. | Nhật ký bàn giao ghi B. Chi tiết vẫn xác định A là KTV đã được gán từ bước báo giá. |
+
+## 31.4. Nghiệm thu · Tra cứu và thống kê
+
+### Tra cứu phiếu, thiết bị và lịch sử
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-38 | Danh sách có hai phiếu cùng loại và khác trạng thái. Lọc loại này cùng trạng thái DELIVERED. | Chỉ xuất hiện phiếu đã bàn giao thuộc đúng loại. Tổng phân trang phản ánh cùng bộ lọc. |
+| AC-39 | KTV tìm phiếu với page=0 và size=100, sau đó tăng size thành 101. | Lượt đầu hợp lệ. Lượt sau trả 400 thay vì tải toàn bộ dữ liệu. |
+| AC-40 | Một thiết bị chưa có phiếu, serial TC-A19. KTV tìm thiết bị theo “a19”, rồi tra danh sách phiếu bằng cùng chuỗi ở bộ lọc khách hàng. | Tra thiết bị thấy TC-A19. Tra phiếu không sinh kết quả cho thiết bị chưa từng sửa. |
+| AC-41 | KH A và B đều có phiếu đã bàn giao. A chọn bộ lọc DELIVERED trên danh sách cá nhân. | A chỉ thấy phiếu của mình. Mở phiếu của B theo ID nhận 403. |
+
+### Đối soát thống kê theo dữ liệu mẫu
+
+| Mã | Cho trước và thao tác | Kết quả cần đạt |
+|---|---|---|
+| AC-42 | Dùng bộ dữ liệu A–E ở mục 27.2 (trang 40). KTV xem tổng quan và chọn năm tạo phiếu. | Các KPI và hai dòng tháng khớp phép tính trên. Có đủ 12 dòng theo thứ tự tháng. |
+| AC-43 | Hệ thống chỉ có một phiếu đang sửa đã được duyệt 100.000 ₫. | Thời gian trung bình là null vì chưa có mẫu. Số hoàn thành bằng 0 và tổng chấp thuận bằng 100.000 ₫. |
+| AC-44 | KTV xem từng năm 2000, 2100, sau đó gửi năm 2101. | Hai năm biên hợp lệ. Năm 2101 nhận 400 với lỗi ở year. |
+| AC-45 | Tạo phiếu lúc 17 giờ 30 UTC ngày 31/12. KTV xem báo cáo theo hai năm liền kề. | Phiếu nằm trong tháng 1 của năm sau, vì giờ Việt Nam đã sang 00 giờ 30 ngày 01/01. |
