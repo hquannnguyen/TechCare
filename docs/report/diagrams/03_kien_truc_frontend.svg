@@ -53,7 +53,7 @@
 <text x="794" y="514" font-family="Consolas, 'Cascadia Mono', monospace" font-size="15" font-weight="400" text-anchor="start" fill="#1F2A33">/profile</text>
 <text x="600" y="578" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">ProtectedRoute: chưa đăng nhập → /login · sai vai trò → /403 · trang thống kê tải lười (React.lazy)</text>
 <rect x="40" y="600" width="1120" height="92" rx="12" fill="#F5F6F7" stroke="#C9D1D7" stroke-width="1.5"/>
-<text x="60" y="628" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#1F2A33">components/ — thành phần dùng chung</text>
+<text x="60" y="628" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#1F2A33">components/ - thành phần dùng chung</text>
 <rect x="60" y="642" width="127" height="34" rx="6" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.2"/>
 <text x="123" y="664" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#5E6B75">StatusBadge</text>
 <rect x="197" y="642" width="127" height="34" rx="6" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.2"/>
@@ -71,7 +71,7 @@
 <rect x="1019" y="642" width="127" height="34" rx="6" fill="#FFFFFF" stroke="#C9D1D7" stroke-width="1.2"/>
 <text x="1082" y="664" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#5E6B75">Feedback</text>
 <rect x="40" y="718" width="520" height="120" rx="12" fill="#EEF3F8" stroke="#7C98B3" stroke-width="1.5"/>
-<text x="60" y="748" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#1F2A33">api/ — tầng gọi REST</text>
+<text x="60" y="748" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#1F2A33">api/ - tầng gọi REST</text>
 <text x="60" y="776" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">endpoints.js: hàm gọi theo nghiệp vụ (authApi, deviceApi…)</text>
 <text x="60" y="797" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">axiosClient.js: baseURL /api, gắn Bearer token,</text>
 <text x="60" y="818" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">401 → xóa phiên, về /login · chuẩn hóa thông báo lỗi</text>

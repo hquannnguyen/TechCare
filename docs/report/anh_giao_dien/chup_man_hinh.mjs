@@ -51,7 +51,7 @@ const SHOTS = [
 
 const profile = mkdtempSync(join(tmpdir(), "techcare-shot-"));
 const edge = spawn(EDGE, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`, "--no-first-run", "--window-size=1440,900", "about:blank"], { stdio: "ignore" });
+  `--user-data-dir=${profile}`, "--no-first-run", "--window-size=1280,800", "about:blank"], { stdio: "ignore" });
 
 try {
   let target;
@@ -69,7 +69,7 @@ try {
   const go = async (url, wait = 2500) => { await cdp("Page.navigate", { url }); await sleep(wait); };
 
   await cdp("Page.enable");
-  await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1.5, mobile: false });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 2.5, mobile: false });
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: "light" }] });
 
   const sessions = {};
@@ -82,7 +82,7 @@ try {
     } else {
       await evaluate(`localStorage.clear(); 'ok'`);
     }
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: s.height || 900, deviceScaleFactor: 1.5, mobile: false });
+    await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: s.height || 800, deviceScaleFactor: 2.5, mobile: false });
     await go(WEB + s.path, s.wait || 2500);
     for (const step of s.steps || []) {
       if (step === "WAIT") { await sleep(800); continue; }

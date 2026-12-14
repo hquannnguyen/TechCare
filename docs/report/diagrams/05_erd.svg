@@ -212,4 +212,4 @@
 <path d="M440,481 L400,481 L400,607 L350,607" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
 <text x="426" y="476" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
 <text x="356" y="602" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<text x="30" y="912" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">PK: khóa chính · FK: khóa ngoại · UQ: duy nhất · 1 — N: quan hệ một – nhiều</text></svg>
+<text x="30" y="912" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">PK: khóa chính · FK: khóa ngoại · UQ: duy nhất · 1 - N: quan hệ một - nhiều</text></svg>
