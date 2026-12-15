@@ -37,6 +37,7 @@ public class RepairRequestService {
     private final UserRepository userRepository;
     private final DtoMapper dtoMapper;
     private final RepairAttachmentService attachmentService;
+    private final NotificationService notificationService;
 
     @Transactional
     public RepairRequestResponse createRequest(Long customerId, CreateRepairRequestDto dto) {
@@ -72,6 +73,7 @@ public class RepairRequestService {
 
         appendLog(saved, customer, RequestStatus.PENDING, "Khách hàng gửi yêu cầu sửa chữa mới.");
         attachmentService.save(saved, files);
+        notificationService.notifyNewRequest(saved);
 
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(saved.getId());
         return dtoMapper.toRepairRequestResponse(saved, logs);
@@ -167,6 +169,7 @@ public class RepairRequestService {
                     dto.getWarrantyStatus() == WarrantyStatus.IN_WARRANTY ? "Trong bảo hành" : "Không thuộc phạm vi bảo hành");
 
         appendLog(saved, technician, RequestStatus.QUOTED, logNote);
+        notificationService.notifyQuoteSubmitted(saved);
 
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
@@ -205,6 +208,7 @@ public class RepairRequestService {
         }
 
         RepairRequest saved = requestRepository.save(request);
+        notificationService.notifyQuoteResponded(saved, accepted);
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
     }
@@ -241,6 +245,7 @@ public class RepairRequestService {
                 ? "Kỹ thuật viên đã hoàn tất sửa chữa và kiểm tra chất lượng thiết bị."
                 : "Đã bàn giao thiết bị hoàn chỉnh cho khách hàng.";
         appendLog(saved, technician, next, StringUtils.hasText(dto.getNote()) ? dto.getNote().trim() : defaultNote);
+        notificationService.notifyStatusUpdated(saved, next);
 
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
