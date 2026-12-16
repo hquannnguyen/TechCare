@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6F7C86"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#FFFFFF" stroke="#6F7C86" stroke-width="1.2"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="30" y="30" width="320" height="148" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M30,68 L350,68" stroke="#1F2A33" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1010" viewBox="0 0 1280 1010">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="30" y="30" width="320" height="174" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
 <rect x="30.8" y="30.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M30,68 L350,68" stroke="#1F2A33" stroke-width="1.2"/>
 <text x="44" y="56" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">brands</text>
 <text x="42" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
 <text x="88" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
@@ -10,29 +12,63 @@
 <text x="338" y="113" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(100)</text>
 <text x="88" y="139" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">description</text>
 <text x="338" y="139" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="88" y="165" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="338" y="165" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="30" y="230" width="320" height="200" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M30,268 L350,268" stroke="#1F2A33" stroke-width="1.2"/>
-<rect x="30.8" y="230.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
-<text x="44" y="256" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">device_categories</text>
-<text x="42" y="287" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
-<text x="88" y="287" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
-<text x="338" y="287" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="42" y="313" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
-<text x="88" y="313" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">name</text>
-<text x="338" y="313" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(100)</text>
-<text x="88" y="339" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">description</text>
-<text x="338" y="339" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="88" y="365" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">default_warranty_months</text>
-<text x="338" y="365" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">INT</text>
-<text x="88" y="391" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">warranty_policy_note</text>
-<text x="338" y="391" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="88" y="417" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="338" y="417" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="440" y="30" width="330" height="304" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M440,68 L770,68" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="88" y="165" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">version</text>
+<text x="338" y="165" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="88" y="191" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="338" y="191" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="30" y="234" width="320" height="226" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="30.8" y="234.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M30,272 L350,272" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="44" y="260" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">device_categories</text>
+<text x="42" y="291" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="88" y="291" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
+<text x="338" y="291" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="42" y="317" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
+<text x="88" y="317" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">name</text>
+<text x="338" y="317" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(100)</text>
+<text x="88" y="343" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">description</text>
+<text x="338" y="343" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="88" y="369" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">default_warranty_months</text>
+<text x="338" y="369" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">INT</text>
+<text x="88" y="395" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">warranty_policy_note</text>
+<text x="338" y="395" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="88" y="421" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">version</text>
+<text x="338" y="421" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="88" y="447" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="338" y="447" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="30" y="510" width="320" height="226" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="30.8" y="510.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M30,548 L350,548" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="44" y="536" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_attachments</text>
+<text x="42" y="567" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="88" y="567" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
+<text x="338" y="567" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="42" y="593" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="88" y="593" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_id</text>
+<text x="338" y="593" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="88" y="619" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">original_name</text>
+<text x="338" y="619" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(200)</text>
+<text x="42" y="645" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
+<text x="88" y="645" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">storage_key</text>
+<text x="338" y="645" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(36)</text>
+<text x="88" y="671" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">content_type</text>
+<text x="338" y="671" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
+<text x="88" y="697" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">size_bytes</text>
+<text x="338" y="697" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="88" y="723" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="338" y="723" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="30" y="790" width="320" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="30.8" y="790.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M30,828 L350,828" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="44" y="816" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">revoked_tokens</text>
+<text x="42" y="847" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="88" y="847" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">token_hash</text>
+<text x="338" y="847" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(64)</text>
+<text x="88" y="873" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">expires_at</text>
+<text x="338" y="873" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="440" y="30" width="330" height="330" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
 <rect x="440.8" y="30.8" width="328.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M440,68 L770,68" stroke="#1F2A33" stroke-width="1.2"/>
 <text x="454" y="56" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">customer_devices</text>
 <text x="452" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
 <text x="498" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
@@ -57,11 +93,54 @@
 <text x="758" y="269" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">DATE</text>
 <text x="498" y="295" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">warranty_end_date</text>
 <text x="758" y="295" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">DATE</text>
-<text x="498" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="758" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
+<text x="498" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">version</text>
+<text x="758" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="498" y="347" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="758" y="347" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="440" y="460" width="330" height="460" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="440.8" y="460.8" width="328.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M440,498 L770,498" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="454" y="486" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_requests</text>
+<text x="452" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="498" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
+<text x="758" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="452" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
+<text x="498" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_code</text>
+<text x="758" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
+<text x="452" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="498" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">customer_id</text>
+<text x="758" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="452" y="595" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="498" y="595" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">device_id</text>
+<text x="758" y="595" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="452" y="621" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="498" y="621" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">technician_id</text>
+<text x="758" y="621" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="498" y="647" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">issue_description</text>
+<text x="758" y="647" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="498" y="673" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">severity</text>
+<text x="758" y="673" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
+<text x="498" y="699" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">inspection_result</text>
+<text x="758" y="699" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="498" y="725" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">root_cause</text>
+<text x="758" y="725" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="498" y="751" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">warranty_status</text>
+<text x="758" y="751" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
+<text x="498" y="777" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">estimated_cost</text>
+<text x="758" y="777" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">NUMERIC(12,2)</text>
+<text x="498" y="803" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">quote_status</text>
+<text x="758" y="803" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
+<text x="498" y="829" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">status</text>
+<text x="758" y="829" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
+<text x="498" y="855" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="758" y="855" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<text x="498" y="881" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">completed_at</text>
+<text x="758" y="881" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<text x="498" y="907" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">updated_at</text>
+<text x="758" y="907" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
 <rect x="860" y="30" width="310" height="304" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M860,68 L1170,68" stroke="#1F2A33" stroke-width="1.2"/>
 <rect x="860.8" y="30.8" width="308.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M860,68 L1170,68" stroke="#1F2A33" stroke-width="1.2"/>
 <text x="874" y="56" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">users</text>
 <text x="872" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
 <text x="918" y="87" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
@@ -82,134 +161,97 @@
 <text x="918" y="269" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">is_active</text>
 <text x="1158" y="269" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BOOLEAN</text>
 <text x="918" y="295" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="1158" y="295" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
+<text x="1158" y="295" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
 <text x="918" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">updated_at</text>
-<text x="1158" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="440" y="430" width="330" height="460" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M440,468 L770,468" stroke="#1F2A33" stroke-width="1.2"/>
-<rect x="440.8" y="430.8" width="328.4" height="37" rx="7" fill="#EEF3F8"/>
-<text x="454" y="456" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_requests</text>
-<text x="452" y="487" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
-<text x="498" y="487" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
-<text x="758" y="487" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="452" y="513" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
-<text x="498" y="513" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_code</text>
-<text x="758" y="513" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
-<text x="452" y="539" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="498" y="539" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">customer_id</text>
-<text x="758" y="539" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="452" y="565" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="498" y="565" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">device_id</text>
-<text x="758" y="565" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="452" y="591" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="498" y="591" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">technician_id</text>
-<text x="758" y="591" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="498" y="617" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">issue_description</text>
-<text x="758" y="617" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="498" y="643" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">severity</text>
-<text x="758" y="643" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
-<text x="498" y="669" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">inspection_result</text>
-<text x="758" y="669" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="498" y="695" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">root_cause</text>
-<text x="758" y="695" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="498" y="721" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">warranty_status</text>
-<text x="758" y="721" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
-<text x="498" y="747" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">estimated_cost</text>
-<text x="758" y="747" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">NUMERIC(12,2)</text>
-<text x="498" y="773" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">quote_status</text>
-<text x="758" y="773" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(20)</text>
-<text x="498" y="799" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">status</text>
-<text x="758" y="799" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
-<text x="498" y="825" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="758" y="825" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<text x="498" y="851" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">completed_at</text>
-<text x="758" y="851" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<text x="498" y="877" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">updated_at</text>
-<text x="758" y="877" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="860" y="480" width="310" height="200" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M860,518 L1170,518" stroke="#1F2A33" stroke-width="1.2"/>
-<rect x="860.8" y="480.8" width="308.4" height="37" rx="7" fill="#EEF3F8"/>
-<text x="874" y="506" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_status_logs</text>
-<text x="872" y="537" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
-<text x="918" y="537" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
-<text x="1158" y="537" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="872" y="563" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="918" y="563" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_id</text>
-<text x="1158" y="563" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="872" y="589" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="918" y="589" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">updated_by</text>
-<text x="1158" y="589" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="918" y="615" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">status</text>
-<text x="1158" y="615" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
-<text x="918" y="641" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">note</text>
-<text x="1158" y="641" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
-<text x="918" y="667" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="1158" y="667" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="30" y="530" width="320" height="226" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M30,568 L350,568" stroke="#1F2A33" stroke-width="1.2"/>
-<rect x="30.8" y="530.8" width="318.4" height="37" rx="7" fill="#EEF3F8"/>
-<text x="44" y="556" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_attachments</text>
-<text x="42" y="587" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
-<text x="88" y="587" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
-<text x="338" y="587" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="42" y="613" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
-<text x="88" y="613" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_id</text>
-<text x="338" y="613" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="88" y="639" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">original_name</text>
-<text x="338" y="639" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(200)</text>
-<text x="42" y="665" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#5E6B75">UQ</text>
-<text x="88" y="665" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">storage_key</text>
-<text x="338" y="665" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(36)</text>
-<text x="88" y="691" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">content_type</text>
-<text x="338" y="691" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
-<text x="88" y="717" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">size_bytes</text>
-<text x="338" y="717" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
-<text x="88" y="743" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
-<text x="338" y="743" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<rect x="860" y="740" width="310" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
-<path d="M860,778 L1170,778" stroke="#1F2A33" stroke-width="1.2"/>
-<rect x="860.8" y="740.8" width="308.4" height="37" rx="7" fill="#EEF3F8"/>
-<text x="874" y="766" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">revoked_tokens</text>
-<text x="872" y="797" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
-<text x="918" y="797" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">token_hash</text>
-<text x="1158" y="797" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">CHAR(64)</text>
-<text x="918" y="823" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">expires_at</text>
-<text x="1158" y="823" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMP</text>
-<text x="1015" y="850" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">Bảng độc lập: lưu SHA-256 của JWT</text>
-<text x="1015" y="868" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">đã đăng xuất đến khi hết hạn</text>
+<text x="1158" y="321" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="860" y="460" width="310" height="200" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="860.8" y="460.8" width="308.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M860,498 L1170,498" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="874" y="486" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">repair_status_logs</text>
+<text x="872" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="918" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
+<text x="1158" y="517" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="872" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="918" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_id</text>
+<text x="1158" y="543" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="872" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="918" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">updated_by</text>
+<text x="1158" y="569" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="918" y="595" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">status</text>
+<text x="1158" y="595" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(30)</text>
+<text x="918" y="621" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">note</text>
+<text x="1158" y="621" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="918" y="647" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="1158" y="647" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<rect x="860" y="700" width="310" height="252" rx="8" fill="#FFFFFF" stroke="#1F2A33" stroke-width="1.6"/>
+<rect x="860.8" y="700.8" width="308.4" height="37" rx="7" fill="#EEF3F8"/>
+<path d="M860,738 L1170,738" stroke="#1F2A33" stroke-width="1.2"/>
+<text x="874" y="726" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" font-weight="700" text-anchor="start" fill="#1F2A33">notifications</text>
+<text x="872" y="757" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#B4532A">PK</text>
+<text x="918" y="757" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="700" text-anchor="start" fill="#1F2A33">id</text>
+<text x="1158" y="757" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="872" y="783" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="918" y="783" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">recipient_id</text>
+<text x="1158" y="783" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="872" y="809" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" font-weight="700" text-anchor="start" fill="#2F6690">FK</text>
+<text x="918" y="809" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">request_id</text>
+<text x="1158" y="809" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BIGINT</text>
+<text x="918" y="835" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">type</text>
+<text x="1158" y="835" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(40)</text>
+<text x="918" y="861" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">title</text>
+<text x="1158" y="861" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">VARCHAR(160)</text>
+<text x="918" y="887" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">message</text>
+<text x="1158" y="887" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TEXT</text>
+<text x="918" y="913" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">is_read</text>
+<text x="1158" y="913" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">BOOLEAN</text>
+<text x="918" y="939" font-family="Consolas, 'Cascadia Mono', monospace" font-size="14.5" font-weight="400" text-anchor="start" fill="#1F2A33">created_at</text>
+<text x="1158" y="939" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="end" fill="#5E6B75">TIMESTAMPTZ</text>
+<text x="190" y="906" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">Bảng độc lập: lưu SHA-256 của JWT</text>
+<text x="190" y="924" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#5E6B75" font-style="italic">đã đăng xuất đến khi hết hạn</text>
 <path d="M350,81 L395,81 L395,133 L440,133" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
 <text x="358" y="76" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
 <text x="424" y="128" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<path d="M350,281 L410,281 L410,159 L440,159" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
-<text x="358" y="276" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<path d="M350,285 L410,285 L410,159 L440,159" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="358" y="280" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
 <text x="424" y="154" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<path d="M860,81 L820,81 L820,107 L770,107" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<path d="M860,81 L815,81 L815,107 L770,107" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
 <text x="846" y="76" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
 <text x="776" y="102" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<path d="M560,334 L560,430" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
-<text x="566" y="350" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="566" y="422" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<rect x="575.6" y="374.1" width="72.8" height="16.9" rx="4" fill="#FFFFFF"/>
-<text x="612" y="386.0" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">device_id</text>
-<path d="M890,334 L890,380 L680,380 L680,430" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<path d="M560,360 L560,460" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="566" y="376" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="566" y="452" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="570.8" y="400.0" width="78.4" height="17" rx="4" fill="#FFFFFF"/>
+<text x="610" y="412" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">device_id</text>
+<path d="M890,334 L890,398 L680,398 L680,460" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
 <text x="896" y="350" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="686" y="422" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<rect x="741.9" y="363.1" width="86.2" height="16.9" rx="4" fill="#FFFFFF"/>
-<text x="785" y="375" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">customer_id</text>
-<path d="M940,334 L940,405 L740,405 L740,430" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="686" y="452" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="738.2" y="380.0" width="93.6" height="17" rx="4" fill="#FFFFFF"/>
+<text x="785" y="392" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">customer_id</text>
+<path d="M940,334 L940,428 L740,428 L740,460" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
 <text x="946" y="350" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="746" y="422" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<rect x="795.1" y="410.1" width="99.8" height="16.9" rx="4" fill="#FFFFFF"/>
-<text x="845" y="422" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">technician_id</text>
-<path d="M1110,334 L1110,480" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
-<text x="1116" y="350" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="1116" y="472" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<rect x="1070.2" y="425.1" width="79.5" height="16.9" rx="4" fill="#FFFFFF"/>
-<text x="1110" y="437.0" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">updated_by</text>
-<path d="M770,481 L815,481 L815,557 L860,557" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
-<text x="778" y="476" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="844" y="552" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<path d="M440,481 L400,481 L400,607 L350,607" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
-<text x="426" y="476" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
-<text x="356" y="602" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
-<text x="30" y="912" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">PK: khóa chính · FK: khóa ngoại · UQ: duy nhất · 1 — N: quan hệ một – nhiều</text></svg>
+<text x="746" y="452" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="790.6" y="432.0" width="108.8" height="17" rx="4" fill="#FFFFFF"/>
+<text x="845" y="444" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">technician_id</text>
+<path d="M1090,334 L1090,460" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="1096" y="350" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="1096" y="452" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="1047.0" y="396.0" width="86.0" height="17" rx="4" fill="#FFFFFF"/>
+<text x="1090" y="408" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">updated_by</text>
+<path d="M1170,295 L1220,295 L1220,777 L1170,777" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="1178" y="290" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="1178" y="772" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="1169.4" y="548.0" width="101.2" height="17" rx="4" fill="#FFFFFF"/>
+<text x="1220" y="560" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">recipient_id</text>
+<path d="M770,511 L815,511 L815,537 L860,537" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="778" y="506" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="844" y="532" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<path d="M770,803 L860,803" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="778" y="798" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="844" y="798" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<rect x="772.0" y="810.0" width="86.0" height="17" rx="4" fill="#FFFFFF"/>
+<text x="815" y="822" font-family="Consolas, 'Cascadia Mono', monospace" font-size="12.5" font-weight="400" text-anchor="middle" fill="#2F6690">request_id</text>
+<path d="M440,511 L400,511 L400,587 L350,587" fill="none" stroke="#1F2A33" stroke-width="1.4"/>
+<text x="426" y="506" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">1</text>
+<text x="356" y="582" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#B4532A">N</text>
+<text x="30" y="990" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#5E6B75">PK: khóa chính · FK: khóa ngoại · UQ: duy nhất · 1 — N: quan hệ một – nhiều (9 bảng chuẩn hóa 3NF)</text>
+</svg>
