@@ -3,6 +3,7 @@ package com.warranty.system.mapper;
 import com.warranty.system.config.BusinessTime;
 import com.warranty.system.dto.response.*;
 import com.warranty.system.entity.*;
+import com.warranty.system.entity.enums.QuoteStatus;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -103,6 +104,7 @@ public class DtoMapper {
                 .rootCause(r.getRootCause())
                 .warrantyStatus(r.getWarrantyStatus())
                 .estimatedCost(r.getEstimatedCost())
+                .costs(r.getQuoteStatus() == QuoteStatus.ACCEPTED ? RepairCosts.from(r, logs != null) : null)
                 .quoteStatus(r.getQuoteStatus())
                 .status(r.getStatus())
                 .createdAt(r.getCreatedAt())

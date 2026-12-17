@@ -63,6 +63,9 @@ CREATE TABLE IF NOT EXISTS repair_requests (
     root_cause          TEXT,
     warranty_status     VARCHAR(20)  CHECK (warranty_status IN ('IN_WARRANTY', 'OUT_OF_WARRANTY')),
     estimated_cost      NUMERIC(12, 2) CHECK (estimated_cost >= 0),
+    labor_cost          NUMERIC(12, 2) CHECK (labor_cost >= 0),
+    cost_version        BIGINT NOT NULL DEFAULT 0,
+    extra_decision      VARCHAR(30) CHECK (extra_decision IN ('ACCEPTED','REJECTED')),
     quote_status        VARCHAR(20)  NOT NULL DEFAULT 'NOT_QUOTED'
                         CHECK (quote_status IN ('NOT_QUOTED', 'PENDING_APPROVAL', 'ACCEPTED', 'REJECTED')),
     status              VARCHAR(30)  NOT NULL DEFAULT 'PENDING'
@@ -95,6 +98,15 @@ CREATE INDEX IF NOT EXISTS idx_attachments_request_id ON repair_attachments(requ
 
 CREATE INDEX IF NOT EXISTS idx_devices_customer_id ON customer_devices(customer_id);
 CREATE INDEX IF NOT EXISTS idx_devices_category_id ON customer_devices(category_id);
+CREATE TABLE IF NOT EXISTS repair_parts (
+    id BIGSERIAL PRIMARY KEY,
+    request_id BIGINT NOT NULL REFERENCES repair_requests(id) ON DELETE CASCADE,
+    name VARCHAR(150) NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 9999),
+    unit_price NUMERIC(10,0) NOT NULL CHECK (unit_price >= 0)
+);
+CREATE INDEX IF NOT EXISTS idx_parts_request ON repair_parts(request_id);
+
 CREATE INDEX IF NOT EXISTS idx_requests_status     ON repair_requests(status);
 CREATE INDEX IF NOT EXISTS idx_requests_created_at ON repair_requests(created_at);
 CREATE INDEX IF NOT EXISTS idx_logs_request_id     ON repair_status_logs(request_id);

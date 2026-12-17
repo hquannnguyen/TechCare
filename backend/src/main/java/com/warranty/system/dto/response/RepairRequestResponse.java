@@ -32,6 +32,7 @@ public class RepairRequestResponse {
     private String rootCause;
     private WarrantyStatus warrantyStatus;
     private BigDecimal estimatedCost;
+    private RepairCosts costs;
     private QuoteStatus quoteStatus;
     private RequestStatus status;
 

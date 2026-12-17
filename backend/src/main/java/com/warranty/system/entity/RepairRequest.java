@@ -56,6 +56,17 @@ public class RepairRequest {
     @Column(name = "estimated_cost", precision = 12, scale = 2)
     private BigDecimal estimatedCost;
 
+    // Null preserves the all-inclusive price of quotes published before itemization.
+    @Column(name = "labor_cost", precision = 12, scale = 2)
+    private BigDecimal laborCost;
+
+    @Column(name = "cost_version", nullable = false, columnDefinition = "bigint default 0")
+    private long costVersion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "extra_decision", length = 30)
+    private QuoteStatus extraDecision;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "quote_status", nullable = false, length = 20)
     @Builder.Default
@@ -74,6 +85,12 @@ public class RepairRequest {
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @OrderBy("id ASC")
+    @Builder.Default
+    private java.util.List<RepairPart> parts = new java.util.ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
