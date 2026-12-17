@@ -8,6 +8,8 @@ import com.warranty.system.dto.response.RepairRequestResponse;
 import com.warranty.system.entity.enums.RequestStatus;
 import com.warranty.system.security.CustomUserDetails;
 import com.warranty.system.service.RepairRequestService;
+import com.warranty.system.dto.request.PartInput;
+import com.warranty.system.dto.response.RepairCosts;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Min;
@@ -101,6 +103,38 @@ public class RepairRequestController {
     public ResponseEntity<RepairRequestResponse> getDetail(@PathVariable Long id,
                                                            @AuthenticationPrincipal CustomUserDetails user) {
         return ResponseEntity.ok(repairRequestService.getDetail(id, user));
+    }
+
+    @PostMapping("/{id}/parts")
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RepairCosts addPart(@PathVariable Long id, @Valid @RequestBody PartInput input,
+                               @RequestParam(required = false) Long expectedVersion,
+                               @AuthenticationPrincipal CustomUserDetails user) {
+        return repairRequestService.addPart(id, input, expectedVersion, user.getId());
+    }
+
+    @PatchMapping("/{id}/parts/{partId}")
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public RepairCosts changeQuantity(@PathVariable Long id, @PathVariable Long partId,
+                                      @Valid @RequestBody PartInput.Quantity input,
+                                      @AuthenticationPrincipal CustomUserDetails user) {
+        return repairRequestService.changeQuantity(id, partId, input.quantity(), input.expectedVersion(), user.getId());
+    }
+
+    @DeleteMapping("/{id}/parts/{partId}")
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public RepairCosts removePart(@PathVariable Long id, @PathVariable Long partId,
+                                  @RequestParam(required = false) Long expectedVersion,
+                                  @AuthenticationPrincipal CustomUserDetails user) {
+        return repairRequestService.removePart(id, partId, expectedVersion, user.getId());
+    }
+
+    @PatchMapping("/{id}/extra-cost-response")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public RepairRequestResponse respondToExtraCost(@PathVariable Long id, @Valid @RequestBody PartInput.Decision decision,
+                                                     @AuthenticationPrincipal CustomUserDetails user) {
+        return repairRequestService.respondToExtraCost(id, decision, user.getId());
     }
 
     @PutMapping("/{id}/quote")

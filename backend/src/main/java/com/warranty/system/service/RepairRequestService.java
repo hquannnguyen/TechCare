@@ -9,10 +9,13 @@ import com.warranty.system.dto.response.RepairRequestResponse;
 import com.warranty.system.entity.*;
 import com.warranty.system.entity.enums.*;
 import com.warranty.system.exception.BusinessException;
+import com.warranty.system.exception.DuplicateResourceException;
 import com.warranty.system.exception.ResourceNotFoundException;
 import com.warranty.system.mapper.DtoMapper;
 import com.warranty.system.repository.*;
 import com.warranty.system.security.CustomUserDetails;
+import com.warranty.system.dto.request.PartInput;
+import com.warranty.system.dto.response.RepairCosts;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -158,6 +161,7 @@ public class RepairRequestService {
         request.setRootCause(dto.getRootCause().trim());
         request.setWarrantyStatus(dto.getWarrantyStatus());
         request.setEstimatedCost(dto.getEstimatedCost());
+        request.setLaborCost(dto.getEstimatedCost());
         request.setQuoteStatus(QuoteStatus.PENDING_APPROVAL);
         request.setStatus(RequestStatus.QUOTED);
 
@@ -226,6 +230,11 @@ public class RepairRequestService {
 
         // State Machine validation nghiêm ngặt: IN_PROGRESS -> COMPLETED -> DELIVERED
         if (current == RequestStatus.IN_PROGRESS && next == RequestStatus.COMPLETED) {
+            if (dto.getExpectedCostVersion() != null) checkCostVersion(request, dto.getExpectedCostVersion());
+            if (RepairCosts.from(request).requiresApproval()) {
+                throw new BusinessException("EXTRA_COST_UNAPPROVED", null,
+                        "Khách chưa duyệt chi phí phát sinh. Vui lòng kiểm tra lại bảng linh kiện.");
+            }
             request.setStatus(RequestStatus.COMPLETED);
             request.setCompletedAt(OffsetDateTime.now(BusinessTime.ZONE));
         } else if (current == RequestStatus.COMPLETED && next == RequestStatus.DELIVERED) {
@@ -249,6 +258,95 @@ public class RepairRequestService {
 
         List<RepairStatusLog> logs = logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(requestId);
         return dtoMapper.toRepairRequestResponse(saved, logs);
+    }
+
+    private RepairRequest lockForParts(Long id) {
+        var request = requestRepository.findLockedById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa."));
+        if (request.getStatus() != RequestStatus.IN_PROGRESS || request.getQuoteStatus() != QuoteStatus.ACCEPTED) {
+            throw new BusinessException("INVALID_STATE", null, "Chỉ được cập nhật linh kiện khi phiếu đang sửa.");
+        }
+        return request;
+    }
+
+    private RepairPart partOf(RepairRequest request, Long partId) {
+        return request.getParts().stream().filter(p -> partId.equals(p.getId())).findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy linh kiện trên phiếu này."));
+    }
+
+    // Compare the whole cost sheet while holding the same row lock used for completion.
+    private void checkCostVersion(RepairRequest request, Long expected) {
+        if (expected == null || expected != request.getCostVersion()) {
+            throw new DuplicateResourceException("CONCURRENT_UPDATE", null,
+                    "Bảng chi phí đã thay đổi. Vui lòng kiểm tra lại trước khi tiếp tục.");
+        }
+    }
+
+    private RepairCosts recordPartsChange(RepairRequest request, Long actorId, String note) {
+        request.setCostVersion(request.getCostVersion() + 1);
+        request.setExtraDecision(null);
+        requestRepository.flush();
+        var costs = RepairCosts.from(request);
+        appendLog(request, userRepository.getReferenceById(actorId), RequestStatus.IN_PROGRESS,
+                note + ". Tổng chi phí " + costs.totalCost().toPlainString() + " VNĐ.");
+        if (costs.requiresApproval()) {
+            notificationService.notifyExtraCost(request, costs.additionalCost());
+        }
+        return costs;
+    }
+
+    @Transactional
+    public RepairCosts addPart(Long id, PartInput input, Long expectedVersion, Long actorId) {
+        var request = lockForParts(id);
+        if (expectedVersion != null) checkCostVersion(request, expectedVersion);
+        var part = new RepairPart(request, input.name(), input.quantity(), input.unitPrice());
+        request.getParts().add(part);
+        return recordPartsChange(request, actorId, "Thêm " + part.getName() + " × " + part.getQuantity()
+                + ", đơn giá " + part.getUnitPrice().toPlainString() + " VNĐ");
+    }
+
+    @Transactional
+    public RepairCosts changeQuantity(Long id, Long partId, int quantity, Long expectedVersion, Long actorId) {
+        var request = lockForParts(id);
+        checkCostVersion(request, expectedVersion);
+        var part = partOf(request, partId);
+        int previous = part.getQuantity();
+        if (previous == quantity) return RepairCosts.from(request);
+        part.setQuantity(quantity);
+        return recordPartsChange(request, actorId, "Sửa " + part.getName() + " từ " + previous + " thành " + quantity);
+    }
+
+    @Transactional
+    public RepairCosts removePart(Long id, Long partId, Long expectedVersion, Long actorId) {
+        var request = lockForParts(id);
+        checkCostVersion(request, expectedVersion);
+        var part = partOf(request, partId);
+        request.getParts().remove(part);
+        return recordPartsChange(request, actorId, "Xóa " + part.getName() + " × " + part.getQuantity());
+    }
+
+    @Transactional
+    public RepairRequestResponse respondToExtraCost(Long id, PartInput.Decision input, Long customerId) {
+        var request = requestRepository.findLockedById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa."));
+        if (!request.getCustomer().getId().equals(customerId)) {
+            throw new AccessDeniedException("Bạn chỉ có thể duyệt chi phí cho phiếu của mình.");
+        }
+        checkCostVersion(request, input.expectedVersion());
+        var costs = request.getQuoteStatus() == QuoteStatus.ACCEPTED ? RepairCosts.from(request) : null;
+        if (request.getStatus() != RequestStatus.IN_PROGRESS || costs == null
+                || costs.approval() != QuoteStatus.PENDING_APPROVAL) {
+            throw new BusinessException("INVALID_STATE", null, "Không có chi phí phát sinh đang chờ duyệt.");
+        }
+        request.setExtraDecision(input.accept() ? QuoteStatus.ACCEPTED : QuoteStatus.REJECTED);
+        request.setCostVersion(request.getCostVersion() + 1);
+        appendLog(request, request.getCustomer(), RequestStatus.IN_PROGRESS,
+                (input.accept() ? "Khách đồng ý" : "Khách từ chối") + " phát sinh "
+                        + costs.additionalCost().toPlainString() + " VNĐ, tổng đề xuất "
+                        + costs.customerTotal().toPlainString() + " VNĐ.");
+        notificationService.notifyExtraDecision(request, input.accept());
+        requestRepository.flush();
+        return dtoMapper.toRepairRequestResponse(request, logRepository.findByRequestIdOrderByCreatedAtAscIdAsc(id));
     }
 
     private void appendLog(RepairRequest request, User actor, RequestStatus status, String note) {

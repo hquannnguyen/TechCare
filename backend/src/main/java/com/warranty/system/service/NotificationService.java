@@ -110,6 +110,21 @@ public class NotificationService {
     }
 
     @Transactional
+    public void notifyExtraCost(RepairRequest request, BigDecimal amount) {
+        save(request.getCustomer(), request, NotificationType.QUOTE_SENT,
+                "Duyệt phát sinh · " + request.getRequestCode(),
+                "Chi phí tăng " + formatVnd(amount) + " so với báo giá ban đầu. Vui lòng xem bảng linh kiện và phản hồi.");
+    }
+
+    @Transactional
+    public void notifyExtraDecision(RepairRequest request, boolean accepted) {
+        if (request.getTechnician() == null) return;
+        save(request.getTechnician(), request, accepted ? NotificationType.QUOTE_ACCEPTED : NotificationType.QUOTE_REJECTED,
+                "Chi phí phát sinh · " + request.getRequestCode(),
+                accepted ? "Khách đã duyệt chi phí phát sinh." : "Khách từ chối chi phí phát sinh. Vui lòng điều chỉnh linh kiện.");
+    }
+
+    @Transactional
     public void notifyStatusUpdated(RepairRequest request, RequestStatus nextStatus) {
         if (nextStatus == RequestStatus.COMPLETED) {
             String title = "Thiết bị phiếu " + request.getRequestCode() + " đã sửa xong";
