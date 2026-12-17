@@ -34,6 +34,10 @@ export const deviceApi = {
 };
 
 export const repairApi = {
+  addPart: (id, data, expectedVersion) => axiosClient.post(`/repair-requests/${id}/parts`, data, { params: { expectedVersion } }),
+  changePartQuantity: (id, partId, quantity, expectedVersion) => axiosClient.patch(`/repair-requests/${id}/parts/${partId}`, { quantity, expectedVersion }),
+  removePart: (id, partId, expectedVersion) => axiosClient.delete(`/repair-requests/${id}/parts/${partId}`, { params: { expectedVersion } }),
+  respondExtraCost: (id, accept, expectedVersion) => axiosClient.patch(`/repair-requests/${id}/extra-cost-response`, { accept, expectedVersion }),
   create: (data) => axiosClient.post('/repair-requests', data),
   getMy: (status) => axiosClient.get('/repair-requests/my', { params: status ? { status } : {} }),
   searchAll: (params) => axiosClient.get('/repair-requests', { params }),

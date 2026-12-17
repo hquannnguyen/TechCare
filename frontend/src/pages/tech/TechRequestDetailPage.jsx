@@ -1,3 +1,4 @@
+import RepairCosts from '../../components/RepairCosts';
 import RepairAttachments from '../../components/RepairAttachments';
 import { DetailSkeleton } from '../../components/Skeleton';
 import React, { useEffect, useState } from 'react';
@@ -40,6 +41,10 @@ function TechRequestDetail({ id }) {
   const [error, setError] = useState('');
   const {register:registerStatus,handleSubmit:submitStatus,reset:resetStatus,formState:{errors:statusErrors}}=useForm({defaultValues:{statusNote:''}});
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [partsBusy, setPartsBusy] = useState(false);
+  const [partsDirty, setPartsDirty] = useState(false);
+  const needsApproval = ['PENDING_APPROVAL', 'REJECTED'].includes(req?.costs?.approval);
+  const blockCompletion = partsBusy || partsDirty || needsApproval;
 
   const {
     register,
@@ -50,12 +55,13 @@ function TechRequestDetail({ id }) {
   } = useForm();
 
   const loadDetail = async () => {
+    setPartsDirty(false);
     setLoading(true);
     setError('');
     try {
       const res = await repairApi.getDetail(id);
       setReq(res.data);
-      resetStatus({ statusNote: '' });
+      if (res.data.status !== req?.status) resetStatus({ statusNote: '' });
       const isUnder = res.data.device?.underWarranty;
       reset({
         inspectionResult: res.data.inspectionResult || '',
@@ -95,11 +101,13 @@ function TechRequestDetail({ id }) {
   };
 
   const handleAdvanceStatus = async (nextStatus, {statusNote}) => {
+    if (nextStatus === 'COMPLETED' && blockCompletion) return;
     if (statusNote.trim().length < 3) { toast.error('Vui lòng ghi kết quả sửa chữa hoặc bàn giao (ít nhất 3 ký tự).'); return; }
     setUpdatingStatus(true);
     try {
       const res = await repairApi.updateStatus(req.id, {
         status: nextStatus,
+        expectedCostVersion: req.costs?.version,
         note: statusNote,
       });
       setReq(res.data);
@@ -299,7 +307,7 @@ function TechRequestDetail({ id }) {
                   </div>
 
                   <div>
-                    <label htmlFor="estimatedCost" className="field-label">Chi phí dự kiến (VNĐ) *</label>
+                    <label htmlFor="estimatedCost" className="field-label">Tiền công dự kiến (VNĐ, chưa gồm linh kiện) *</label>
                     <input id="estimatedCost"
                       type="number"
                       min="0"
@@ -320,7 +328,7 @@ function TechRequestDetail({ id }) {
                     )}
                     {watchWarrantyStatus === 'IN_WARRANTY' && (
                       <p className="mt-1 text-[11px] text-ink-950 font-medium">
-                        ✓ Kiểm tra điều kiện bảo hành và xác nhận chi phí thực tế trước khi gửi.
+                        Nhập 0 nếu bảo hành miễn phí toàn bộ, kể cả linh kiện.
                       </p>
                     )}
                   </div>
@@ -367,6 +375,9 @@ function TechRequestDetail({ id }) {
             </div>
           )}
 
+          <RepairCosts req={req} onChange={setReq} busy={updatingStatus || partsBusy}
+            setBusy={setPartsBusy} onDirty={setPartsDirty} reload={loadDetail} />
+
           {/* Workbench Stage 3: IN_PROGRESS -> Advance to COMPLETED */}
           {req.status === 'IN_PROGRESS' && (
             <div className="card p-6 border-stone-200 bg-terracotta-600/5 ">
@@ -388,9 +399,11 @@ function TechRequestDetail({ id }) {
                   className="input-field text-xs"
                 />
                 {statusErrors.statusNote&&<p className="field-error" role="alert">{statusErrors.statusNote.message}</p>}
+                {partsDirty && <p role="alert" className="field-error">Hãy lưu hoặc hủy thay đổi linh kiện trước khi xác nhận sửa xong.</p>}
+                {needsApproval && <p className="text-sm text-stone-700">Chưa thể hoàn tất khi chi phí phát sinh chưa được duyệt.</p>}
                 <button
                   type="button"
-                  disabled={updatingStatus}
+                  disabled={updatingStatus || blockCompletion}
                   aria-busy={updatingStatus}
                   onClick={submitStatus(form=>handleAdvanceStatus('COMPLETED',form))}
                   className="btn-success py-2.5 px-5 "
@@ -467,7 +480,7 @@ function TechRequestDetail({ id }) {
 
             <div className="space-y-3">
               <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
-                <span className="text-xs text-stone-500 font-medium">Chi phí ước tính</span>
+                <span className="text-xs text-stone-500 font-medium">Báo giá ban đầu</span>
                 <div className="mt-1 font-mono text-2xl font-semibold text-stone-900 tabular-nums">
                   {req.estimatedCost !== null ? formatVND(req.estimatedCost) : 'Chưa báo giá'}
                 </div>
