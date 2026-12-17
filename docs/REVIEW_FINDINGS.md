@@ -256,3 +256,24 @@ Bộ kiểm thử HTTP đạt **84/84** trên PostgreSQL riêng. Maven chạy đ
 - Backend đạt **11/11** kiểm thử tệp đính kèm và đóng gói thành công. Frontend đạt **5/5** kiểm thử ngày và build production thành công.
 - Playwright kiểm tra desktop 1440 × 900 và mobile 390 × 844. Các ca mô phỏng 503 chỉ tác động vào yêu cầu được kiểm thử. Các ca ghi dữ liệu dùng cơ sở dữ liệu kiểm thử riêng.
 - Web gửi phiên bản khi sửa hồ sơ, danh mục và thiết bị. Các yêu cầu PUT cũ vẫn được chấp nhận khi thiếu phiên bản. Hibernate bổ sung cột phiên bản cho hãng, loại và thiết bị khi chạy trên PostgreSQL có dữ liệu.
+
+---
+
+## 7. Sáu lỗi về linh kiện và chi phí đã sửa ngày 17/12/2026
+
+Phạm vi gồm phiếu cũ, báo giá mới, bảo hành, duyệt phát sinh và bàn giao. Quy tắc nghiệp vụ nằm ở [FR-19 trong SRS](requirement_spec.md#fr-19-ghi-nhận-linh-kiện-và-duyệt-chi-phí-phát-sinh).
+
+| Mã | Mức độ | Lỗi trước khi sửa | Cách sửa và kết quả kiểm tra |
+|---|---|---|---|
+| BUG-34 | Cao | Hệ thống coi toàn bộ giá trọn gói cũ là tiền công rồi cộng lại linh kiện. | Phiếu chưa tách tiền công dùng giá lớn hơn giữa giá gói và tổng linh kiện. Thêm bo sạc 920.000 ₫ vào gói 920.000 ₫ vẫn cho tổng 920.000 ₫. Với báo giá mới, tiền công 100.000 ₫ và hai pin 150.000 ₫ cho tổng 400.000 ₫. Giảm còn một pin cho tổng 250.000 ₫ và xóa hết còn 100.000 ₫. |
+| BUG-35 | Cao | KTV có thể xác nhận sửa xong khi khách chưa duyệt phần vượt báo giá. | Chủ phiếu duyệt riêng phần phát sinh. Khi đang chờ hoặc bị từ chối, API chặn hoàn tất với HTTP 400 và mã EXTRA_COST_UNAPPROVED. Tài khoản khác nhận 403. Sau khi điều chỉnh và được duyệt, phiếu có thể hoàn tất và bàn giao. Thay đổi linh kiện làm mất hiệu lực quyết định cũ. |
+| BUG-36 | Cao | Phiếu được báo bảo hành miễn phí vẫn hiển thị tiền linh kiện như khoản khách phải trả. | Với IN_WARRANTY và báo giá 0 ₫, tiền linh kiện do bảo hành chi trả. Đã kiểm tra màn hình thay thế 1.500.000 ₫, chi phí nội bộ 1.500.000 ₫ và tiền khách trả 0 ₫. |
+| BUG-37 | Trung bình | Sau bàn giao, danh sách chỉ hiện báo giá 100.000 ₫ trong khi chi tiết hiện tổng 400.000 ₫. | Danh sách và chi tiết của cả hai vai trò cùng hiển thị 400.000 ₫ sau duyệt và bàn giao. Phiếu còn chờ duyệt ghi rõ số tiền đang đề xuất. KPI báo giá được chấp nhận vẫn dùng giá gốc theo FR-15. |
+| BUG-38 | Trung bình | Người dùng có thể ghi đè số lượng từ một phiên bản cũ. | Mỗi thay đổi và phản hồi tăng phiên bản bảng chi phí. Khi sửa, xóa hoặc duyệt bằng phiên bản cũ, API trả HTTP 409 và mã CONCURRENT_UPDATE. Giữ nguyên dữ liệu mới hơn và tải lại phiếu. |
+| BUG-39 | Trung bình | Xác nhận sửa xong khi đang nhập linh kiện làm mất dữ liệu chưa lưu. | Khóa xác nhận khi biểu mẫu còn thay đổi hoặc đang lưu. Đã thử nhập mới, sửa số lượng, lưu và hủy. Sau khi hủy, nút xác nhận hoạt động lại nếu không còn phát sinh cần duyệt. |
+
+### Kết quả kiểm thử
+
+- Maven đạt **25/25**, gồm [kiểm thử nghiệp vụ linh kiện](../backend/src/test/java/com/warranty/system/service/RepairPartsTest.java) và [kiểm thử tích hợp PostgreSQL](../backend/src/test/java/com/warranty/system/service/RepairPartsPostgresIT.java). Ca tích hợp cần cơ sở dữ liệu thử riêng, biến môi trường PARTS_TEST_DB=true và lựa chọn lớp RepairPartsPostgresIT khi chạy Maven.
+- Frontend đạt **5/5** kiểm thử tiện ích ngày tháng và build production thành công. Playwright kiểm tra luồng linh kiện trên desktop 1440 × 900 và mobile 390 × 844 với Spring Boot và PostgreSQL tách biệt.
+- Sau khi cập nhật cấu trúc cơ sở dữ liệu chính, đối chiếu trước và sau đều có 8 phiếu với tổng báo giá 3.769.999 ₫. Trên giao diện chính chỉ nhập rồi hủy bản nháp khi kiểm tra lại nút hoàn tất.

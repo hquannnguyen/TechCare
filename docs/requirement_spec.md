@@ -212,6 +212,16 @@ KH chủ phiếu xem kết quả kiểm tra, nguyên nhân, quyết định bả
 
 KTV xác nhận COMPLETED khi phiếu IN_PROGRESS, sau đó xác nhận DELIVERED khi phiếu COMPLETED. Giao diện và API đều yêu cầu ghi chú từ 3 đến 2.000 ký tự sau khi bỏ khoảng trắng. Hệ thống ghi thời điểm và người thao tác. Form bàn giao bắt đầu với ghi chú trống.
 
+### FR-19 Ghi nhận linh kiện và duyệt chi phí phát sinh
+
+KTV chỉ thêm, đổi số lượng hoặc xóa linh kiện của phiếu IN_PROGRESS đã được chấp thuận. Tên linh kiện tối đa 150 ký tự, số lượng nguyên từ 1 đến 9.999, đơn giá nguyên không âm tối đa 10 chữ số. Mỗi thay đổi được ghi vào lịch sử cùng người thực hiện và thời điểm. Biểu mẫu chưa lưu chặn xác nhận sửa xong cho đến khi lưu hoặc hủy.
+
+- Báo giá mới lưu riêng tiền công bằng giá ban đầu. Mỗi lần thay đổi, hệ thống tính tổng từ tiền công và các tích số lượng × đơn giá hiện có.
+- Báo giá cũ chưa có tiền công riêng được coi là trọn gói. Tổng bằng giá lớn hơn giữa giá gói và tổng linh kiện. Giá gói 920.000 ₫ với linh kiện 920.000 ₫ vẫn có tổng 920.000 ₫.
+- Phiếu IN_WARRANTY có báo giá 0 ₫ được bảo hành toàn bộ. Chi phí nội bộ vẫn được ghi nhận, khách trả 0 ₫. Các phiếu khác dùng tổng chi phí làm số tiền đề xuất.
+- Phần vượt báo giá gốc cần được chính chủ phiếu duyệt. Khi đang chờ hoặc bị từ chối, phiếu vẫn IN_PROGRESS và không thể hoàn tất. Thay đổi thực sự trên bảng linh kiện làm mất hiệu lực quyết định trước và tính lại phần phát sinh. Nếu không còn vượt giá thì không cần duyệt bổ sung.
+- Phiên bản chung của bảng chi phí tăng sau mỗi thay đổi hoặc phản hồi. Khi phiên bản gửi lên đã cũ, API trả 409 và giao diện tải lại. Danh sách và chi tiết dùng cùng số tiền dành cho khách. Thống kê báo giá được chấp thuận vẫn dùng giá gốc theo FR-15.
+
 ### FR-16 Bảo toàn giao dịch và lịch sử
 
 API kiểm tra trạng thái hiện hành trong giao dịch. Mỗi yêu cầu thành công cập nhật phiếu và ghi một nhật ký. Hệ thống lấy lại dữ liệu khi gặp thao tác đã xử lý ở tab khác. Báo giá đã công bố, phản hồi của khách và thời điểm sửa xong được lưu để xem lại sau bàn giao.
@@ -264,7 +274,8 @@ Tổng quan, biểu đồ tháng và danh sách chờ tiếp nhận có trạng 
 | `brands` | ID, tên duy nhất, mô tả, phiên bản và thời điểm tạo. |
 | `device_categories` | ID, tên duy nhất, mô tả, số tháng tham khảo, ghi chú chính sách, phiên bản và thời điểm tạo. |
 | `customer_devices` | ID, FK chủ sở hữu, hãng và loại, tên thiết bị, model, serial duy nhất, ngày mua, hạn bảo hành, phiên bản và thời điểm tạo. |
-| `repair_requests` | ID, mã phiếu duy nhất, FK thiết bị, KH, KTV phụ trách tùy chọn, mô tả, mức độ, chẩn đoán, nguyên nhân, bảo hành, chi phí, hai trạng thái và thời điểm. |
+| `repair_parts` | ID, phiếu, tên, số lượng và đơn giá linh kiện. |
+| `repair_requests` | ID, mã phiếu duy nhất, tiền công, phiên bản bảng chi phí, phản hồi phát sinh, FK thiết bị, KH, KTV phụ trách tùy chọn, mô tả, mức độ, chẩn đoán, nguyên nhân, bảo hành, chi phí, hai trạng thái và thời điểm. |
 | `repair_status_logs` | ID, FK phiếu và người cập nhật, trạng thái, ghi chú và thời điểm. |
 | `repair_attachments` | ID, FK phiếu, tên hiển thị, khóa lưu trữ duy nhất, MIME, dung lượng byte và thời điểm tạo. |
 | `revoked_tokens` | Giá trị băm của token bị thu hồi và thời điểm hết hạn. |
@@ -331,7 +342,11 @@ Tiền tố chung `/api`. Các đường dẫn bên dưới được viết tư�
 | GET `/repair-requests/{id}/attachments/{attachmentId}/content` | KH chủ phiếu hoặc KTV | Trả nội dung nhị phân, MIME và tên tệp. ID tệp phải thuộc phiếu. |
 | PUT `/repair-requests/{id}/quote` | KTV | Body theo FR-11. Trả 200, phiếu sau báo giá. |
 | PATCH `/repair-requests/{id}/quote-response` | KH chủ phiếu | `action`, `note` tùy chọn. Trả 200, phiếu sau quyết định. |
-| PATCH `/repair-requests/{id}/status` | KTV | `status` là COMPLETED hoặc DELIVERED theo trạng thái trước, `note` bắt buộc. Trả 200. |
+| POST `/repair-requests/{id}/parts` | KTV | `name`, `quantity`, `unitPrice`. Query `expectedVersion` tùy chọn. Trả 201 và bảng chi phí. |
+| PATCH `/repair-requests/{id}/parts/{partId}` | KTV | `quantity`, `expectedVersion`. Trả 200 và bảng chi phí. |
+| DELETE `/repair-requests/{id}/parts/{partId}` | KTV | Query `expectedVersion` bắt buộc. Trả 200 và bảng chi phí. |
+| PATCH `/repair-requests/{id}/extra-cost-response` | KH chủ phiếu | `accept` kiểu boolean và `expectedVersion` lấy từ `costs.version`. Trả 200 và chi tiết phiếu. |
+| PATCH `/repair-requests/{id}/status` | KTV | Giao diện gửi thêm `expectedCostVersion` khi xác nhận hoàn tất. `status` là COMPLETED hoặc DELIVERED theo trạng thái trước, `note` bắt buộc. Trả 200. |
 | GET `/statistics/overview` | KTV | Trả 200, KPI toàn hệ thống. |
 | GET `/statistics/monthly` | KTV | `year` tùy chọn. Trả 200, mảng đúng 12 tháng. |
 
